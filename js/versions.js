@@ -3,7 +3,7 @@
    ★★★ CSS RULE: KHÔNG tự ý đổi vị trí/kích thước icon, button ★★★
    ============================================================ */
 
-var APP_VERSION = '1.91';
+var APP_VERSION = '1.92';
 
 var VERSION_HISTORY = [
   {ver:'1.00',date:'2025-01-15',note:'Khởi tạo',changed:['index.html','css/style.css','js/*']},
@@ -66,6 +66,7 @@ var VERSION_HISTORY = [
   ,{ver:'1.89',date:'2026-12-09',note:'Yêu Hiếm và Huyền thoại nhìn là biết: Hiếm có vòng linh khí xoay quanh thân + 4 quả cầu bay quỹ đạo. Huyền thoại thêm 2 đầu phụ có sừng (3 đầu), xòe 9 đuôi, vòng bát quái 8 quái xoay sau lưng, vương miện lửa và 6 quả cầu. Hiệu ứng không làm thu nhỏ con yêu trong khung hình.',changed:['js/yeu-3d.js','js/creature-3d.js','index.html','js/ui.js','js/versions.js']}
   ,{ver:'1.90',date:'2026-12-09',note:'Đổi tên game: PHỤC YÊU AI → THIÊN SƯ PHỤC YÊU (game không còn dùng AI). Đổi ở tiêu đề trang, màn đăng nhập, màn chờ, tên app khi cài lên màn hình chính. Thêm logo nhà phát triển (icon chữ A) ở màn chờ và cuối màn đăng nhập.',changed:['index.html','js/splash.js','js/ui.js','manifest.json','js/versions.js','css/style.css']}
 ,{ver:'1.91',date:'2026-12-09',note:'Reo quẻ: nút ☯ ở màn hình chính mở trang "Quẻ của <họ tên>". Hồ sơ thêm mục họ tên, giới tính, ngày sinh; chưa cài thì hiện hộp thoại nhắc cài đặt (Cài đặt ngay mở Hồ sơ, Để sau đóng lại). Quẻ ngày tính bằng thư viện lịch vạn niên 6tail/lunar-javascript (MIT) với gói tiếng Việt đầy đủ 803 khóa: cung mệnh Bát trạch theo năm sinh + giới tính, nhật chủ ngũ hành, can chi ngày, trực, sao, nghi kỵ, phương vị Hỷ/Phúc/Tài thần, xung sát, Bành Tổ; kết luận Cát/Bình/Hung kèm lý do và hệ may mắn để săn yêu. Có nút hôm trước, hôm nay, ngày hôm sau và chọn ngày.',changed:['js/vendor/lunar.js','js/que.js','index.html','css/style.css','js/config.js','js/ui.js','js/versions.js']}
+,{ver:'1.92',date:'2026-12-09',note:'Bỏ biểu tượng quả cầu 🔮 trước tên game ở tiêu đề trang và màn hình đăng nhập.',changed:['index.html','js/versions.js']}
 ];
 
 console.log('🔮 PHỤC YÊU AI v' + APP_VERSION);
