@@ -198,7 +198,7 @@ function handleAvatarUpload(event){
   if(!file) return;
   var reader=new FileReader();
   reader.onload=function(e){
-    /* ★ v1.84: thu nhỏ về 160px trước khi lưu (ảnh gốc vài MB làm đầy bộ nhớ) */
+    /* ★ v1.85: thu nhỏ về 160px trước khi lưu (ảnh gốc vài MB làm đầy bộ nhớ) */
     shrinkImage(e.target.result,160,function(d){
       if(d) setAvatar('image',d); else showToast('Không đọc được ảnh này.',2500);
     });
@@ -342,7 +342,7 @@ if(checkDailyReset()){showToast('🌅 Chúc ngày mới! Thêm đồ ăn uống 
 petRingInit();
 renderAR();
 
-/* ★ v1.84: Ẩn khung trình duyệt trên điện thoại
+/* ★ v1.85: Ẩn khung trình duyệt trên điện thoại
    - Android Chrome/Edge/Samsung: chạm lần đầu là bật toàn màn hình (Fullscreen API),
      thoát ra (vuốt/nút Back) thì chạm lần sau tự bật lại; khóa màn hình dọc.
    - Có nút "Cài đặt" để thêm vào màn hình chính (manifest display: fullscreen).
@@ -418,4 +418,4 @@ function pwaBarClose(forever) {
 }
 
 setTimeout(pwaBar, 1500);
-console.log('🔮 PHỤC YÊU AI v1.84');
+console.log('🔮 PHỤC YÊU AI v1.85');

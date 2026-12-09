@@ -1975,3 +1975,10 @@ body.toast-on .search-overlay{visibility:hidden}
   animation:jfxSpin 70s linear infinite reverse;
 }
 @keyframes jfxBreath{0%,100%{opacity:.75}50%{opacity:1}}
+
+/* ★ v1.85: vòng ra trận thực sự sát đáy (bỏ 40px trống dưới mái vòm);
+   lời nhắc "chưa có linh thú" lên vùng hướng dẫn giữa menu trên và gương */
+.pet-ring{height:160px}
+.pet-ring .pr-hub{bottom:0}
+.pet-ring.empty .pr-info{position:fixed;top:var(--guide-y);bottom:auto;left:50%;transform:translate(-50%,-50%);margin:0;width:90%;max-width:360px;box-sizing:border-box;background:none;padding:0;border-radius:0;font-size:14px;font-weight:600;line-height:1.4;text-shadow:0 1px 4px rgba(0,0,0,.8);z-index:16}
+body.toast-on .pet-ring.empty .pr-info{visibility:hidden}
