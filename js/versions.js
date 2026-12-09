@@ -3,7 +3,7 @@
    ★★★ CSS RULE: KHÔNG tự ý đổi vị trí/kích thước icon, button ★★★
    ============================================================ */
 
-var APP_VERSION = '1.89';
+var APP_VERSION = '1.90';
 
 var VERSION_HISTORY = [
   {ver:'1.00',date:'2025-01-15',note:'Khởi tạo',changed:['index.html','css/style.css','js/*']},
@@ -64,6 +64,7 @@ var VERSION_HISTORY = [
   ,{ver:'1.87',date:'2026-12-09',note:'Tách yêu thú khỏi linh thú: 64 loài yêu dân gian (Nhật, Trung, Việt, thế giới), mỗi loài mang 1 quẻ Văn Vương in trên trán (con n = quẻ n). Thân đen dựng khối 3D, vết nứt + mắt + dấu quẻ phát sáng theo hệ; hệ bốc ngẫu nhiên nên 64 × 5 = 320 biến thể. Độ hiếm theo quẻ (thuần quẻ = Huyền thoại, 3 dương 3 âm = Hiếm), dải cấp chồng lấn. Phong ấn rơi Quẻ ấn của thượng quái; Yêu phổ ghi loài × hệ (x/320) và số quẻ thu hồi (x/64). 15 thú vải giữ làm linh thú. Truyện cảnh 6 nói rõ 64 quẻ hóa 64 loài yêu.',changed:['js/yeu64.js','js/yeu-3d.js','js/creature-3d.js','js/creature-art.js','js/creatures.js','js/capture.js','js/story.js','index.html','js/ui.js','js/versions.js']}
   ,{ver:'1.88',date:'2026-12-09',note:'Cấp yêu bám theo linh thú ra trận thay vì cấp nhân vật: 20% yếu hẳn (−3 đến −6), 30% hơi yếu (−1, −2), 30% ngang (0 đến +2), 20% mạnh hơn (+3 đến +6). Loài nào đã tới cấp khởi điểm đều xuất hiện được ở cấp cao (Thường ~81%, Hiếm ~16%, Huyền thoại ~2%). Đồ rơi: tỉ lệ mảnh ngọc tăng theo cấp + độ hiếm, có mảnh ngọc thứ 2, và rất hiếm rơi Ngọc bội Ngũ Hành nguyên vẹn (+1 mảnh mỗi hệ); hạ yêu mạnh hơn linh thú trên 2 cấp được nhân 1,5 tỉ lệ.',changed:['js/creatures.js','js/jade.js','index.html','js/ui.js','js/versions.js']}
   ,{ver:'1.89',date:'2026-12-09',note:'Yêu Hiếm và Huyền thoại nhìn là biết: Hiếm có vòng linh khí xoay quanh thân + 4 quả cầu bay quỹ đạo. Huyền thoại thêm 2 đầu phụ có sừng (3 đầu), xòe 9 đuôi, vòng bát quái 8 quái xoay sau lưng, vương miện lửa và 6 quả cầu. Hiệu ứng không làm thu nhỏ con yêu trong khung hình.',changed:['js/yeu-3d.js','js/creature-3d.js','index.html','js/ui.js','js/versions.js']}
+  ,{ver:'1.90',date:'2026-12-09',note:'Đổi tên game: PHỤC YÊU AI → THIÊN SƯ PHỤC YÊU (game không còn dùng AI). Đổi ở tiêu đề trang, màn đăng nhập, màn chờ, tên app khi cài lên màn hình chính. Thêm logo nhà phát triển (icon chữ A) ở màn chờ và cuối màn đăng nhập.',changed:['index.html','js/splash.js','js/ui.js','manifest.json','js/versions.js','css/style.css']}
 ];
 
 console.log('🔮 PHỤC YÊU AI v' + APP_VERSION);

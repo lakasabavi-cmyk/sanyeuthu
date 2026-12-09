@@ -24,7 +24,8 @@ function splashShow() {
   el.id = 'splash';
   el.className = 'splash';
   el.innerHTML = '<div class="splash-bg"></div>'
-    + '<div class="splash-text"><b>PHỤC YÊU AI</b><span>Đang nạp linh khí</span><i></i></div>';
+    + '<div class="splash-text"><b>THIÊN SƯ PHỤC YÊU</b><span>Đang nạp linh khí</span><i></i></div>'
+    + '<div class="splash-dev"><img src="img/dev-logo.png" alt=""></div>';
   document.body.appendChild(el);
   SPLASH.el = el;
   SPLASH.start = Date.now();

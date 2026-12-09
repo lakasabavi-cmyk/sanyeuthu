@@ -1996,3 +1996,13 @@ body.toast-on .pet-ring.empty .pr-info{visibility:hidden}
 .bt-hit{position:fixed;width:90px;height:90px;margin:-45px 0 0 -45px;z-index:9001;pointer-events:none;border-radius:50%;background:radial-gradient(circle,#fff 0,var(--bt-g) 18%,var(--bt-c) 34%,transparent 62%);mix-blend-mode:screen;animation:btHit .42s ease-out forwards}
 @keyframes btHit{0%{transform:scale(.2);opacity:1}100%{transform:scale(1.5);opacity:0}}
 .pet-ring.battling .pr-slot.sel .pr-ava{visibility:hidden}
+
+/* v1.90: tên mới dài hơn — co chữ màn chờ trên máy màn nhỏ */
+.splash-text b{font-size:min(26px,6.6vw);letter-spacing:min(4px,1vw);white-space:nowrap}
+
+/* v1.90: logo nhà phát triển (icon chữ A) */
+.dev-mark{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:6px;font-size:10.5px;color:rgba(255,255,255,.42);letter-spacing:.3px}
+.dev-mark img{width:22px;height:22px;border-radius:6px;opacity:.85}
+.splash-dev{position:absolute;left:0;right:0;bottom:max(18px,3.5vh);display:flex;justify-content:center;pointer-events:none}
+.splash-dev img{width:34px;height:34px;border-radius:9px;opacity:.9;box-shadow:0 2px 10px rgba(0,0,0,.5)}
+.splash.crack .splash-dev{opacity:0;transition:opacity .2s}
