@@ -1949,3 +1949,29 @@ body.toast-on .search-overlay{visibility:hidden}
 /* Nhắc chạm vòng thái cực */
 .bagua.nudge .bagua-core svg{animation:bgNudge .9s ease-in-out 4}
 @keyframes bgNudge{0%,100%{transform:scale(1);filter:none}50%{transform:scale(1.18);filter:drop-shadow(0 0 12px #fff3c4) drop-shadow(0 0 22px #ffd54f)}}
+
+/* ============================================================
+   ★ v1.84: ánh sáng thức tỉnh mềm — tia mảnh, viền mờ, tỏa dần ra ngoài
+   (thay các nan quạt cứng màu đặc)
+   ============================================================ */
+.jade-fx{--jr:125,255,179}
+.jade-fx.r-rare{--jr:197,139,255}
+.jade-fx.r-legendary{--jr:255,213,79}
+.jade-fx .jfx-rays,
+.jade-fx.r-rare .jfx-rays,
+.jade-fx.r-legendary .jfx-rays{
+  width:560px;height:560px;margin:-280px 0 0 -280px;
+  background:
+    radial-gradient(circle,rgba(var(--jr),.42) 0,rgba(var(--jr),.14) 18%,transparent 42%),
+    repeating-conic-gradient(from 0deg,rgba(var(--jr),0) 0deg,rgba(var(--jr),.22) 3deg,rgba(var(--jr),0) 6deg,rgba(var(--jr),0) 15deg);
+  -webkit-mask-image:radial-gradient(circle,#000 8%,rgba(0,0,0,.55) 30%,transparent 62%);
+  mask-image:radial-gradient(circle,#000 8%,rgba(0,0,0,.55) 30%,transparent 62%);
+  filter:blur(2.5px);
+  animation:jfxSpin 40s linear infinite,jfxBreath 3.2s ease-in-out infinite;
+}
+.jade-fx .jfx-rays::after{
+  content:'';position:absolute;inset:0;border-radius:50%;
+  background:repeating-conic-gradient(from 7deg,rgba(255,255,255,0) 0deg,rgba(255,255,255,.12) 1.5deg,rgba(255,255,255,0) 3deg,rgba(255,255,255,0) 26deg);
+  animation:jfxSpin 70s linear infinite reverse;
+}
+@keyframes jfxBreath{0%,100%{opacity:.75}50%{opacity:1}}
