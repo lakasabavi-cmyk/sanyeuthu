@@ -2,7 +2,7 @@
    story.js — Truyền thuyết mở đầu + hướng dẫn chơi
    ★ v1.78: hiện ở lần đầu đăng nhập (sau màn nạp âm dương).
    Mỗi trang: hình minh họa SVG có chuyển động + lời kể.
-   Xem lại: Hồ sơ → "📜 Truyền thuyết & hướng dẫn".
+   Xem lại: Hồ sơ → "📜 Truyền thuyết". Hướng dẫn chơi ở js/tour.js.
    ============================================================ */
 
 var STORY = {i: 0, cb: null};
@@ -197,65 +197,17 @@ var STORY_SLIDES = [
       s += '<circle class="st-pop" style="animation-delay:' + (0.4 + i * 0.2) + 's" cx="' + (160 + Math.cos(a) * 80).toFixed(0) + '" cy="' + (95 + Math.sin(a) * 70).toFixed(0) + '" r="11" fill="' + ST_EL[k] + '" stroke="#fff" stroke-width="1.5"/>';
     });
     return stSvg(s, '<radialGradient id="stJade" cx="50%" cy="45%"><stop offset="0" stop-color="#1f5a43"/><stop offset="1" stop-color="#07130e"/></radialGradient>');
-  }, text: 'Sau trận đại loạn, các linh thú chìm vào giấc ngủ trong <b>Ngũ Hành Bội</b>, miếng ngọc bội có năm lỗ. Sư phụ trao cho bạn, <b>truyền nhân cuối cùng của Phục Yêu môn</b>, ngọc bội ấy cùng 5 mảnh ngọc. Nhiệm vụ của bạn: phong ấn yêu thú, thu hồi các quẻ đã thất lạc và ghép lại <b>Thiên Cơ La Kinh</b>.'},
-
-  /* ---------- Hướng dẫn ---------- */
-  {chap: 'Hướng dẫn', title: '1 · Gọi linh thú', art: function() {
-    var p = typeof jadePendantSvg === 'function' ? jadePendantSvg() : '';
-    var s = '<circle cx="160" cy="105" r="84" fill="#1d6a4c" stroke="#a0f0c8" stroke-opacity=".5" stroke-width="2"/>';
-    ['KIM', 'MOC', 'THUY', 'HOA', 'THO'].forEach(function(k, i) {
-      var a = (i * 72 - 90) * Math.PI / 180;
-      s += '<circle class="st-pop" style="animation-delay:' + (0.2 + i * 0.25) + 's" cx="' + (160 + Math.cos(a) * 58).toFixed(0) + '" cy="' + (105 + Math.sin(a) * 58).toFixed(0) + '" r="15" fill="' + ST_EL[k] + '" stroke="#fff" stroke-width="2"/>';
-    });
-    s += '<foreignObject x="128" y="73" width="64" height="64"><div xmlns="http://www.w3.org/1999/xhtml" class="st-pendant">' + p + '</div></foreignObject>'
-      + '<g class="st-tap" transform="translate(186 130)"><circle r="10" fill="none" stroke="#fff" stroke-width="2"/><text x="6" y="26" font-size="22">👆</text></g>';
-    return stSvg(s);
-  }, text: 'Vào 🐾 <b>Linh Thú</b>, đặt 5 mảnh ngọc vào 5 lỗ, đặt tên rồi <b>chạm ngọc bội</b> để gọi linh thú đầu tiên. Mảnh ngọc rơi ra khi phong ấn yêu thú. Linh thú thừa có thể <b>♻️ hoàn ngọc</b>: mỗi 20 cấp đổi được 1 mảnh.'},
-
-  {chap: 'Hướng dẫn', title: '2 · Dò yêu bằng gương Bát Quái', art: function() {
-    var s = '<g class="st-spin-slow" style="transform-origin:160px 110px">' + stCompass(160, 110, 86) + '</g>'
-      + '<g class="st-point" style="transform-origin:160px 110px"><path d="M160,14 L152,30 L168,30Z" fill="#ff1744"/></g>'
-      + '<g class="st-tap" transform="translate(172 124)"><circle r="12" fill="none" stroke="#fff" stroke-width="2"/><text x="6" y="28" font-size="22">👆</text></g>';
-    return stSvg(s);
-  }, text: '<b>Chạm vào vòng âm dương</b> ở giữa gương để vào bí cảnh và dò yêu. Đi theo <b>mũi đỏ</b> trên mép gương: tiến lại gần thì đếm nhanh, đi xa thì đếm chậm. Khi yêu hiện ra, xoay máy để yêu thú lọt vào <b>vòng âm dương</b>, vòng chuyển xanh là đã khóa.'},
-
-  {chap: 'Hướng dẫn', title: '3 · Ra trận phong ấn', art: function() {
-    var s = '<path d="M30,200 A130,130 0 0,1 290,200" fill="#1a1426" stroke="#ffd54f" stroke-opacity=".4" stroke-width="2"/>';
-    var els = ['THUY', 'MOC', 'HOA', 'KIM', 'THO'];
-    [-90, -45, 0, 45, 90].forEach(function(a, i) {
-      var r = (a - 90) * Math.PI / 180, x = 160 + Math.cos(r) * 110, y = 200 + Math.sin(r) * 110;
-      s += '<circle cx="' + x.toFixed(0) + '" cy="' + y.toFixed(0) + '" r="' + (a === 0 ? 24 : 18) + '" fill="#120e1c" stroke="' + ST_EL[els[i]] + '" stroke-width="' + (a === 0 ? 4 : 2) + '"/>';
-    });
-    s += '<path d="M152,62 L168,62 L160,74Z" fill="#69f0ae"/><text x="160" y="98" font-size="22" text-anchor="middle">🦊</text>'
-      + '<g class="st-swipe"><text x="200" y="160" font-size="22">👆</text><path d="M170,150 L240,150" stroke="#fff" stroke-width="2" stroke-dasharray="4 4" marker-end="url(#stArW)"/></g>';
-    return stSvg(s, '<marker id="stArW" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10Z" fill="#fff"/></marker>');
-  }, text: '<b>Vuốt vòng bán cầu</b> để chọn linh thú. Thú ở đỉnh vòng sẽ ra trận; khi đã khóa yêu thú, <b>chạm vào thú ấy</b> để phong ấn. Chọn thú <b>khắc hệ</b> yêu thú thì dễ thắng hơn. Mỗi lần ra trận tốn ⚡ Thể lực, nên nhớ cho linh thú ăn uống và nghỉ ngơi.'},
-
-  {chap: 'Hướng dẫn', title: '4 · Nhặt yêu vật, luyện trận pháp', art: function() {
-    var s = stTaiji(110, 110, 34);
-    var items = [['🔮', '#69f0ae'], ['👁️', '#ffd54f'], ['🪬', '#4dd0e1'], ['☲', '#e1c8ff'], ['🍎', '#ffd27a']];
-    items.forEach(function(it, i) {
-      var a = (i * 72 - 90) * Math.PI / 180;
-      s += '<g class="st-pop" style="animation-delay:' + (0.2 + i * 0.15) + 's"><circle cx="' + (110 + Math.cos(a) * 70).toFixed(0) + '" cy="' + (110 + Math.sin(a) * 70).toFixed(0) + '" r="15" fill="#120e1c" stroke="' + it[1] + '" stroke-width="2"/>'
-        + '<text x="' + (110 + Math.cos(a) * 70).toFixed(0) + '" y="' + (116 + Math.sin(a) * 70).toFixed(0) + '" font-size="15" text-anchor="middle" fill="#e1c8ff">' + it[0] + '</text></g>';
-    });
-    s += '<g transform="translate(250 60)">';
-    for (var h = 0; h < 6; h++) {
-      var yang = '101001'[h] === '1', y = 100 - h * 16, lit = h < 4;
-      var col = lit ? '#ffd54f' : '#555';
-      s += yang ? '<rect class="' + (lit ? 'st-pop' : '') + '" style="animation-delay:' + (1 + h * 0.2) + 's" x="-30" y="' + y + '" width="60" height="9" rx="2" fill="' + col + '"/>'
-        : '<rect class="' + (lit ? 'st-pop' : '') + '" style="animation-delay:' + (1 + h * 0.2) + 's" x="-30" y="' + y + '" width="25" height="9" rx="2" fill="' + col + '"/><rect x="5" y="' + y + '" width="25" height="9" rx="2" fill="' + col + '"/>';
-    }
-    s += '<text y="128" fill="' + ST_INK + '" font-size="10" text-anchor="middle" font-weight="700">TRẬN PHÁP</text></g>';
-    return stSvg(s);
-  }, text: 'Phong ấn xong, yêu vật <b>văng ra quanh gương</b>, chạm để nhặt vào bình hồ lô. <b>Yêu Đan</b> cùng <b>Quẻ ấn</b> dùng để thắp hào <b>☯ Trận Pháp</b> giúp linh thú mạnh lên. <b>Yêu Nhãn</b> rất hiếm, dùng để đổi đôi mắt đẹp hơn. Muốn mạnh hay muốn đẹp là do bạn chọn.'}
+  }, text: 'Sau trận đại loạn, các linh thú chìm vào giấc ngủ trong <b>Ngũ Hành Bội</b>, miếng ngọc bội có năm lỗ. Sư phụ trao cho bạn, <b>truyền nhân cuối cùng của Phục Yêu môn</b>, ngọc bội ấy cùng 5 mảnh ngọc. Nhiệm vụ của bạn: phong ấn yêu thú, thu hồi các quẻ đã thất lạc và ghép lại <b>Thiên Cơ La Kinh</b>.'}
 ];
 
 /* ---------- Hiển thị ---------- */
 function storyMaybe(cb) {
   if (document.getElementById('story')) return;
-  if (!GS.user || GS.storySeen) { if (cb) cb(); return; }
-  storyOpen(cb);
+  if (!GS.user) { if (cb) cb(); return; }
+  /* ★ v1.79: đọc truyền thuyết xong thì vào hướng dẫn trực quan */
+  var tour = function() { if (typeof tourMaybe === 'function') tourMaybe(cb); else if (cb) cb(); };
+  if (GS.storySeen) { tour(); return; }
+  storyOpen(tour);
 }
 
 function storyOpen(cb) {
@@ -278,7 +230,7 @@ function storyRender() {
   var chapIdx = STORY_SLIDES.filter(function(x) { return x.chap === sl.chap; });
   var pos = chapIdx.indexOf(sl) + 1;
   var dots = STORY_SLIDES.map(function(x, i) { return '<i class="' + (i === STORY.i ? 'on' : '') + (x.chap === 'Hướng dẫn' ? ' g' : '') + '"></i>'; }).join('');
-  ov.innerHTML = '<div class="story-top"><span class="story-chap">' + (sl.chap === 'Hướng dẫn' ? '🎮 ' : '📜 ') + sl.chap + ' · ' + pos + '/' + chapIdx.length + '</span>'
+  ov.innerHTML = '<div class="story-top"><span class="story-chap">' + '📜 ' + sl.chap + ' · ' + pos + '/' + chapIdx.length + '</span>'
     + '<button class="story-skip" onclick="storyClose()">Bỏ qua ›</button></div>'
     + '<div class="story-card">'
     + '<div class="story-art">' + sl.art() + '</div>'
@@ -288,7 +240,7 @@ function storyRender() {
     + '<div class="story-dots">' + dots + '</div>'
     + '<div class="story-nav">'
     + '<button class="story-prev" onclick="storyGo(-1)"' + (STORY.i ? '' : ' disabled') + '>‹</button>'
-    + '<button class="story-next" onclick="storyGo(1)">' + (last ? '⚔️ Bắt đầu hành trình' : 'Tiếp ›') + '</button>'
+    + '<button class="story-next" onclick="storyGo(1)">' + (last ? (GS.tourSeen ? '⚔️ Bắt đầu hành trình' : '🎮 Vào hướng dẫn') : 'Tiếp ›') + '</button>'
     + '</div>';
   if (typeof SFX !== 'undefined') SFX.play('click');
 }

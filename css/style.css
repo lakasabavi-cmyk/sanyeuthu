@@ -1816,3 +1816,30 @@ body.toast-on .search-overlay{visibility:hidden}
 @keyframes stPoint{from{transform:rotate(-35deg)}to{transform:rotate(40deg)}}
 .st-swipe{animation:stSwipe 1.6s ease-in-out infinite}
 @keyframes stSwipe{from{transform:translateX(-20px);opacity:0}30%{opacity:1}to{transform:translateX(30px);opacity:0}}
+
+/* ============================================================
+   ★ v1.79: HƯỚNG DẪN TRỰC QUAN — khoanh sáng nút thật, bắt bấm
+   ============================================================ */
+.story-replays{display:flex;gap:10px;width:calc(100% - 40px);max-width:400px;margin:0 auto 14px}
+.story-replays .story-replay{margin:0;width:auto;flex:1}
+.tour{position:fixed;inset:0;z-index:250000;pointer-events:none}
+.tour-blk{position:fixed;background:rgba(2,2,8,.72);pointer-events:auto}
+.tour-cover{background:transparent;display:none}
+.tour.act-next .tour-cover{display:block}
+.tour-hole{position:fixed;pointer-events:none;box-shadow:0 0 0 3px #ffd54f,0 0 24px 6px rgba(255,213,79,.65);animation:tourGlow 1.4s ease-in-out infinite}
+@keyframes tourGlow{50%{box-shadow:0 0 0 3px #fff3c4,0 0 36px 12px rgba(255,213,79,.9)}}
+.tour-finger{position:fixed;font-size:34px;pointer-events:none;filter:drop-shadow(0 2px 6px #000);animation:tourTap 1s ease-in-out infinite}
+@keyframes tourTap{50%{transform:translate(6px,10px) scale(.9)}}
+.tour.act-next .tour-finger{display:none}
+.tour-tip{position:fixed;pointer-events:auto;box-sizing:border-box;padding:14px 16px 12px;border-radius:16px;background:linear-gradient(160deg,#241a33,#120d1c);border:1px solid rgba(255,213,79,.55);color:#f0e8d6;box-shadow:0 12px 40px rgba(0,0,0,.7)}
+.tour-tip.pop{animation:tourPop .35s ease-out}
+@keyframes tourPop{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+.tour-step{font-size:11px;letter-spacing:1px;color:#ffd54f;opacity:.85;margin-bottom:6px}
+.tour-text{font-size:14.5px;line-height:1.55}
+.tour-text b{color:#ffe08a}
+.tour-btns{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:10px}
+.tour-skip{background:none;border:none;color:#f0e8d6;opacity:.55;font-size:12px;padding:6px 0;cursor:pointer}
+.tour-ok{border:none;border-radius:12px;padding:9px 18px;background:linear-gradient(135deg,#c9a54a,#ffe08a);color:#2a1c00;font-weight:900;font-size:14px;cursor:pointer}
+.tour-hint{font-size:12px;color:#ffd54f;animation:stTap 1.2s ease-in-out infinite}
+.tour.wait .tour-blk,.tour.wait .tour-hole,.tour.wait .tour-finger,.tour.wait .tour-tip{display:none}
+.tour.free .tour-cover{display:none}

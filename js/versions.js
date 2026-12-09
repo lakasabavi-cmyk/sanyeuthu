@@ -3,7 +3,7 @@
    ★★★ CSS RULE: KHÔNG tự ý đổi vị trí/kích thước icon, button ★★★
    ============================================================ */
 
-var APP_VERSION = '1.78';
+var APP_VERSION = '1.79';
 
 var VERSION_HISTORY = [
   {ver:'1.00',date:'2025-01-15',note:'Khởi tạo',changed:['index.html','css/style.css','js/*']},
@@ -53,6 +53,7 @@ var VERSION_HISTORY = [
   ,{ver:'1.76',date:'2026-12-09',note:'Màn đăng nhập: nền âm dương phong cách mực tàu (img/login-bg.jpg), âm dương ở nửa trên, khung đăng nhập tối trong suốt ở dưới.',changed:['img/login-bg.jpg','css/style.css','js/versions.js','index.html','js/ui.js']}
   ,{ver:'1.77',date:'2026-12-09',note:'Màn nạp sau đăng nhập dùng hình âm dương: nạp xong game (tối thiểu ~1,8 giây) hoặc tối đa 5 giây thì nứt từ tâm âm dương rồi vỡ tung thành mảnh, lộ màn home. Lời chào và hỏi bật cảm biến hiện sau khi vỡ.',changed:['js/splash.js','js/auth.js','css/style.css','index.html','js/versions.js','js/ui.js']}
   ,{ver:'1.78',date:'2026-12-09',note:'Truyền thuyết mở đầu (11 trang) + hướng dẫn chơi (4 trang) có hình minh họa chuyển động, hiện ở lần đầu đăng nhập: Thái Cực sinh Bát Quái, Ngũ Hành sinh khắc, Thiên Cơ La Kinh vỡ, yêu thú ra đời và tàn phá làng, Nữ Oa vá trời tạo linh thú, Thăng Long tứ trấn, truyền nhân Phục Yêu môn. Xem lại trong Hồ sơ.',changed:['js/story.js','js/auth.js','js/jade.js','css/style.css','index.html','js/versions.js','js/ui.js']}
+  ,{ver:'1.79',date:'2026-12-09',note:'Hướng dẫn chơi chuyển thành hướng dẫn trực quan: làm tối màn hình, khoanh sáng đúng nút thật và yêu cầu bấm vào (Linh Thú → Tự điền → chạm ngọc bội → Nhận linh thú → đội ra trận → hoàn ngọc → về gương → vòng ra trận → Hồ Lô → Hồ sơ → chạm lưỡng nghi dò yêu). Bỏ 4 trang hướng dẫn tĩnh. Xem lại trong Hồ sơ.',changed:['js/tour.js','js/story.js','js/jade.js','css/style.css','index.html','js/versions.js','js/ui.js']}
 ];
 
 console.log('🔮 PHỤC YÊU AI v' + APP_VERSION);
