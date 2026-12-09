@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Xem thử 64 yêu thú — PHỤC YÊU AI</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+html,body{margin:0;background:#0a0a0e;color:#eee;font-family:system-ui,'Segoe UI',sans-serif;overflow-y:auto!important;overflow-x:hidden!important;height:auto!important;position:static!important}
+.top{position:sticky;top:0;z-index:5;background:rgba(10,10,14,.94);backdrop-filter:blur(8px);padding:12px 14px 10px;border-bottom:1px solid #ffffff14}
+h1{margin:0 0 8px;font-size:20px;color:#ff8a65;letter-spacing:1px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
+.row b{font-size:12px;color:#999;margin-right:4px;min-width:52px}
+.yb{border:1px solid #ffffff22;background:#18181f;color:#ddd;border-radius:18px;padding:6px 12px;font-size:13px;cursor:pointer}
+.yb.on{background:var(--c,#ff8a65);color:#111;border-color:transparent;font-weight:700}
+.info{font-size:12px;color:#999;margin-left:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;padding:12px}
+.cell{background:#15151b;border-radius:10px;padding:4px 4px 8px;text-align:center;cursor:pointer;border:1px solid transparent}
+.cell:hover{border-color:#ffffff30}
+.art{width:140px;height:140px;margin:0 auto}
+.art .creature-3d-stage{width:140px!important;height:140px!important}
+.nm{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt{font-size:10.5px;color:#999;line-height:1.35}
+.r-legendary .nm{color:#ffd54f}.r-rare .nm{color:#ce93d8}
+.detail{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.88);display:none;flex-direction:column;align-items:center;justify-content:center;padding:16px}
+.detail.on{display:flex}
+.detail h2{margin:0 0 4px;font-size:22px}
+.detail .sub{font-size:13px;color:#aaa;margin-bottom:12px;text-align:center}
+.five{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.five .cell{cursor:default;width:200px}
+.five .art,.five .art .creature-3d-stage{width:200px!important;height:200px!important}
+.close{margin-top:14px}
+</style></head><body>
+<div class="top">
+  <h1>☯ Xem thử 64 yêu thú (3D trong game)</h1>
+  <div class="row" id="els"><b>Hệ</b></div>
+  <div class="row" id="rars"><b>Độ hiếm</b></div>
+  <div class="row"><b>Mẹo</b><span class="mt">Chạm một con để xem cùng lúc cả 5 hệ của nó. Rê chuột để yêu nhìn theo.</span><span class="info" id="info"></span></div>
+</div>
+<div class="grid" id="grid"></div>
+<div class="detail" id="detail"><h2 id="dName"></h2><div class="sub" id="dSub"></div><div class="five" id="five"></div>
+  <button class="yb close" onclick="closeDetail()">Đóng</button></div>
+
+<script src="js/versions.js"></script><script src="js/sound.js"></script><script src="js/config.js"></script>
+<script src="js/creatures.js"></script><script src="js/creature-art.js"></script>
+<script src="js/vendor/three.min.js"></script>
+<script>if(!window.THREE)document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"><\/script>');</script>
+<script src="js/creature-3d.js"></script><script src="js/creature-fabric.js"></script>
+<script src="js/yeu64.js"></script><script src="js/yeu-3d.js"></script>
+<script>
+var EL_KEYS=['BASE','KIM','MOC','THUY','HOA','THO'];
+var RAR={all:'Tất cả',common:'Thường',rare:'Hiếm ◆',legendary:'Huyền thoại ★'};
+var state={el:'BASE',rar:'all'};
+function btns(id,items,key,colorOf){
+  var box=document.getElementById(id);
+  items.forEach(function(k){var b=document.createElement('button');b.className='yb';b.dataset.k=k;
+    b.textContent=key==='el'?(k==='BASE'?'Hệ gốc':ELEMENTS[k].icon+' '+ELEMENTS[k].name):RAR[k];
+    if(colorOf)b.style.setProperty('--c',colorOf(k));
+    b.onclick=function(){state[key]=k;render();};box.appendChild(b);});
+}
+btns('els',EL_KEYS,'el',function(k){return k==='BASE'?'#ff8a65':YEU_COLOR[k];});
+btns('rars',Object.keys(RAR),'rar');
+function card(y,el,size){
+  var c=Object.assign({},y,{element:el});
+  return '<div class="cell r-'+y.rarity+'" data-n="'+y.n+'"><div class="art">'+renderCreatureArt(c,size)+'</div>'
+    +'<div class="nm">'+y.n+'. '+y.name+'</div><div class="mt">'+ELEMENTS[el].icon+' '+ELEMENTS[el].name+(el===y.base?' (gốc)':'')+' · Quẻ '+y.hex+' '+y.hexName+'<br>'+RAR[y.rarity]+' · Lv'+y.minLvl+'–'+y.maxLvl+'</div></div>';
+}
+function render(){
+  document.querySelectorAll('#els .yb,#rars .yb').forEach(function(b){b.classList.toggle('on',b.dataset.k===state.el||b.dataset.k===state.rar);});
+  var list=YEU64_DB.filter(function(y){return state.rar==='all'||y.rarity===state.rar;});
+  document.getElementById('grid').innerHTML=list.map(function(y){return card(y,state.el==='BASE'?y.base:state.el,140);}).join('');
+  document.getElementById('info').textContent=list.length+' loài';
+}
+document.getElementById('grid').addEventListener('click',function(e){
+  var c=e.target.closest('.cell');if(!c)return;
+  var y=yeuById(100+Number(c.dataset.n));
+  document.getElementById('dName').textContent=y.n+'. '+y.name;
+  document.getElementById('dSub').textContent='Quẻ '+y.hex+' '+y.hexName+' · hào (dưới→trên) '+y.lines+' · '+RAR[y.rarity]+' · hệ gốc '+ELEMENTS[y.base].name;
+  document.getElementById('five').innerHTML=['KIM','MOC','THUY','HOA','THO'].map(function(el){return card(y,el,200);}).join('');
+  document.getElementById('detail').classList.add('on');
+});
+function closeDetail(){document.getElementById('detail').classList.remove('on');document.getElementById('five').innerHTML='';}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeDetail();});
+render();
+</script></body></html>

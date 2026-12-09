@@ -40,13 +40,44 @@ function jadeAdd(el, n) {
 }
 
 /* Phục yêu thành công: cơ hội rơi mảnh cùng hệ yêu thú. Trả về HTML mô tả. */
+/* ★ v1.88: yêu cấp cao + hiếm rơi nhiều mảnh hơn, và rất hiếm rơi cả Ngọc bội
+   nguyên vẹn (đủ 5 mảnh 5 hệ, ghép ngay được 1 linh thú). Hạ yêu mạnh hơn
+   linh thú ra trận được thưởng thêm. */
+var JADE_EXTRA = {common: 0.05, rare: 0.2, legendary: 0.5};       /* mảnh thứ 2 (hệ ngẫu nhiên) */
+var JADE_PENDANT = {common: 0.002, rare: 0.012, legendary: 0.05}; /* ngọc bội nguyên vẹn */
+function jadeDropRates(creature, pet) {
+  var lv = creature.level || 1, r = creature.rarity || 'common';
+  var tough = pet && pet.level && lv > pet.level + 2 ? 1.5 : 1;
+  var lvB = Math.min(0.25, lv * 0.004);
+  return {
+    one: Math.min(1, (JADE_DROP[r] || JADE_DROP.common) + lvB + (pet && typeof tpEffects === 'function' ? tpEffects(pet).jade : 0)),
+    extra: Math.min(0.9, ((JADE_EXTRA[r] || 0) + Math.max(0, lv - 25) * 0.006) * tough),
+    pendant: lv < 20 && r === 'common' ? 0 : Math.min(0.15, ((JADE_PENDANT[r] || 0) + Math.max(0, lv - 30) * 0.0006) * tough)
+  };
+}
 function jadeDropOnCapture(creature, pet) {
-  var p = (JADE_DROP[creature.rarity] || JADE_DROP.common) + (pet && typeof tpEffects === 'function' ? tpEffects(pet).jade : 0);
-  if (!creature || Math.random() >= p) return '';
-  jadeAdd(creature.element, 1);
-  if (typeof lootFxPush === 'function') lootFxPush('🪬', ELEMENTS[creature.element].color);
-  var el = ELEMENTS[creature.element];
-  return '<br><span style="color:#9ff0c8;font-size:12px">Rơi ra: 🪬 Mảnh ngọc ' + el.name + '</span>';
+  if (!creature) return '';
+  var R = jadeDropRates(creature, pet), out = [];
+  if (Math.random() < R.one) {
+    jadeAdd(creature.element, 1);
+    if (typeof lootFxPush === 'function') lootFxPush('🪬', ELEMENTS[creature.element].color);
+    out.push('🪬 Mảnh ngọc ' + ELEMENTS[creature.element].name);
+  }
+  if (Math.random() < R.extra) {
+    var k = JADE_KEYS[Math.floor(Math.random() * JADE_KEYS.length)];
+    jadeAdd(k, 1);
+    if (typeof lootFxPush === 'function') lootFxPush('🪬', ELEMENTS[k].color);
+    out.push('🪬 Mảnh ngọc ' + ELEMENTS[k].name);
+  }
+  var html = out.length ? '<br><span style="color:#9ff0c8;font-size:12px">Rơi ra: ' + out.join(', ') + '</span>' : '';
+  if (Math.random() < R.pendant) {
+    JADE_KEYS.forEach(function(k) { jadeAdd(k, 1); });
+    GS.pendantDrops = (GS.pendantDrops || 0) + 1;
+    if (typeof lootFxPush === 'function') lootFxPush('💠', '#ffd54f', true);
+    if (typeof SFX !== 'undefined') SFX.play('reveal');
+    html += '<br><span style="color:#ffd54f;font-size:13px;font-weight:700">✨ RẤT HIẾM: 💠 Ngọc bội Ngũ Hành nguyên vẹn! (+1 mảnh mỗi hệ, đủ ghép 1 linh thú)</span>';
+  }
+  return html;
 }
 
 /* ---------- Chọn mảnh vào 5 lỗ ---------- */
