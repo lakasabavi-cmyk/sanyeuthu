@@ -44,6 +44,7 @@ function jadeDropOnCapture(creature, pet) {
   var p = (JADE_DROP[creature.rarity] || JADE_DROP.common) + (pet && typeof tpEffects === 'function' ? tpEffects(pet).jade : 0);
   if (!creature || Math.random() >= p) return '';
   jadeAdd(creature.element, 1);
+  if (typeof lootFxPush === 'function') lootFxPush('🪬', ELEMENTS[creature.element].color);
   var el = ELEMENTS[creature.element];
   return '<br><span style="color:#9ff0c8;font-size:12px">Rơi ra: 🪬 Mảnh ngọc ' + el.name + '</span>';
 }

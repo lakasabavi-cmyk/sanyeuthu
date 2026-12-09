@@ -3,7 +3,7 @@
    ★★★ CSS RULE: KHÔNG tự ý đổi vị trí/kích thước icon, button ★★★
    ============================================================ */
 
-var APP_VERSION = '1.72';
+var APP_VERSION = '1.74';
 
 var VERSION_HISTORY = [
   {ver:'1.00',date:'2025-01-15',note:'Khởi tạo',changed:['index.html','css/style.css','js/*']},
@@ -47,6 +47,8 @@ var VERSION_HISTORY = [
   ,{ver:'1.70',date:'2026-12-09',note:'Dòng thông tin thú đang chọn trên vòng ra trận: Tên · ⚡Thể lực · ☯ trận pháp ngũ hành đã thành (biểu tượng từng trận + số trận/8). Cấp đã có trên nhãn Lv. của thú.',changed:['js/petring.js','css/style.css','js/versions.js','index.html','js/ui.js']}
   ,{ver:'1.71',date:'2026-12-09',note:'Vòng ra trận: thêm icon hệ (nền màu hệ) trên mỗi vòng thú, ngay dưới nhãn Lv.',changed:['js/petring.js','css/style.css','js/versions.js','index.html','js/ui.js']}
   ,{ver:'1.72',date:'2026-12-09',note:'Nút Người chơi, Linh thú, Túi đan dược chuyển lên góc trên cùng bên trái (xếp hàng ngang).',changed:['css/style.css','js/versions.js','index.html','js/ui.js']}
+  ,{ver:'1.73',date:'2026-12-09',note:'Túi đan dược: thay icon viên thuốc bằng bình hồ lô (nút góc trên trái, tiêu đề màn túi đan dược).',changed:['index.html','js/alchemy.js','css/style.css','js/versions.js','js/ui.js']}
+  ,{ver:'1.74',date:'2026-12-09',note:'Bỏ đan dược 11 phẩm, thay bằng yêu vật văng ra khi phong ấn: Yêu Đan (thắp hào trận pháp) và Yêu Nhãn (mở hộp mắt), 5 phẩm Phàm/Linh/Huyền/Địa/Thiên theo sức mạnh yêu (cấp + độ hiếm). Yêu vật cùng mảnh ngọc, Quẻ ấn, đồ ăn bắn tung quanh gương; chạm để nhặt bay vào hồ lô, sau 3 giây tự bay vào. Đánh hụt 30% văng 1 Yêu Đan Phàm. Túi đổi tên Hồ Lô Bảo Vật; đan cũ tự đổi sang Yêu Đan, tặng 2 Yêu Nhãn Phàm.',changed:['js/loot.js','js/alchemy.js','js/capture.js','js/tranphap.js','js/eyebox.js','js/jade.js','js/care.js','js/petring.js','css/style.css','index.html','js/versions.js','js/ui.js']}
 ];
 
 console.log('🔮 PHỤC YÊU AI v' + APP_VERSION);

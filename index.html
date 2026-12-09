@@ -36,7 +36,7 @@
       <button class="btn btn-primary" onclick="handleRegister()">Tạo tài khoản</button>
       <div class="toggle-text">Đã có tài khoản? <a onclick="toggleRegister()">Đăng nhập</a></div>
     </div>
-    <div class="login-version">v1.72</div>
+    <div class="login-version">v1.74</div>
   </div>
 </div>
 
@@ -84,7 +84,7 @@
   <div class="side-nav">
     <button class="sn-btn" onclick="showScreen('screen-profile')" title="Hồ sơ"><span>👤</span></button>
     <button class="sn-btn" onclick="showScreen('screen-collection')" title="Linh thú & Ngũ Hành Bội"><span>🐾</span></button>
-    <button class="sn-btn" onclick="showScreen('screen-pills')" title="Túi đan dược"><span>💊</span></button>
+    <button class="sn-btn" id="btn-holo" onclick="showScreen('screen-pills')" title="Hồ Lô Bảo Vật"><span><svg class="holo-ico" viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="hlG" cx="38%" cy="35%" r="70%"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".5" stop-color="#e0a03a"/><stop offset="1" stop-color="#8a4b12"/></radialGradient></defs><path d="M28 6h8v6h-8z" fill="#6d3b12"/><path d="M32 11c-6 0-9 4-9 8.5 0 3 1.6 5 3.6 6.5C18 28.5 12 35 12 44c0 9.5 8.5 16 20 16s20-6.5 20-16c0-9-6-15.5-14.6-18 2-1.5 3.6-3.5 3.6-6.5C41 15 38 11 32 11z" fill="url(#hlG)" stroke="#5a2e0b" stroke-width="1.6"/><path d="M23 26.5c3 1.4 15 1.4 18 0" stroke="#c62828" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M40 27l4 7M42 27l1.5 8" stroke="#c62828" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="24" cy="40" rx="4" ry="7" fill="#fff" opacity=".3" transform="rotate(20 24 40)"/></svg></span></button>
   </div>
 
   <!-- ⚔️ Vòng bán cầu chọn thú cưng ra trận (tối đa 8). Vuốt ngang để xoay; thú ở đỉnh vòng ra trận -->
@@ -94,7 +94,7 @@
       <div class="pr-dial" aria-hidden="true"></div>
       <div class="pr-slots" id="pr-slots"></div>
       <div class="pr-mark" aria-hidden="true"></div>
-      <!-- ★ v1.72: thông tin người chơi nằm giữa vòng bán cầu (thay quả cầu 🎯) -->
+      <!-- ★ v1.74: thông tin người chơi nằm giữa vòng bán cầu (thay quả cầu 🎯) -->
         <div class="pr-hub hud-info">
         <div class="hud-player-line">
           <span class="hud-name" id="hud-name">Người chơi</span>
@@ -237,8 +237,8 @@
 <div id="screen-pills" class="screen">
   <button class="btn-back" onclick="showScreen('screen-ar')">←</button>
   <div class="coll-header">
-    <div class="coll-title">💊 Túi Đan Dược</div>
-    <div class="coll-count" id="pill-count">0 viên</div>
+    <div class="coll-title"><svg class="holo-ico holo-sm" viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="hlG2" cx="38%" cy="35%" r="70%"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".5" stop-color="#e0a03a"/><stop offset="1" stop-color="#8a4b12"/></radialGradient></defs><path d="M28 6h8v6h-8z" fill="#6d3b12"/><path d="M32 11c-6 0-9 4-9 8.5 0 3 1.6 5 3.6 6.5C18 28.5 12 35 12 44c0 9.5 8.5 16 20 16s20-6.5 20-16c0-9-6-15.5-14.6-18 2-1.5 3.6-3.5 3.6-6.5C41 15 38 11 32 11z" fill="url(#hlG2)" stroke="#5a2e0b" stroke-width="1.6"/><path d="M23 26.5c3 1.4 15 1.4 18 0" stroke="#c62828" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M40 27l4 7M42 27l1.5 8" stroke="#c62828" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="24" cy="40" rx="4" ry="7" fill="#fff" opacity=".3" transform="rotate(20 24 40)"/></svg> Hồ Lô Bảo Vật</div>
+    <div class="coll-count" id="pill-count"></div>
   </div>
   <div class="pill-bag-wrap" id="pill-bag-wrap"></div>
 </div>
@@ -256,6 +256,7 @@
 <script src="js/camera.js"></script>
 <script src="js/capture.js"></script>
 <script src="js/alchemy.js"></script>
+<script src="js/loot.js"></script>
 <script src="js/gameflow.js"></script>
 <script src="js/bagua.js"></script>
 <script src="js/creature-art.js"></script>

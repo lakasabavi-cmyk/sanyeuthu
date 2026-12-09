@@ -46,12 +46,10 @@ function eyeAttr(c) {
   return e ? e.t + '|' + e.iris + '|' + e.iris2 + '|' + e.v : '';
 }
 
-/* Đan dược rẻ nhất đang có */
-function eyeCheapestPill() {
-  if (!GS.pills) return 0;
-  var tiers = Object.keys(GS.pills).map(Number).filter(function(t) { return GS.pills[t] > 0; }).sort(function(a, b) { return a - b; });
-  return tiers.length ? tiers[0] : 0;
-}
+/* ★ v1.74: Yêu Nhãn phẩm thấp nhất đang có (thay đan dược) */
+function eyeCheapestPill() { return typeof lootLowest === 'function' ? lootLowest('nhan', 1) : 0; }
+/* Phẩm nhãn → mức tăng cơ hội mắt đẹp (tương đương phẩm đan cũ) */
+var EYE_NHAN_BOOST = [0, 1, 3, 5, 8, 11];
 
 function eyeRenderPanel(idx) {
   return '<div class="eye-panel" id="eye-panel">' + eyeRenderPanelInner(idx) + '</div>';
@@ -61,10 +59,10 @@ function eyeRenderPanelInner(idx) {
   var c = GS.collection && GS.collection[idx];
   if (!c) return '';
   eyeGet(c);
-  var pt = eyeCheapestPill(), pill = pt && typeof getPillInfo === 'function' ? getPillInfo(pt) : null;
-  var btn = pill
-    ? '<button class="eye-btn" onclick="eyeOpenBox(' + idx + ')">🎁 Mở hộp mắt mới<small>Hiến 1 ' + pill.icon + ' ' + pill.name + ' (còn ' + GS.pills[pt] + ')</small></button>'
-    : '<button class="eye-btn" disabled>🎁 Mở hộp mắt mới<small>Cần 1 viên đan dược — đan rơi khi thu phục yêu thú</small></button>';
+  var pt = eyeCheapestPill();
+  var btn = pt
+    ? '<button class="eye-btn" onclick="eyeOpenBox(' + idx + ')">🎁 Mở hộp mắt mới<small>Hiến 1 ' + LOOT_TYPES.nhan.icon + ' ' + lootQName('nhan', pt) + ' (còn ' + lootCount('nhan', pt) + ')</small></button>'
+    : '<button class="eye-btn" disabled>🎁 Mở hộp mắt mới<small>Cần 1 Yêu Nhãn — văng ra khi phong ấn yêu thú</small></button>';
   return '<div class="eye-head"><span class="eye-name">👀 Hộp mắt bí ẩn</span></div>'
     + btn
     + '<div class="eye-note">Mở hộp là bốc ngẫu nhiên một đôi mắt mới. Đôi mắt hiện tại sẽ mất, mắt mới có thể đẹp hơn hoặc xấu hơn — không bảo toàn.</div>';
@@ -74,10 +72,9 @@ function eyeOpenBox(idx) {
   var c = GS.collection && GS.collection[idx];
   var pt = eyeCheapestPill();
   if (!c || !pt) return;
-  var pill = getPillInfo(pt);
-  if (!confirm('Hiến 1 ' + pill.name + ' để mở hộp mắt mới cho ' + c.name + '?\n\nĐôi mắt hiện tại sẽ mất vĩnh viễn. Mắt mới hoàn toàn ngẫu nhiên và có thể xấu hơn — không bảo toàn, không hoàn lại.')) return;
-  if (!removePill(pt, 1)) return;
-  c.eyes = eyeRoll(pt);
+  if (!confirm('Hiến 1 ' + lootQName('nhan', pt) + ' để mở hộp mắt mới cho ' + c.name + '?\n\nĐôi mắt hiện tại sẽ mất vĩnh viễn. Mắt mới hoàn toàn ngẫu nhiên và có thể xấu hơn — không bảo toàn, không hoàn lại.')) return;
+  if (!lootRemove('nhan', pt)) return;
+  c.eyes = eyeRoll(EYE_NHAN_BOOST[pt]);
   saveState();
   if (typeof showToast === 'function') showToast('🎁 ' + c.name + ' đã có đôi mắt mới!', 3000);
   var panel = document.getElementById('eye-panel');

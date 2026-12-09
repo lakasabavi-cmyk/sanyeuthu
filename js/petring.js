@@ -39,6 +39,7 @@ function squadEnsure() {
   if (GS.inventory || GS.selectedBall || GS._pendingBall) { delete GS.inventory; delete GS.selectedBall; delete GS._pendingBall; }
   if (GS.area && 'totalBalls' in GS.area) { delete GS.area.totalBalls; delete GS.area.ballsTaken; }
   if (typeof jadeEnsure === 'function') jadeEnsure();
+  if (typeof lootEnsure === 'function') lootEnsure();
   GS.collection.forEach(petUid);
   if (!Array.isArray(GS.squad)) {
     /* Lần đầu có vòng: tự nạp 8 thú cấp cao nhất */

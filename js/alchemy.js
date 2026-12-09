@@ -1,80 +1,12 @@
 /* ============================================================
-   alchemy.js — Đan dược + Tu Luyện Yêu Thú
-   ★ v1.62: bỏ luyện đan — đan dược rơi ngẫu nhiên khi thu phục yêu thú
-   ★ v1.67: tu luyện hiến thú đã bỏ — thay bằng trận pháp 64 quẻ (tranphap.js)
-   ★ v1.31: Animation ngồi thiền tu luyện
-   ★ Notification: "Tu luyện thành công nhận được yêu thú cấp X"
-   ★ Notification: "Tu luyện thất bại, mất vật phẩm"
+   alchemy.js — Ngồi thiền (dùng khi thắp hào trận pháp)
+   ★ v1.62: bỏ luyện đan · v1.67: bỏ tu luyện hiến thú
+   ★ v1.74: bỏ đan dược — thay bằng yêu vật (loot.js)
    ============================================================ */
 
-/* ================================================================
-   ★★★ PILL DATABASE ★★★
-   ================================================================ */
-var PILL_DB = [
-  {tier:1,  name:'Nhất Phẩm Đan', icon:'💊', color:'#9e9e9e', desc:'Đan dược hạ phẩm'},
-  {tier:2,  name:'Nhị Phẩm Đan', icon:'💊', color:'#8bc34a', desc:'Đan dược trung hạ'},
-  {tier:3,  name:'Tam Phẩm Đan', icon:'💊', color:'#03a9f4', desc:'Đan dược trung phẩm'},
-  {tier:4,  name:'Tứ Phẩm Đan', icon:'💊', color:'#3f51b5', desc:'Đan dược trung thượng'},
-  {tier:5,  name:'Ngũ Phẩm Đan', icon:'🔮', color:'#9c27b0', desc:'Đan dược thượng phẩm'},
-  {tier:6,  name:'Lục Phẩm Đan', icon:'🔮', color:'#e91e63', desc:'Đan dược tinh phẩm'},
-  {tier:7,  name:'Thất Phẩm Đan', icon:'🔮', color:'#f44336', desc:'Đan dược cực phẩm'},
-  {tier:8,  name:'Bát Phẩm Đan', icon:'💎', color:'#ff5722', desc:'Đan dược tuyệt phẩm'},
-  {tier:9,  name:'Cửu Phẩm Đan', icon:'💎', color:'#ffc107', desc:'Đan dược vô thượng'},
-  {tier:10, name:'Tiên Đan',     icon:'✨', color:'#ffd700', desc:'Tiên gia đan dược — siêu hiếm'},
-  {tier:11, name:'Đế Đan',       icon:'👑', color:'#ff1744', desc:'Đế gia đan dược — vô địch'}
-];
-
-function getPillInfo(tier) {
-  return PILL_DB[Math.max(1, Math.min(11, tier)) - 1] || PILL_DB[0];
-}
-
-/* ================================================================
-   ★★★ TIER SYSTEM ★★★
-   ================================================================ */
+/* Tier linh thú theo cấp (1–11) */
 function getCreatureTier(creature) {
   return Math.min(11, Math.max(1, Math.ceil((creature.level || 1) / 10)));
-}
-
-/* Phẩm đan rơi ra theo tier + độ hiếm của yêu thú vừa thu phục */
-function pillTierFor(creature) {
-  var base = getCreatureTier(creature);
-  var bonus = creature.rarity === 'legendary' ? 2 : creature.rarity === 'rare' ? 1 : 0;
-  var rand = Math.floor(Math.random() * 3) - 1;
-  return Math.max(1, Math.min(11, base + bonus + rand));
-}
-
-/* ================================================================
-   ★★★ PILL INVENTORY ★★★
-   ================================================================ */
-function getPillCount(tier) {
-  return (GS.pills && GS.pills[tier]) || 0;
-}
-
-function addPill(tier, count) {
-  if (!GS.pills) GS.pills = {};
-  GS.pills[tier] = (GS.pills[tier] || 0) + (count || 1);
-  saveState();
-}
-
-function removePill(tier, count) {
-  if (!GS.pills || !GS.pills[tier] || GS.pills[tier] < (count || 1)) return false;
-  GS.pills[tier] -= (count || 1);
-  if (GS.pills[tier] <= 0) delete GS.pills[tier];
-  saveState();
-  return true;
-}
-
-/* ================================================================
-   ★★★ ĐAN DƯỢC RƠI KHI THU PHỤC ★★★
-   Thường 35% · Hiếm 55% · Huyền thoại 100%
-   ================================================================ */
-var PILL_DROP_RATE = {common:0.35, rare:0.55, legendary:1};
-
-function pillDropOnCapture(creature) {
-  if (!creature || Math.random() >= (PILL_DROP_RATE[creature.rarity] || PILL_DROP_RATE.common)) return '';
-  var tier = pillTierFor(creature), pill = getPillInfo(tier);
-  addPill(tier, 1);
-  return '<br><span style="color:' + pill.color + ';font-size:12px">Rơi ra: ' + pill.icon + ' ' + pill.name + '</span>';
 }
 
 /* ================================================================
@@ -181,31 +113,3 @@ function showMeditationAnimation(creature, callback) {
   }, 4500);
 }
 
-/* ================================================================
-   ★★★ PILL INVENTORY DISPLAY ★★★
-   ================================================================ */
-function renderPillInventory() {
-  if (!GS.pills || !Object.keys(GS.pills).length) {
-    return '<div class="pill-inv"><div class="pill-inv-title">💊 Đan Dược</div><div class="pill-empty">Chưa có đan dược. Thu phục yêu thú để có cơ hội nhận!</div></div>';
-  }
-  var html = '<div class="pill-inv"><div class="pill-inv-title">💊 Đan Dược</div><div class="pill-grid">';
-  for (var t in GS.pills) {
-    if (GS.pills[t] <= 0) continue;
-    var p = getPillInfo(parseInt(t));
-    html += '<div class="pill-item" style="border-color:' + p.color + '">'
-      + '<div class="pill-icon">' + p.icon + '</div>'
-      + '<div class="pill-name" style="color:' + p.color + '">' + p.name + '</div>'
-      + '<div class="pill-count">x' + GS.pills[t] + '</div></div>';
-  }
-  html += '</div></div>';
-  return html;
-}
-
-function updatePillBag() {
-  var total = 0;
-  for (var t in (GS.pills || {})) total += GS.pills[t] > 0 ? GS.pills[t] : 0;
-  var cnt = document.getElementById('pill-count');
-  if (cnt) cnt.textContent = total + ' viên';
-  var wrap = document.getElementById('pill-bag-wrap');
-  if (wrap) wrap.innerHTML = renderPillInventory();
-}

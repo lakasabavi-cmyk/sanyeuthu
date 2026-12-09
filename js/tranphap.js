@@ -135,16 +135,15 @@ function sealDropOnCapture(creature) {
   var k = creature.que && TRIGRAMS[creature.que] ? creature.que : trigramOfElement(creature.element);
   var n = creature.rarity === 'legendary' ? 2 : 1;
   sealAdd(k, n);
+  for (var f = 0; f < n; f++) if (typeof lootFxPush === 'function') lootFxPush(TRIGRAMS[k].sym, '#e1c8ff');
   var t = TRIGRAMS[k];
   return '<br><span style="color:#e1c8ff;font-size:12px">Thu quẻ: ' + t.sym + ' Quẻ ấn ' + t.name + (n > 1 ? ' ×' + n : '') + '</span>';
 }
 
-/* Đan dược dùng để thắp hào: phẩm thấp nhất ≥ tier của linh thú */
-function tpPillFor(c) {
-  var need = typeof getCreatureTier === 'function' ? getCreatureTier(c) : 1;
-  for (var t = need; t <= 11; t++) if (getPillCount(t) > 0) return t;
-  return 0;
-}
+/* ★ v1.74: Yêu Đan dùng để thắp hào — phẩm tối thiểu theo cấp linh thú:
+   Lv.1–20 Phàm · 21–40 Linh · 41–60 Huyền · 61–80 Địa · 81+ Thiên */
+function tpNeedQ(c) { return Math.max(1, Math.min(5, Math.ceil((c.level || 1) / 20))); }
+function tpPillFor(c) { return lootLowest('dan', tpNeedQ(c)); }
 
 /* Số quẻ khác nhau đã thành trên mọi linh thú — tiến độ Thiên Cơ La Kinh */
 function laKinhProgress() {
@@ -225,11 +224,11 @@ function tpInner(c) {
   } else if (tpLocked(c, up)) {
     h += '<div class="tp-note">🔒 Tuyệt trận: phải thành đủ 7 trận pháp còn lại trước.</div>';
   } else {
-    var pt = tpPillFor(c), need = getCreatureTier(c), pill = getPillInfo(pt || need);
+    var pt = tpPillFor(c), need = tpNeedQ(c);
     var okSeal = sealCount(up) > 0;
     h += '<div class="tp-cost">Thắp hào ' + (n + 1) + '/6: '
       + '<span class="' + (okSeal ? 'ok' : 'no') + '">' + ut.sym + ' 1 Quẻ ấn ' + ut.name + '</span> + '
-      + '<span class="' + (pt ? 'ok' : 'no') + '">' + pill.icon + ' 1 ' + (pt ? pill.name : getPillInfo(need).name + ' trở lên') + '</span></div>'
+      + '<span class="' + (pt ? 'ok' : 'no') + '">' + LOOT_TYPES.dan.icon + ' 1 ' + lootQName('dan', pt || need) + (pt ? '' : ' trở lên') + '</span></div>'
       + '<div class="tp-note">Mỗi hào +1 cấp, +1 mọi chỉ số. Đủ 6 hào thành trận: thêm +2 cấp.</div>'
       + '<button class="tp-go" onclick="tpLightHao()"' + (okSeal && pt ? '' : ' disabled') + '>🕯️ Thắp hào</button>';
     if (!okSeal) h += '<div class="tp-note">Phục yêu hệ ' + ELEMENTS[ut.el].name + ' để thu Quẻ ấn ' + ut.name + '.</div>';
@@ -261,7 +260,7 @@ function tpLightHao() {
   if (n >= 6 || tpLocked(c, up) || sealCount(up) <= 0 || !pt) return;
   var mod = typeof careTrainMod === 'function' ? careTrainMod(c) : {bonus: 0};
   GS.seals[up]--;
-  removePill(pt, 1);
+  lootRemove('dan', pt);
   if (!c.tp) c.tp = {};
   c.tp[up] = n + 1;
   var formed = c.tp[up] >= 6;

@@ -104,7 +104,7 @@ function careDropOnCapture(creature) {
   var k1 = careRandomKey(function(it) { return it.el === creature.element; });
   if (k1) got.push(k1);
   if (Math.random() < 0.35) got.push(careRandomKey());
-  got.forEach(function(k) { careAddItem(k, 1); });
+  got.forEach(function(k) { careAddItem(k, 1); if (typeof lootFxPush === 'function') lootFxPush(CARE_ITEMS[k].icon, '#ffd27a'); });
   if (!got.length) return '';
   return '<br><span style="color:#ffd27a;font-size:12px">Rơi ra: ' + got.map(function(k) {
     return CARE_ITEMS[k].icon + ' ' + CARE_ITEMS[k].name;
