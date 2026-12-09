@@ -46,19 +46,23 @@ function applyAuthUser(user, showWelcome) {
   _authUserId = user.id;
   saveState();
   if (switched) {
-    if (checkDailyReset()) showToast('🌅 Chúc ngày mới! Thêm đồ ăn uống cho linh thú!', 5000);
+    if (checkDailyReset()) splashAfter(function() { showToast('🌅 Chúc ngày mới! Thêm đồ ăn uống cho linh thú!', 5000); });
     petRingRender(true);
   }
 
   if (!document.getElementById('screen-ar').classList.contains('active')) {
+    /* ★ v1.77: màn nạp âm dương, nạp xong (tối đa 5 giây) thì vỡ tung ra màn home */
+    if (typeof splashShow === 'function') splashShow();
     showScreen('screen-ar');
   } else {
     updateHUD();
   }
 
   if (showWelcome) {
-    showToast('Đăng nhập thành công! Chào ' + getAccountName() + '!', 3000);
-    setTimeout(showCompassPrompt, 500);
+    splashAfter(function() {
+      showToast('Đăng nhập thành công! Chào ' + getAccountName() + '!', 3000);
+      setTimeout(showCompassPrompt, 500);
+    });
   }
 }
 

@@ -381,7 +381,8 @@ function jadeIntroToast() {
   delete GS._jadeIntro;
   saveState();
   /* Đợi các thông báo lúc vào màn AR (camera…) qua đi */
-  setTimeout(jadeIntroShow, 3200);
+  if (typeof splashAfter === 'function') splashAfter(function() { setTimeout(jadeIntroShow, 3500); });
+  else setTimeout(jadeIntroShow, 3200);
 }
 
 function jadeIntroShow() {
