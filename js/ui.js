@@ -339,20 +339,80 @@ if(checkDailyReset()){showToast('🌅 Chúc ngày mới! Thêm đồ ăn uống 
 petRingInit();
 renderAR();
 
-/* Tự động toàn màn hình trên trình duyệt điện thoại (cần một lần chạm; iPhone Safari không hỗ trợ) */
+/* ★ v1.81: Ẩn khung trình duyệt trên điện thoại
+   - Android Chrome/Edge/Samsung: chạm lần đầu là bật toàn màn hình (Fullscreen API),
+     thoát ra (vuốt/nút Back) thì chạm lần sau tự bật lại; khóa màn hình dọc.
+   - Có nút "Cài đặt" để thêm vào màn hình chính (manifest display: fullscreen).
+   - iPhone/iPad Safari không cho web tự ẩn khung: hiện hướng dẫn "Thêm vào MH chính",
+     mở từ icon đó thì không còn thanh địa chỉ.
+   - Mở trong Zalo/Facebook/Messenger…: nhắc mở bằng Chrome/Safari. */
+var PWA = {prompt: null};
+function pwaIsMobile() { return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform)); }
+function pwaIsIOS() { return /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform)); }
+function pwaInApp() { return /FBAN|FBAV|FB_IAB|Instagram|Zalo|Line\/|Messenger|TikTok|musical_ly/i.test(navigator.userAgent); }
+function pwaStandalone() {
+  return (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches))
+    || navigator.standalone || (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
+}
+
 (function autoFullscreen() {
-  var mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
-  var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone || (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
   var el = document.documentElement;
   var req = el.requestFullscreen || el.webkitRequestFullscreen;
-  if (!mobile || standalone || !req) return;
-  function enter() {
+  if (!pwaIsMobile() || pwaStandalone() || !req) return;
+  function enter(e) {
     if (document.fullscreenElement || document.webkitFullscreenElement) return;
+    if (e && e.target && e.target.closest && e.target.closest('.pwa-bar')) return;
     try {
       var p = req.call(el, {navigationUI: 'hide'});
-      if (p && p.catch) p.catch(function() {});
-    } catch (e) {}
+      if (p && p.then) p.then(function() {
+        try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('portrait').catch(function() {}); } catch (x) {}
+      }).catch(function() {});
+    } catch (x) {}
   }
   ['touchend', 'click'].forEach(function(t) { document.addEventListener(t, enter, true); });
 })();
-console.log('🔮 PHỤC YÊU AI v1.80');
+
+window.addEventListener('beforeinstallprompt', function(e) {
+  e.preventDefault();
+  PWA.prompt = e;
+  pwaBar();
+});
+window.addEventListener('appinstalled', function() { pwaBarClose(true); });
+
+function pwaBar() {
+  if (pwaStandalone() || !pwaIsMobile()) return;
+  if (localStorage.getItem('pwaBarOff')) return;
+  var msg, btn = '';
+  if (pwaInApp()) {
+    msg = '🌐 Bạn đang mở trong ứng dụng khác. Bấm <b>⋮ / ···</b> → <b>Mở bằng trình duyệt</b> (Chrome/Safari) để chơi toàn màn hình.';
+  } else if (pwaIsIOS()) {
+    msg = '📲 Chơi toàn màn hình trên iPhone: bấm nút <b>Chia sẻ</b> <span class="pwa-share">⬆︎</span> rồi chọn <b>Thêm vào MH chính</b>. Mở game từ icon ☯ đó.';
+  } else if (PWA.prompt) {
+    msg = '📲 Cài <b>Phục Yêu</b> lên màn hình chính để mở toàn màn hình, không còn thanh địa chỉ.';
+    btn = '<button class="pwa-go" onclick="pwaInstall()">Cài đặt</button>';
+  } else return;
+  var bar = document.getElementById('pwa-bar');
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.id = 'pwa-bar';
+    bar.className = 'pwa-bar';
+    document.body.appendChild(bar);
+  }
+  bar.innerHTML = '<div class="pwa-msg">' + msg + '</div>' + btn + '<button class="pwa-x" onclick="pwaBarClose()" aria-label="Đóng">✕</button>';
+}
+
+function pwaInstall() {
+  if (!PWA.prompt) return;
+  PWA.prompt.prompt();
+  PWA.prompt.userChoice.then(function(r) { if (r && r.outcome === 'accepted') pwaBarClose(true); });
+  PWA.prompt = null;
+}
+
+function pwaBarClose(forever) {
+  var bar = document.getElementById('pwa-bar');
+  if (bar) bar.remove();
+  localStorage.setItem('pwaBarOff', forever ? '2' : '1');
+}
+
+setTimeout(pwaBar, 1500);
+console.log('🔮 PHỤC YÊU AI v1.81');
