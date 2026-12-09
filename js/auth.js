@@ -43,6 +43,7 @@ function applyAuthUser(user, showWelcome) {
     avatarData: sameUser ? previousUser.avatarData : undefined,
     provider: user.app_metadata && user.app_metadata.provider
   };
+  if (typeof shrinkStoredAvatar === 'function') shrinkStoredAvatar();
   _authUserId = user.id;
   saveState();
   if (switched) {

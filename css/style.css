@@ -1926,3 +1926,26 @@ body.toast-on .search-overlay{visibility:hidden}
 /* ★ v1.82: blind-box mắt rung hồi hộp trước khi mở */
 #eye-panel.eye-opening{animation:eyeOpenShake .12s linear infinite;filter:drop-shadow(0 0 14px #ffd54f);pointer-events:none}
 @keyframes eyeOpenShake{25%{transform:translate(-3px,1px) rotate(-1deg)}75%{transform:translate(3px,-1px) rotate(1deg)}}
+
+/* ============================================================
+   ★ v1.83: BỐ CỤC GƯƠNG — vòng ra trận sát đáy; hướng dẫn và thông báo
+   nằm trong vùng giữa menu trên cùng và mép trên gương
+   ============================================================ */
+:root{
+  --mirror-r:min(150px,43vw);
+  /* tâm vùng hướng dẫn: giữa đáy cụm menu trên (~140px) và mép trên gương (chừa nhãn gương) */
+  --guide-y:calc((max(10px,env(safe-area-inset-top,10px)) + 140px + 50vh - var(--mirror-r) - 30px) / 2);
+}
+.ar-bottom{bottom:max(0px,calc(env(safe-area-inset-bottom,0px) - 12px))}
+.bagua-label{top:auto;bottom:100%;margin:0 0 8px}
+.toast.on-ar{top:var(--guide-y);bottom:auto;transform:translate(-50%,-50%)}
+.toast.on-ar.show{transform:translate(-50%,-50%)}
+.search-overlay{top:var(--guide-y);bottom:auto;transform:translate(-50%,-50%)}
+.notif-found{top:var(--guide-y);transform:translateY(-50%)}
+.ar-distance{bottom:auto;top:calc(50% + var(--mirror-r) + 10px)}
+/* Phát hiện yêu: vòng bát quái (vòng 2) nhấp nháy liên tục */
+.bagua.scan .bagua-mid svg{animation:bgBlink .6s ease-in-out infinite}
+@keyframes bgBlink{0%,100%{filter:brightness(1)}50%{filter:brightness(2.1) drop-shadow(0 0 10px #ffd54f) drop-shadow(0 0 18px #ff9800)}}
+/* Nhắc chạm vòng thái cực */
+.bagua.nudge .bagua-core svg{animation:bgNudge .9s ease-in-out 4}
+@keyframes bgNudge{0%,100%{transform:scale(1);filter:none}50%{transform:scale(1.18);filter:drop-shadow(0 0 12px #fff3c4) drop-shadow(0 0 22px #ffd54f)}}

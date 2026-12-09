@@ -3,7 +3,7 @@
    ★★★ CSS RULE: KHÔNG tự ý đổi vị trí/kích thước icon, button ★★★
    ============================================================ */
 
-var APP_VERSION = '1.82';
+var APP_VERSION = '1.83';
 
 var VERSION_HISTORY = [
   {ver:'1.00',date:'2025-01-15',note:'Khởi tạo',changed:['index.html','css/style.css','js/*']},
@@ -57,6 +57,7 @@ var VERSION_HISTORY = [
   ,{ver:'1.80',date:'2026-12-09',note:'Truyện mở đầu: bỏ tiêu đề, khung và nền hình; chữ hiện kiểu đánh máy (chạm để hiện hết). Hoạt cảnh mới: bụi vũ trụ tụ thành hai cực rồi quấn thành Thái Cực; 8 quẻ từ mép màn hình bay vào ôm Thái Cực; ngũ hành hiện theo vòng sinh, nối sao khắc rồi mới vẽ vòng; sét đánh La Kinh, mảnh văng khỏi màn hình; 3 yêu thú hiện từ bóng tối mờ thành rõ; 5 nhà bị 3 yêu phun lửa, dân chạy ra; mảnh vải hóa linh thú; tứ trấn bay vào từ bốn phương; ngọc bội giáng xuống, 5 mảnh ngọc bay vào.',changed:['js/story.js','css/style.css','index.html','js/versions.js','js/ui.js']}
   ,{ver:'1.81',date:'2026-12-09',note:'Ẩn khung trình duyệt trên điện thoại: thêm manifest PWA (display fullscreen, màn dọc) + icon thái cực để cài lên màn hình chính; Android chạm là bật toàn màn hình và khóa dọc, có nút Cài đặt; iPhone hiện hướng dẫn Chia sẻ → Thêm vào MH chính; mở trong Zalo/Facebook thì nhắc mở bằng Chrome/Safari.',changed:['manifest.json','img/icon-192.png','img/icon-512.png','img/icon-180.png','index.html','js/ui.js','css/style.css','js/versions.js']}
   ,{ver:'1.82',date:'2026-12-09',note:'Âm thanh tổng hợp mới: truyện mở đầu có tiếng cho từng cảnh (lấp lánh, chuông đồng, vút gió, chuông ngọc, sét đánh + sấm rền, vỡ vụn, yêu gầm, lửa, trống) và tiếng gõ chữ; màn nạp nứt/vỡ; blind-box mắt rung hồi hộp 1,6 giây rồi lộ; ghép ngọc bội hồi hộp + chuông từng mảnh + thức tỉnh; thắp hào/lên cấp có âm nâng cấp; chiến đấu: linh thú lao ra, va chạm, yêu bị hút vào Bát Quái, yêu gầm khi né; yêu hiện ra có tiếng gầm.',changed:['js/sound.js','js/story.js','js/splash.js','js/jade.js','js/eyebox.js','js/tranphap.js','js/capture.js','js/gameflow.js','css/style.css','index.html','js/versions.js','js/ui.js']}
+  ,{ver:'1.83',date:'2026-12-09',note:'Gương: thái cực có đủ 2 chấm lưỡng nghi; vòng ra trận sát đáy màn hình; hướng dẫn, thông báo, nhãn gương dời lên vùng giữa menu trên và gương; phát hiện yêu thì vòng bát quái nhấp nháy; bắt xong hoặc 3 phút không thao tác thì nhắc chạm thái cực. Sửa lỗi đầy bộ nhớ khi lưu (ảnh đại diện gốc vài MB → thu về 160px, lưu có bắt lỗi và tự dọn). Vòng lặp AR ngủ khi không có mục tiêu, avatar 3D trong vòng ra trận vẽ thưa hơn (tiết kiệm pin). Xóa worker tạo ảnh AI cũ.',changed:['js/bagua.js','js/camera.js','js/creature-3d.js','js/config.js','js/ui.js','js/auth.js','js/capture.js','css/style.css','wrangler.jsonc','.assetsignore','worker/index.js','index.html','js/versions.js']}
 ];
 
 console.log('🔮 PHỤC YÊU AI v' + APP_VERSION);

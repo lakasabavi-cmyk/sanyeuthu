@@ -102,6 +102,8 @@ function closeResult(){
   if(typeof removeCreatureOnAR==='function') removeCreatureOnAR();
   if(typeof respawnFledCreature==='function') respawnFledCreature();
   if(typeof baguaAutoContinue==='function') baguaAutoContinue();
+  /* ★ v1.83: bắt xong mà gương không tự dò tiếp → nhắc chạm thái cực */
+  if(typeof baguaNudge==='function') setTimeout(baguaNudge,2500);
 }
 
 function checkLevelUp(){

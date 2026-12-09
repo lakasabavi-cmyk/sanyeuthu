@@ -103,9 +103,54 @@ function clearStateForLogout(){
   try{localStorage.removeItem(STATE_KEY_LAST_UID);}catch(e){}
 }
 
+/* ★ v1.83: lưu an toàn — trước đây ảnh đại diện gốc (vài MB) làm đầy bộ nhớ
+   (giới hạn ~5MB), setItem ném lỗi QuotaExceeded và mọi lần lưu sau đều hỏng. ★ */
+var _saveWarned=false;
 function saveState(){
   if(!GS.user||!GS.user.id) return; /* chưa đăng nhập: không ghi đè dữ liệu của ai */
-  localStorage.setItem(stateKeyFor(GS.user.id),JSON.stringify(GS));
+  var key=stateKeyFor(GS.user.id),data;
+  try{data=JSON.stringify(GS);}catch(e){return;}
+  try{localStorage.setItem(key,data);_saveWarned=false;return;}catch(e){}
+  /* Đầy bộ nhớ: dọn rác rồi thử lại; vẫn đầy thì bỏ ảnh đại diện tải lên */
+  storageCleanup();
+  try{localStorage.setItem(key,data);return;}catch(e){}
+  if(GS.user.avatarType==='image'&&GS.user.avatarData&&GS.user.avatarData.length>40000){
+    GS.user.avatarType='emoji';GS.user.avatarData=GS.user.avatar||'🧙';
+    try{localStorage.setItem(key,JSON.stringify(GS));showToast('⚠️ Bộ nhớ đầy: đã gỡ ảnh đại diện lớn để lưu tiến trình.',4000);return;}catch(e){}
+  }
+  if(!_saveWarned&&typeof showToast==='function'){_saveWarned=true;showToast('⚠️ Bộ nhớ trình duyệt đầy, chưa lưu được tiến trình!',5000);}
+}
+
+/* Xóa dữ liệu thừa: khóa cũ, dữ liệu thử nghiệm */
+function storageCleanup(){
+  try{
+    var del=[];
+    for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k===STATE_KEY_LEGACY||k.indexOf('zz-test')>=0)del.push(k);}
+    del.forEach(function(k){localStorage.removeItem(k);});
+  }catch(e){}
+}
+
+/* Thu nhỏ ảnh (dataURL) về tối đa size px, JPEG — ảnh đại diện chỉ cần ~160px */
+function shrinkImage(dataUrl,size,cb){
+  var img=new Image();
+  img.onload=function(){
+    var s=Math.min(1,size/Math.max(img.width,img.height)),w=Math.max(1,Math.round(img.width*s)),h=Math.max(1,Math.round(img.height*s));
+    var c=document.createElement('canvas');c.width=w;c.height=h;
+    c.getContext('2d').drawImage(img,0,0,w,h);
+    try{cb(c.toDataURL('image/jpeg',0.82));}catch(e){cb(null);}
+  };
+  img.onerror=function(){cb(null);};
+  img.src=dataUrl;
+}
+
+/* Dữ liệu cũ đã lỡ lưu ảnh lớn: thu nhỏ một lần */
+function shrinkStoredAvatar(){
+  if(!GS.user||GS.user.avatarType!=='image'||!GS.user.avatarData||GS.user.avatarData.length<40000) return;
+  shrinkImage(GS.user.avatarData,160,function(d){
+    if(d){GS.user.avatarData=d;}else{GS.user.avatarType='emoji';GS.user.avatarData=GS.user.avatar||'🧙';}
+    saveState();
+    if(typeof updateHUD==='function')updateHUD();
+  });
 }
 
 /* ================================================================

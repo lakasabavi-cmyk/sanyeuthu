@@ -96,22 +96,29 @@ function startCamera(){
   }).catch(handleCameraError);
 }
 
+/* ★ v1.83: tiết kiệm pin — chỉ vẽ 60 khung/giây khi đang có yêu thú cần ngắm.
+   Không có mục tiêu / đang dò / màn khác / ẩn tab: ngủ, 3 lần/giây kiểm tra lại. */
+var _arIdle=false;
+function arSleep(){
+  if(!_arIdle){
+    _arIdle=true;
+    var cv=document.getElementById('ar-canvas');
+    if(cv&&cv.width)cv.getContext('2d').clearRect(0,0,cv.width,cv.height);
+  }
+  setTimeout(function(){requestAnimationFrame(renderAR);},330);
+}
 function renderAR(){
-  updateSmoothHeading();
-  if(displayModeActive==='screen'){
-    requestAnimationFrame(renderAR);
-    return;
-  }
+  var arScr=document.getElementById('screen-ar');
+  if(document.hidden||!arScr||!arScr.classList.contains('active')||displayModeActive==='screen'){arSleep();return;}
   var canvas=document.getElementById('ar-canvas');
-  if(!canvas.width){requestAnimationFrame(renderAR);return;}
-  var ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);
+  if(!canvas.width){arSleep();return;}
   /* The gameflow overlay owns positioning and hit testing while scanning. */
-  if(typeof _state!=='undefined'&&_state==='scanning'){
-    requestAnimationFrame(renderAR);
-    return;
-  }
+  if(typeof _state!=='undefined'&&_state==='scanning'){arSleep();return;}
   var target=GS.currentTarget;
-  if(!target||(typeof _state!=='undefined'&&_state==='idle')){requestAnimationFrame(renderAR);return;}
+  if(!target||(typeof _state!=='undefined'&&_state==='idle')){arSleep();return;}
+  _arIdle=false;
+  updateSmoothHeading();
+  var ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);
 
   var cx=canvas.width/2,cy=canvas.height/2,time=Date.now()/1000;
   var gpsDist=getDist(playerLat,playerLng,target.lat,target.lng);

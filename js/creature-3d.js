@@ -1822,7 +1822,8 @@ function animateCreatures3D(now) {
     var style = inst.stage.closest('.ar-item');
     if (style && style.style.visibility === 'hidden') return;
     /* Khung nhỏ (thẻ bộ sưu tập, avatar) vẽ 30 khung/giây cho nhẹ máy */
-    var minGap = rect.width < 100 ? 32 : 0;
+    /* ★ v1.83: avatar trong vòng ra trận ở màn gương chỉ cần ~12 khung/giây (tiết kiệm pin) */
+    var minGap = rect.width < 100 ? (inst.stage.closest('#screen-ar') ? 80 : 32) : 0;
     if (now - inst.lastRender < minGap) return;
     renderInstance(inst, now);
   });

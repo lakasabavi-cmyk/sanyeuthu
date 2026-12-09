@@ -112,7 +112,7 @@ function baguaCoreSvg() {
   return '<svg viewBox="0 0 200 200" aria-hidden="true">'
     + '<circle cx="100" cy="100" r="28" fill="' + BAGUA_INK + '"/>'
     + '<path d="M100,72 A28,28 0 0,0 100,128 A14,14 0 0,0 100,100 A14,14 0 0,1 100,72 Z" fill="#111018"/>'
-    + '<circle cx="100" cy="86" r="4" fill="' + BAGUA_INK + '"/><circle cx="100" cy="114" r="4" fill="#111018"/>'
+    + '<circle cx="100" cy="86" r="4.6" fill="#111018"/><circle cx="100" cy="114" r="4.6" fill="' + BAGUA_INK + '"/>'
     + '<circle cx="100" cy="100" r="28.8" fill="none" stroke="' + BAGUA_INK + '" stroke-width="1.4"/>'
     + '</svg>';
 }
@@ -253,3 +253,33 @@ function baguaMoveFactor() {
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', baguaInit);
 else baguaInit();
+
+/* ★ v1.83: nhắc chạm vòng thái cực để gương dò yêu
+   - sau khi bắt/trượt xong mà gương đứng yên
+   - hoặc 3 phút không thao tác trên màn gương */
+var BAGUA_NUDGE = {last: Date.now(), timer: null};
+function baguaNudge(force) {
+  var ar = document.getElementById('screen-ar');
+  if (!ar || !ar.classList.contains('active')) return;
+  if (typeof _state !== 'undefined' && _state !== 'idle') return;
+  if (document.querySelector('#result-modal.active, #story, #tour, #jade-fx, #splash')) return;
+  var box = document.getElementById('bagua-btn');
+  if (box) {
+    box.classList.remove('nudge');
+    void box.offsetWidth;
+    box.classList.add('nudge');
+    setTimeout(function() { box.classList.remove('nudge'); }, 4200);
+  }
+  if (typeof showToast === 'function') showToast('☯ Chạm vào vòng thái cực giữa gương để gương bắt đầu dò yêu', 4000);
+  if (typeof SFX !== 'undefined') SFX.play('chime', 4);
+  BAGUA_NUDGE.last = Date.now();
+}
+(function baguaNudgeInit() {
+  ['pointerdown', 'keydown'].forEach(function(t) {
+    document.addEventListener(t, function() { BAGUA_NUDGE.last = Date.now(); }, true);
+  });
+  BAGUA_NUDGE.timer = setInterval(function() {
+    if (document.hidden) return;
+    if (Date.now() - BAGUA_NUDGE.last >= 180000) baguaNudge();
+  }, 15000);
+})();
