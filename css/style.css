@@ -1702,3 +1702,8 @@ body.toast-on .search-overlay{visibility:hidden}
 .loot-q{font-size:11px;font-weight:800;color:var(--lc)}
 .loot-n{font-size:12px;font-weight:700}
 .loot-tip{width:calc(100% - 24px);max-width:420px;margin:4px auto;font-size:12px;opacity:.7;text-align:center;line-height:1.45;color:#fff}
+/* ★ v1.75: đổi 50 Yêu Đan → 1 Yêu Nhãn */
+.loot-ex-head{margin:10px 0 6px;font-size:12px;font-weight:700;opacity:.85}
+.loot-ex{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px;border-radius:10px;border:1.5px dashed var(--lc);background:rgba(0,0,0,.25);color:#fff;font-size:10px;cursor:pointer;opacity:.45}
+.loot-ex b{color:var(--lc);font-size:11px}
+.loot-ex.ok{opacity:1;border-style:solid;box-shadow:0 0 10px var(--lc)}

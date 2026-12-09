@@ -62,7 +62,7 @@ function eyeRenderPanelInner(idx) {
   var pt = eyeCheapestPill();
   var btn = pt
     ? '<button class="eye-btn" onclick="eyeOpenBox(' + idx + ')">🎁 Mở hộp mắt mới<small>Hiến 1 ' + LOOT_TYPES.nhan.icon + ' ' + lootQName('nhan', pt) + ' (còn ' + lootCount('nhan', pt) + ')</small></button>'
-    : '<button class="eye-btn" disabled>🎁 Mở hộp mắt mới<small>Cần 1 Yêu Nhãn — văng ra khi phong ấn yêu thú</small></button>';
+    : '<button class="eye-btn" disabled>🎁 Mở hộp mắt mới<small>Cần 1 Yêu Nhãn — cực hiếm, hoặc đổi 50 Yêu Đan trong Hồ Lô</small></button>';
   return '<div class="eye-head"><span class="eye-name">👀 Hộp mắt bí ẩn</span></div>'
     + btn
     + '<div class="eye-note">Mở hộp là bốc ngẫu nhiên một đôi mắt mới. Đôi mắt hiện tại sẽ mất, mắt mới có thể đẹp hơn hoặc xấu hơn — không bảo toàn.</div>';

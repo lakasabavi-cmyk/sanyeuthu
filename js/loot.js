@@ -8,6 +8,9 @@
    - Sức mạnh yêu = cấp + độ hiếm (hiếm +15, huyền thoại +35);
      yêu càng mạnh thì phẩm càng cao.
    - Đánh hụt: 30% văng ra 1 Yêu Đan phẩm Phàm.
+   ★ v1.75: Yêu Nhãn cực hiếm — đổi 50 Yêu Đan = 1 Yêu Nhãn cùng phẩm, nên
+     tỉ lệ rơi theo đúng tỉ giá: số Yêu Đan mỗi lần phong ấn / 50
+     (2%, huyền thoại 4%). Người chơi phải chọn giữa khỏe (thắp hào) và đẹp (đổi mắt).
    ============================================================ */
 
 var LOOT_Q = [
@@ -30,7 +33,7 @@ var LOOT_TABLE = [
   [15, {1: 45, 2: 45, 3: 10}],
   [0,  {1: 85, 2: 15}]
 ];
-var LOOT_NHAN_RATE = {common: 0.25, rare: 0.45, legendary: 1};
+var LOOT_NHAN_PRICE = 50;   /* 50 Yêu Đan = 1 Yêu Nhãn cùng phẩm */
 var LOOT_MISS_RATE = 0.3;
 
 function lootQName(type, q) { return LOOT_TYPES[type].name + ' ' + LOOT_Q[q].name; }
@@ -101,7 +104,7 @@ function lootOnCapture(c) {
   var got = [];
   var nd = c.rarity === 'legendary' ? 2 : 1;
   for (var i = 0; i < nd; i++) got.push(['dan', lootRollQ(c)]);
-  if (Math.random() < (LOOT_NHAN_RATE[c.rarity] || LOOT_NHAN_RATE.common)) got.push(['nhan', lootRollQ(c)]);
+  if (Math.random() < nd / LOOT_NHAN_PRICE) got.push(['nhan', lootRollQ(c)]);
   got.forEach(function(g) {
     lootAdd(g[0], g[1], 1);
     lootFxPush(LOOT_TYPES[g[0]].icon, LOOT_Q[g[1]].color, g[1] >= 5);
@@ -183,6 +186,22 @@ function lootFly(el, cb) {
   }, 520);
 }
 
+/* ---------- Đổi Yêu Đan → Yêu Nhãn ---------- */
+function lootExchange(q) {
+  if (lootCount('dan', q) < LOOT_NHAN_PRICE) {
+    showToast('Cần ' + LOOT_NHAN_PRICE + ' ' + lootQName('dan', q) + ' (đang có ' + lootCount('dan', q) + ')', 2600);
+    return;
+  }
+  if (!confirm('Đổi ' + LOOT_NHAN_PRICE + ' ' + lootQName('dan', q) + ' lấy 1 ' + lootQName('nhan', q) + '?\n\n'
+    + LOOT_NHAN_PRICE + ' Yêu Đan đủ thắp ' + LOOT_NHAN_PRICE + ' hào trận pháp (khoảng ' + LOOT_NHAN_PRICE + ' cấp cho linh thú). Khỏe hay đẹp — chọn kỹ nhé!')) return;
+  GS.loot.dan[q] -= LOOT_NHAN_PRICE;
+  if (GS.loot.dan[q] <= 0) delete GS.loot.dan[q];
+  lootAdd('nhan', q, 1);
+  saveState();
+  showToast('👁️ Đã đổi được 1 ' + lootQName('nhan', q) + '!', 3000);
+  updatePillBag();
+}
+
 /* ---------- Túi Hồ Lô Bảo Vật ---------- */
 function renderLootInventory() {
   return ['dan', 'nhan'].map(function(type) {
@@ -194,10 +213,20 @@ function renderLootInventory() {
         + '<div class="loot-q">' + Q.name + '</div>'
         + '<div class="loot-n">×' + n + '</div></div>';
     }
+    var ex = '';
+    if (type === 'nhan') {
+      ex = '<div class="loot-ex-head">⇄ Đổi ' + LOOT_NHAN_PRICE + ' Yêu Đan → 1 Yêu Nhãn cùng phẩm</div><div class="loot-row">';
+      for (var e = 1; e <= 5; e++) {
+        var have = lootCount('dan', e), ok = have >= LOOT_NHAN_PRICE;
+        ex += '<button class="loot-ex' + (ok ? ' ok' : '') + '" style="--lc:' + LOOT_Q[e].color + '" onclick="lootExchange(' + e + ')">'
+          + '<b>' + LOOT_Q[e].name + '</b><span>' + Math.min(have, 999) + '/' + LOOT_NHAN_PRICE + '</span></button>';
+      }
+      ex += '</div>';
+    }
     return '<div class="loot-group"><div class="loot-head">' + T.icon + ' ' + T.name + ' <small>' + T.use + '</small></div>'
-      + '<div class="loot-row">' + cells + '</div></div>';
+      + '<div class="loot-row">' + cells + '</div>' + ex + '</div>';
   }).join('')
-    + '<div class="loot-tip">Phong ấn yêu thú để yêu vật văng ra — chạm để nhặt. Yêu càng mạnh (cấp cao, hiếm, huyền thoại) thì yêu vật càng có phẩm cao.</div>';
+    + '<div class="loot-tip">Phong ấn yêu thú để yêu vật văng ra — chạm để nhặt. Yêu càng mạnh (cấp cao, hiếm, huyền thoại) thì yêu vật càng có phẩm cao. Yêu Nhãn cực hiếm — muốn linh thú đẹp thì phải bớt Yêu Đan để mạnh.</div>';
 }
 
 function updatePillBag() {
