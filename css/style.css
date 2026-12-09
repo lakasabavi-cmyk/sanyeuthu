@@ -1982,3 +1982,17 @@ body.toast-on .search-overlay{visibility:hidden}
 .pet-ring .pr-hub{bottom:0}
 .pet-ring.empty .pr-info{position:fixed;top:var(--guide-y);bottom:auto;left:50%;transform:translate(-50%,-50%);margin:0;width:90%;max-width:360px;box-sizing:border-box;background:none;padding:0;border-radius:0;font-size:14px;font-weight:600;line-height:1.4;text-shadow:0 1px 4px rgba(0,0,0,.8);z-index:16}
 body.toast-on .pet-ring.empty .pr-info{visibility:hidden}
+
+/* ============================================================
+   ★ v1.86: CHIẾN ĐẤU — thú nhảy ra, bắn quẻ bát quái màu hệ
+   ============================================================ */
+.bt-fighter{position:fixed;width:84px;height:84px;z-index:9000;pointer-events:none;will-change:left,top,transform}
+.bt-fighter .bt-body{width:84px;height:84px;filter:drop-shadow(0 0 10px var(--bt-g)) drop-shadow(0 6px 8px rgba(0,0,0,.6))}
+.bt-fighter .bt-body svg,.bt-fighter .bt-body .creature-3d-stage{width:84px!important;height:84px!important}
+.bt-fighter.hopping .bt-body{animation:btHop .34s ease-in-out infinite}
+@keyframes btHop{0%,100%{transform:translateY(0) scale(1,1)}15%{transform:translateY(0) scale(1.08,.9)}50%{transform:translateY(-16px) scale(.96,1.05)}}
+.bt-fighter::after{content:'';position:absolute;left:50%;bottom:-4px;width:56px;height:10px;margin-left:-28px;border-radius:50%;background:radial-gradient(rgba(0,0,0,.45),transparent 70%)}
+.bt-shot{position:fixed;left:0;top:0;width:28px;height:28px;z-index:9001;pointer-events:none;display:flex;align-items:center;justify-content:center;font-size:24px;line-height:1;font-weight:700;color:var(--bt-c);-webkit-text-stroke:.6px #fff8;text-shadow:0 0 6px var(--bt-g),0 0 14px var(--bt-c),0 0 22px var(--bt-c);will-change:transform}
+.bt-hit{position:fixed;width:90px;height:90px;margin:-45px 0 0 -45px;z-index:9001;pointer-events:none;border-radius:50%;background:radial-gradient(circle,#fff 0,var(--bt-g) 18%,var(--bt-c) 34%,transparent 62%);mix-blend-mode:screen;animation:btHit .42s ease-out forwards}
+@keyframes btHit{0%{transform:scale(.2);opacity:1}100%{transform:scale(1.5);opacity:0}}
+.pet-ring.battling .pr-slot.sel .pr-ava{visibility:hidden}

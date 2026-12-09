@@ -3,7 +3,7 @@
    ★★★ CSS RULE: KHÔNG tự ý đổi vị trí/kích thước icon, button ★★★
    ============================================================ */
 
-var APP_VERSION = '1.85';
+var APP_VERSION = '1.86';
 
 var VERSION_HISTORY = [
   {ver:'1.00',date:'2025-01-15',note:'Khởi tạo',changed:['index.html','css/style.css','js/*']},
@@ -60,6 +60,7 @@ var VERSION_HISTORY = [
   ,{ver:'1.83',date:'2026-12-09',note:'Gương: thái cực có đủ 2 chấm lưỡng nghi; vòng ra trận sát đáy màn hình; hướng dẫn, thông báo, nhãn gương dời lên vùng giữa menu trên và gương; phát hiện yêu thì vòng bát quái nhấp nháy; bắt xong hoặc 3 phút không thao tác thì nhắc chạm thái cực. Sửa lỗi đầy bộ nhớ khi lưu (ảnh đại diện gốc vài MB → thu về 160px, lưu có bắt lỗi và tự dọn). Vòng lặp AR ngủ khi không có mục tiêu, avatar 3D trong vòng ra trận vẽ thưa hơn (tiết kiệm pin). Xóa worker tạo ảnh AI cũ.',changed:['js/bagua.js','js/camera.js','js/creature-3d.js','js/config.js','js/ui.js','js/auth.js','js/capture.js','css/style.css','wrangler.jsonc','.assetsignore','worker/index.js','index.html','js/versions.js']}
   ,{ver:'1.84',date:'2026-12-09',note:'Ánh sáng thức tỉnh linh thú mềm hơn: tia mảnh viền mờ, quầng sáng giữa, mờ dần ra ngoài, xoay chậm và thở nhẹ (thay nan quạt màu đặc).',changed:['css/style.css','index.html','js/ui.js','js/versions.js']}
   ,{ver:'1.85',date:'2026-12-09',note:'Vòng ra trận sát đáy thật (bỏ 40px trống dưới mái vòm); lời nhắc chưa có linh thú dời lên vùng hướng dẫn giữa menu trên và gương, ẩn khi có thông báo khác.',changed:['css/style.css','index.html','js/ui.js','js/versions.js']}
+  ,{ver:'1.86',date:'2026-12-09',note:'Chiến đấu có hoạt cảnh: chạm thú ra trận → thú nhảy vòng cung ra khỏi bán cầu, vừa nhún nhảy vừa bắn 7 quẻ bát quái màu hệ vào yêu ở tâm thái cực (lóe sáng khi trúng), phân thắng bại xong thì nhảy về bán cầu.',changed:['js/capture.js','css/style.css','index.html','js/ui.js','js/versions.js']}
 ];
 
 console.log('🔮 PHỤC YÊU AI v' + APP_VERSION);

@@ -8,7 +8,11 @@
      rơi mảnh ngọc bội cùng hệ
    ============================================================ */
 
+/* ★ v1.86: chiến đấu có hoạt cảnh — thú nhảy ra khỏi bán cầu, vừa nhảy vừa bắn
+   quẻ bát quái màu hệ vào yêu thú, phân thắng bại xong thì nhảy về. ★ */
+var _battling=false;
 function doCapture(){
+  if(_battling) return;
   var creature=GS.currentTarget;
   if(!creature) return;
   if(!creatureOnScreen||!crosshairLocked){
@@ -20,18 +24,25 @@ function doCapture(){
   var why=squadCannotFight(pet);
   if(why){showToast(why,3500);return;}
   careGet(pet).energy=Math.max(0,careGet(pet).energy-petEnergyCost(pet));
-  petRingLaunch();
-  /* ★ v1.82: linh thú lao ra → va chạm với yêu thú */
-  if(typeof SFX!=='undefined'){ SFX.play('petAttack'); setTimeout(function(){SFX.play('clash');},300); }
-
+  /* Tỉ lệ tính ngay lúc chạm (độ chính xác khi căn giữa lúc ra lệnh) */
   var rate=getRate(pet.element,creature.element,creature.level,pet.level,currentAccuracy,pet);
+  var win=Math.random()<rate;
+  _battling=true;
+  battlePlay(pet,function(back){
+    _battling=false;
+    captureResolve(creature,pet,rate,win);
+    back(win?1100:450);
+  });
+}
+
+function captureResolve(creature,pet,rate,win){
 
   /* ★ Khắc chế ngũ hành giữa thú cưng và yêu thú ★ */
   var adv=getAdvantageLabel(pet.element,creature.element);
   var advText='<br><span style="font-size:11px">'+pet.emoji+' '+pet.name+' Lv.'+pet.level+' ra trận · <span style="color:'+adv.color+'">'+adv.text+' '+adv.bonus+'</span></span>';
 
   if(typeof LOOT_FX!=='undefined') LOOT_FX.length=0;
-  if(Math.random()<rate){
+  if(win){
     /* ★★★ THÀNH CÔNG ★★★ */
     GS.caught++;
     GS.xp+=CONFIG.XP_CAPTURE;
@@ -115,4 +126,93 @@ function checkLevelUp(){
     showToast('🎊 Level '+GS.level+'!',5000);
     checkLevelUp();
   }
+}
+
+/* ================================================================
+   ★ v1.86: HOẠT CẢNH CHIẾN ĐẤU
+   battlePlay(pet, done): thú nhảy ra → bắn quẻ → gọi done(back);
+   back(delayMs) cho thú nhảy trở lại bán cầu.
+   ================================================================ */
+var BATTLE_TRIGRAMS=['☰','☱','☲','☳','☴','☵','☶','☷'];
+function battlePlay(pet,done){
+  var slot=document.querySelector('#pr-slots .pr-slot.sel .pr-ava');
+  var mirror=document.getElementById('bagua-btn');
+  if(!slot||!mirror){done(function(){});return;}
+  var el=ELEMENTS[pet.element]||ELEMENTS.KIM;
+  var sr=slot.getBoundingClientRect(),mr=mirror.getBoundingClientRect();
+  var tx=mr.left+mr.width/2,ty=mr.top+mr.height/2;           /* tâm thái cực = yêu thú */
+  var hx=window.innerWidth/2,hy=mr.bottom+Math.min(70,(window.innerHeight-mr.bottom)*0.35); /* chỗ thú đứng đánh */
+  var home={x:sr.left+sr.width/2,y:sr.top+sr.height/2};
+  var SZ=84;
+  var f=document.createElement('div');
+  f.className='bt-fighter';
+  f.style.setProperty('--bt-c',el.color);f.style.setProperty('--bt-g',el.glow);
+  f.innerHTML='<div class="bt-body">'+renderCreatureArt(pet,SZ)+'</div>';
+  f.style.left=(home.x-SZ/2)+'px';f.style.top=(home.y-SZ/2)+'px';
+  f.style.transform='scale(.55)';
+  document.body.appendChild(f);
+  var ring=document.getElementById('pet-ring');
+  if(ring) ring.classList.add('battling');
+  if(typeof SFX!=='undefined') SFX.play('petAttack');
+  /* 1) Nhảy vòng cung ra khỏi bán cầu */
+  battleJump(f,home.x,home.y,hx,hy,SZ,.55,1,420,function(){
+    f.classList.add('hopping');
+    /* 2) Vừa nhảy vừa bắn quẻ */
+    var shots=7,i=0;
+    var timer=setInterval(function(){
+      if(i>=shots){clearInterval(timer);
+        setTimeout(function(){
+          done(function(delay){
+            setTimeout(function(){
+              f.classList.remove('hopping');
+              var cur=document.querySelector('#pr-slots .pr-slot.sel .pr-ava')||slot;
+              var s2=cur.getBoundingClientRect();
+              battleJump(f,hx,hy,s2.left+s2.width/2,s2.top+s2.height/2,SZ,1,.55,380,function(){
+                if(ring) ring.classList.remove('battling');
+                f.remove();
+              });
+            },delay||0);
+          });
+        },320);
+        return;}
+      battleShoot(hx,hy-SZ*0.25,tx,ty,BATTLE_TRIGRAMS[(i*3)%8],el,i);
+      i++;
+    },170);
+  });
+}
+
+/* Nhảy theo đường cong parabol từ (x0,y0) tới (x1,y1) */
+function battleJump(node,x0,y0,x1,y1,sz,s0,s1,dur,cb){
+  var t0=performance.now(),peak=Math.max(60,Math.abs(y1-y0)*0.6);
+  function step(now){
+    var p=Math.min(1,(now-t0)/dur),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+    var x=x0+(x1-x0)*e,y=y0+(y1-y0)*e-Math.sin(Math.PI*p)*peak,s=s0+(s1-s0)*e;
+    node.style.left=(x-sz/2)+'px';node.style.top=(y-sz/2)+'px';
+    node.style.transform='scale('+s+')';
+    if(p<1)requestAnimationFrame(step);else if(cb)cb();
+  }
+  requestAnimationFrame(step);
+}
+
+/* Bắn 1 quẻ bát quái màu hệ bay vào tâm gương, trúng thì lóe sáng */
+function battleShoot(x0,y0,x1,y1,glyph,el,i){
+  var b=document.createElement('div');
+  b.className='bt-shot';b.textContent=glyph;
+  b.style.setProperty('--bt-c',el.color);b.style.setProperty('--bt-g',el.glow);
+  document.body.appendChild(b);
+  var side=(i%2?1:-1)*(30+Math.random()*40),t0=performance.now(),dur=300;
+  function step(now){
+    var p=Math.min(1,(now-t0)/dur);
+    var x=x0+(x1-x0)*p+Math.sin(Math.PI*p)*side,y=y0+(y1-y0)*p;
+    b.style.transform='translate('+(x-14)+'px,'+(y-14)+'px) rotate('+(p*540)+'deg) scale('+(1-p*.35)+')';
+    if(p<1){requestAnimationFrame(step);return;}
+    b.remove();
+    var h=document.createElement('div');
+    h.className='bt-hit';h.style.left=x1+'px';h.style.top=y1+'px';
+    h.style.setProperty('--bt-c',el.color);h.style.setProperty('--bt-g',el.glow);
+    document.body.appendChild(h);
+    setTimeout(function(){h.remove();},420);
+    if(typeof SFX!=='undefined'&&i%2===0) SFX.play('clash');
+  }
+  requestAnimationFrame(step);
 }
