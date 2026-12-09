@@ -3,7 +3,7 @@
    ★★★ CSS RULE: KHÔNG tự ý đổi vị trí/kích thước icon, button ★★★
    ============================================================ */
 
-var APP_VERSION = '1.53';
+var APP_VERSION = '1.61';
 
 var VERSION_HISTORY = [
   {ver:'1.00',date:'2025-01-15',note:'Khởi tạo',changed:['index.html','css/style.css','js/*']},
@@ -30,6 +30,12 @@ var VERSION_HISTORY = [
   ,{ver:'1.51',date:'2026-10-16',note:'Kết nối AI: chọn Gemini, ChatGPT hoặc Claude (bỏ Muse Spark); vẫn giữ backend riêng.',changed:['js/ai.js','js/versions.js','js/ui.js','index.html']}
   ,{ver:'1.52',date:'2026-10-16',note:'Tự động toàn màn hình khi chơi bằng trình duyệt điện thoại (chạm lần đầu).',changed:['js/ui.js','js/versions.js','index.html']}
   ,{ver:'1.53',date:'2026-10-16',note:'Sửa lỗi không tải được dịch vụ đăng nhập: thêm CDN dự phòng cho Supabase/Three khi thiếu js/vendor.',changed:['index.html','js/ui.js','js/versions.js']}
+  ,{ver:'1.56',date:'2026-12-09',note:'Sửa: bảng kết quả luyện đan/hết khu vực không hiện; dữ liệu chơi tách riêng theo tài khoản; demo không trừ lượt biến hình; sửa câu chữ tu luyện.',changed:['js/config.js','js/auth.js','js/ui.js','js/ai.js','js/alchemy.js','js/gameflow.js','js/versions.js','index.html']}
+  ,{ver:'1.57',date:'2026-12-09',note:'Dựng lại 15 yêu thú 3D: tỉ lệ chibi, mắt long lanh, viền nét, chất liệu đồ chơi theo hệ, pháp trận ngũ hành, hạt hiệu ứng theo hệ, vầng sáng huyền thoại; nhìn theo ngón tay, chạm để nhảy; một bộ dựng WebGL dùng chung cho mọi khung.',changed:['js/creature-3d.js','js/ai.js','js/versions.js','index.html','js/ui.js']}
+  ,{ver:'1.58',date:'2026-12-09',note:'Dựng riêng từng yêu thú 3D cho đúng tên: đại bàng đầu trắng, hổ trắng chữ Vương, rồng vàng ngậm ngọc, rắn cuộn mầm lá, tắc kè, chim công, rùa nước, giao long, rùa đen rắn quấn, cáo lửa ba đuôi, phượng đỏ, chu tước, tê tê, giáp long, kỳ lân bờm xoăn; mắt to long lanh, má hồng, viền mềm hơn.',changed:['js/creature-3d.js','js/versions.js','index.html','js/ui.js']}
+  ,{ver:'1.59',date:'2026-12-09',note:'Chăm sóc linh thú (giai đoạn 1): chỉ số No, Khát, Vui, Thể lực giảm theo thời gian thật; cho ăn, cho uống, vuốt ve, chơi đùa; 10 món ăn uống theo ngũ hành (thích món hành sinh, nhè món hành khắc); bắt yêu và mỗi ngày đều rơi đồ ăn uống; biểu cảm 3D vui, buồn, đói, khát, mệt, ngủ đông; tâm trạng ảnh hưởng tu luyện.',changed:['js/care.js','js/creature-3d.js','js/creature-art.js','js/config.js','js/capture.js','js/alchemy.js','js/ui.js','css/style.css','index.html','js/versions.js']}
+  ,{ver:'1.60',date:'2026-12-09',note:'Thử phong cách thú bông vải vụn cho Kim Ưng: đầu vải caro, thân và yếm nỉ, cánh chắp vá vải chấm bi, sọc, sao, cục bông kẻ ô, sừng satin vàng, chân đệm vải tim, đường chỉ khâu.',changed:['js/creature-3d.js','js/versions.js','index.html','js/ui.js']}
+  ,{ver:'1.61',date:'2026-12-09',note:'15 linh thú thú bông vải vụn theo ảnh mẫu + mắt hộp mù (bóc lại bằng đan dược, ngẫu nhiên)',changed:['js/creature-fabric.js','js/eyebox.js','js/creature-3d.js','js/creature-art.js','css/style.css','index.html']}
 ];
 
 console.log('🔮 PHỤC YÊU AI v' + APP_VERSION);

@@ -36,17 +36,80 @@ var GS={
   inventory:{KIM:1,MOC:1,THUY:1,HOA:1,THO:1},
   collection:[], currentTarget:null, selectedBall:'HOA',
   displayMode:'auto',
+  /* ★ v1.59: Túi đồ ăn uống cho linh thú (gói khởi đầu) ★ */
+  food:{LINH_COC:3,LINH_TUYEN:3,NGAN_HANH:1,LOI_DAO:1,THUY_NHO:1,HOA_TAO:1,LINH_TRA:1,LINH_NHU:1,HONG_LUU:1,THACH_MAT:1},
   /* ★ v1.06: Track daily reset ★ */
   lastResetDate:''
 };
 
+/* ★ v1.56: Mỗi tài khoản một khóa lưu riêng ('yeuthu_v2:<userId>').
+   'yeuthu_v2' (khóa cũ) chỉ còn dùng để chuyển dữ liệu cũ sang đúng tài khoản. ★ */
+var STATE_KEY_LEGACY='yeuthu_v2';
+var STATE_KEY_LAST_UID='yeuthu_last_uid';
+var GS_DEFAULTS=JSON.stringify(GS);
+
+function stateKeyFor(uid){return uid?STATE_KEY_LEGACY+':'+uid:STATE_KEY_LEGACY;}
+
+function readStoredState(key){
+  try{var s=localStorage.getItem(key);return s?JSON.parse(s):null;}catch(e){return null;}
+}
+
+function resetGameState(){
+  for(var k in GS) delete GS[k];
+  var d=JSON.parse(GS_DEFAULTS);
+  for(var k2 in d) GS[k2]=d[k2];
+}
+
+function applyStoredState(d){
+  resetGameState();
+  if(d) for(var k in d) GS[k]=d[k];
+}
+
+/* Lúc mở game: nạp dữ liệu của tài khoản đăng nhập gần nhất (nếu có) */
 function loadState(){
-  var s=localStorage.getItem('yeuthu_v2');
-  if(s){
-    try{var d=JSON.parse(s);for(var k in d)GS[k]=d[k];}catch(e){}
+  var uid=null;
+  try{uid=localStorage.getItem(STATE_KEY_LAST_UID);}catch(e){}
+  if(uid){applyStoredState(readStoredState(stateKeyFor(uid)));return;}
+  /* Bản cũ: chuyển 'yeuthu_v2' sang khóa của chủ tài khoản */
+  var legacy=readStoredState(STATE_KEY_LEGACY);
+  applyStoredState(legacy);
+  if(legacy&&legacy.user&&legacy.user.id){
+    try{
+      localStorage.setItem(stateKeyFor(legacy.user.id),JSON.stringify(legacy));
+      localStorage.setItem(STATE_KEY_LAST_UID,legacy.user.id);
+      localStorage.removeItem(STATE_KEY_LEGACY);
+    }catch(e){}
   }
 }
-function saveState(){localStorage.setItem('yeuthu_v2',JSON.stringify(GS));}
+
+/* Gọi khi biết tài khoản đang đăng nhập. Trả về true nếu đã đổi sang dữ liệu khác. */
+function switchStateToUser(uid){
+  if(!uid) return false;
+  if(GS.user&&GS.user.id===uid) return false;
+  var d=readStoredState(stateKeyFor(uid));
+  if(!d){
+    /* Dữ liệu cũ (trước v1.56) chỉ được chuyển cho đúng chủ của nó */
+    var legacy=readStoredState(STATE_KEY_LEGACY);
+    if(legacy&&legacy.user&&legacy.user.id===uid){
+      d=legacy;
+      try{localStorage.removeItem(STATE_KEY_LEGACY);}catch(e){}
+    }
+  }
+  applyStoredState(d);
+  try{localStorage.setItem(STATE_KEY_LAST_UID,uid);}catch(e){}
+  return true;
+}
+
+/* Đăng xuất: xóa dữ liệu khỏi màn hình, dữ liệu tài khoản vẫn nằm trong khóa riêng */
+function clearStateForLogout(){
+  resetGameState();
+  try{localStorage.removeItem(STATE_KEY_LAST_UID);}catch(e){}
+}
+
+function saveState(){
+  if(!GS.user||!GS.user.id) return; /* chưa đăng nhập: không ghi đè dữ liệu của ai */
+  localStorage.setItem(stateKeyFor(GS.user.id),JSON.stringify(GS));
+}
 
 /* ================================================================
    ★★★ DAILY RESET — Mỗi ngày 00:00 tặng +1 mỗi loại ★★★
@@ -58,6 +121,7 @@ function checkDailyReset(){
     for(var key in GS.inventory){
       GS.inventory[key]++;
     }
+    if(typeof careDailyGift==='function') careDailyGift();
     GS.lastResetDate=today;
     saveState();
     return true;

@@ -822,5 +822,6 @@ function showAreaExhausted() {
   document.getElementById('result-icon').innerHTML = '🗺️';
   document.getElementById('result-title').innerHTML = 'Đã hết yêu thú và bùa!';
   document.getElementById('result-sub').innerHTML = 'Vui lòng chờ reset map hoặc chuyển sang khu vực khác (cách tối thiểu <strong>50m</strong>) để tiếp tục.';
-  m.classList.add('show');
+  document.getElementById('result-btn').className = 'result-btn fail';
+  m.classList.add('active');
 }

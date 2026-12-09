@@ -31,11 +31,12 @@ function doCapture(){
     GS.totalXp+=CONFIG.XP_CAPTURE;
     GS.collection.push(Object.assign({},creature,{caughtAt:Date.now(),caughtWith:ball}));
     checkLevelUp();
+    var dropText=(typeof careDropOnCapture==='function')?careDropOnCapture(creature):'';
 
     showResult(
       '🎉',
       'Bắt được '+creature.emoji+' <strong>'+creature.name+'</strong>!',
-      '+'+CONFIG.XP_CAPTURE+' XP | '+ELEMENTS[creature.element].icon+' '+ELEMENTS[creature.element].name+' Lv.'+creature.level+advText,
+      '+'+CONFIG.XP_CAPTURE+' XP | '+ELEMENTS[creature.element].icon+' '+ELEMENTS[creature.element].name+' Lv.'+creature.level+advText+dropText,
       'ok'
     );
 

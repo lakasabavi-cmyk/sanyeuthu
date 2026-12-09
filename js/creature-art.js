@@ -160,9 +160,9 @@ function getSparkles(s, color) {
    ★★★ RENDER FUNCTIONS ★★★
    ================================================================ */
 
-function renderCreatureArt(creature, size) {
+function renderCreatureArt(creature, size, mood) {
   if (creature.id >= 1 && creature.id <= 15 && typeof renderCreature3D === 'function') {
-    return renderCreature3D(creature, size || 200);
+    return renderCreature3D(creature, size || 200, mood);
   }
   return chibiSvg(creature, size || 200);
 }
@@ -170,14 +170,16 @@ function renderCreatureArt(creature, size) {
 function renderCreatureCard(creature, idx) {
   var el = ELEMENTS[creature.element] || ELEMENTS.KIM;
   var rarity = creature.rarity || 'common';
+  var mood = typeof careMood === 'function' ? careMood(creature) : '';
   var html = '';
   html += '<div class="coll-card ' + rarity + '" onclick="showCreatureDetail(' + idx + ')">';
   html += '<div class="coll-card-rarity ' + rarity + '">' + (RARITY_NAMES[rarity] || 'Thường') + '</div>';
   if (creature.aiImage) {
     html += '<img src="' + creature.aiImage + '" class="coll-card-art" alt="' + creature.name + '">';
   } else {
-    html += '<div class="coll-card-art">' + renderCreatureArt(creature, 80) + '</div>';
+    html += '<div class="coll-card-art">' + renderCreatureArt(creature, 80, mood) + '</div>';
   }
+  if (mood && typeof CARE_MOODS !== 'undefined') html += '<div class="coll-card-mood mood-' + mood + '" title="' + CARE_MOODS[mood].name + '">' + CARE_MOODS[mood].icon + '</div>';
   html += '<div class="coll-card-name">' + creature.name + '</div>';
   html += '<div class="coll-card-el" style="background:' + el.bg + '">' + el.icon + ' ' + el.name + '</div>';
   html += '<div class="coll-card-lvl">Lv.' + creature.level + '</div>';
@@ -198,7 +200,7 @@ function renderCreatureDetail(creature, idx) {
   if (creature.aiImage) {
     artHtml = '<img src="' + creature.aiImage + '" class="coll-detail-art" style="width:180px;height:180px;border-radius:24px;object-fit:cover;border:2px solid rgba(255,255,255,.2);margin-bottom:12px">';
   } else {
-    artHtml = '<div class="coll-detail-art" style="margin-bottom:12px">' + renderCreatureArt(creature, 180) + '</div>';
+    artHtml = '<div class="coll-detail-art" style="margin-bottom:12px">' + renderCreatureArt(creature, 180, typeof careMood === 'function' ? careMood(creature) : '') + '</div>';
   }
 
   /* Stats */
@@ -269,6 +271,8 @@ function renderCreatureDetail(creature, idx) {
     +   '<div class="coll-detail-badge" style="background:' + (RARITY_COLORS[rarity] || '#4caf50') + '">' + (RARITY_NAMES[rarity] || 'Thường') + '</div>'
     +   '<div class="coll-detail-badge" style="background:rgba(255,255,255,.1)">Lv.' + creature.level + ' ' + realm.icon + ' ' + realm.name + '</div>'
     + '</div>'
+    + (typeof careRenderPanel === 'function' ? careRenderPanel(idx) : '')
+    + (typeof eyeRenderPanel === 'function' ? eyeRenderPanel(idx) : '')
     + statsHtml
     + skillsHtml
     + transformHtml

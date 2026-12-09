@@ -185,7 +185,9 @@ function aiGenerate() {
   var c = GS.collection[_aiSel.idx];
   if (!c) return;
   var q = getAiQuota();
-  if (q.left <= 0) { aiSetMsg('Đã hết lượt miễn phí. Hãy đăng ký gói của đối tác để tạo thêm.', true); return; }
+  /* ★ v1.56: DEMO không gọi AI thật nên không tính lượt ★ */
+  var demo = aiIsDemo();
+  if (!demo && q.left <= 0) { aiSetMsg('Đã hết lượt miễn phí. Hãy đăng ký gói của đối tác để tạo thêm.', true); return; }
 
   var gu = getSelectedGu();
   var prompt = buildAiPrompt(c, gu);
@@ -202,18 +204,18 @@ function aiGenerate() {
   }).then(function(img) {
     c.aiImage = img;
     c.aiGu = gu.id;
-    GS.ai.used = (GS.ai.used || 0) + 1;
+    if (!demo) GS.ai.used = (GS.ai.used || 0) + 1;
     try {
       saveState();
     } catch (e) {
-      GS.ai.used--;
+      if (!demo) GS.ai.used--;
       delete c.aiImage;
       throw new Error('Bộ nhớ trình duyệt đã đầy.');
     }
     document.getElementById('ai-art').classList.remove('loading');
     document.getElementById('ai-art').innerHTML = '<img src="' + img + '" alt="' + c.name + '">';
     var q2 = getAiQuota();
-    document.getElementById('ai-quota').innerHTML = 'Lượt miễn phí còn lại: <strong>' + q2.left + '</strong>/' + q2.total;
+    document.getElementById('ai-quota').innerHTML = 'Lượt miễn phí còn lại: <strong>' + q2.left + '</strong>/' + q2.total + (demo ? ' · <em>DEMO</em>' : '');
     aiSetMsg('🎉 Biến hình thành công!');
     go.textContent = '✅ Xong';
     if (typeof updateCollection === 'function') updateCollection();
@@ -420,7 +422,7 @@ function aiExtractClaudeSvg(d) {
 /* DEMO: chỉ dựng lại hình SVG hiện có trên nền lấp lánh */
 function aiDemoImage(creature, gu) {
   return new Promise(function(resolve) {
-    var inner = renderCreatureArt(creature, 200).replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
+    var inner = chibiSvg(creature, 200).replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
     var bg = {chibi_jp: '#ffe3f1', doll_cn: '#ffd9d9', kpop: '#efe3ff', football: '#dcf7e8', dragonball: '#fff3c9', dragon: '#e3ecff', avatar: '#d4f5f5', dc: '#e0e3ee', elf: '#e6f7d4', avengers: '#ffe9d1'}[gu.id] || '#ffe3f1';
     var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">'
       + '<rect width="200" height="200" rx="28" fill="' + bg + '"/>'

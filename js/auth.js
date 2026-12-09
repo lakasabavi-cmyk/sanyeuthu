@@ -18,6 +18,12 @@ function getAuthRedirectUrl() {
 
 function applyAuthUser(user, showWelcome) {
   if (!user) return;
+  /* ★ v1.56: Nạp đúng dữ liệu của tài khoản này, không dùng lại đồ của người trước ★ */
+  var switched = switchStateToUser(user.id);
+  if (switched) {
+    if (typeof cleanupAfterResult === 'function') cleanupAfterResult();
+    _fledCreature = null;
+  }
   var previousUser = GS.user;
   var metadata = user.user_metadata || {};
   var name = metadata.display_name || metadata.full_name || metadata.name
@@ -38,6 +44,10 @@ function applyAuthUser(user, showWelcome) {
   };
   _authUserId = user.id;
   saveState();
+  if (switched) {
+    if (checkDailyReset()) showToast('🌅 Chúc ngày mới! +1 bảo bối mỗi loại!', 5000);
+    renderBalls();
+  }
 
   if (!document.getElementById('screen-ar').classList.contains('active')) {
     showScreen('screen-ar');
@@ -64,8 +74,8 @@ function initAuth() {
       applyAuthUser(session.user, isNewLogin);
     } else if (event === 'SIGNED_OUT') {
       _authUserId = null;
-      GS.user = null;
-      saveState();
+      if (typeof cleanupAfterResult === 'function') cleanupAfterResult();
+      clearStateForLogout();
       if (!document.getElementById('screen-login').classList.contains('active')) {
         showScreen('screen-login');
       }

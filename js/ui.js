@@ -86,8 +86,8 @@ function doLogout(){
         showAuthError('Đăng xuất thất bại',result.error);
         return;
       }
-      GS.user=null;
-      saveState();
+      if(typeof cleanupAfterResult==='function') cleanupAfterResult();
+      clearStateForLogout();
       showScreen('screen-login');
       showToast('Đã đăng xuất',2000);
     })
@@ -263,7 +263,11 @@ function showCreatureDetail(idx){
   document.body.appendChild(modal);
 }
 
-function closeCreatureDetail(){var m=document.getElementById('coll-detail');if(m)m.remove();}
+function closeCreatureDetail(){
+  var m=document.getElementById('coll-detail');if(m)m.remove();
+  var cs=document.getElementById('screen-collection');
+  if(cs&&cs.classList.contains('active'))updateCollection();
+}
 
 /* ===== AUTH ===== */
 function toggleRegister(){
@@ -347,7 +351,7 @@ function closeNotifFound(){document.getElementById('notif-found').classList.remo
    ================================================================ */
 loadState();
 initAuth();
-if(checkDailyReset()){showToast('🌅 Chúc ngày mới! +1 bảo bối mỗi loại!',5000);}
+if(checkDailyReset()){showToast('🌅 Chúc ngày mới! +1 bảo bối mỗi loại, thêm đồ ăn uống cho linh thú!',5000);}
 renderBalls();
 renderAR();
 
@@ -367,4 +371,4 @@ renderAR();
   }
   ['touchend', 'click'].forEach(function(t) { document.addEventListener(t, enter, true); });
 })();
-console.log('🔮 PHỤC YÊU AI v1.55');
+console.log('🔮 PHỤC YÊU AI v1.61');

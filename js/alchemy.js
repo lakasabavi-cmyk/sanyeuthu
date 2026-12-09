@@ -121,7 +121,8 @@ function showAlchemyResult(pill, pillTier) {
   document.getElementById('result-icon').innerHTML = pill.icon;
   document.getElementById('result-title').innerHTML = '🔥 Luyện đan thành công!';
   document.getElementById('result-sub').innerHTML = 'Nhận được <strong style="color:' + pill.color + ';font-size:16px">01 ' + pill.name + ' (Cấp ' + pillTier + ')</strong><br><span style="opacity:.7">' + pill.desc + '</span>';
-  m.classList.add('show');
+  document.getElementById('result-btn').className = 'result-btn ok';
+  m.classList.add('active');
 }
 
 /* ================================================================
@@ -171,6 +172,10 @@ function showFurnaceAnimation(callback) {
    ================================================================ */
 function doTraining(targetIdx) {
   var target = GS.collection[targetIdx];
+  if (target && typeof careTrainMod === 'function' && careTrainMod(target).block) {
+    showToast('💤 ' + target.name + ' đang ngủ đông. Cho ăn hoặc uống trước đã!');
+    return;
+  }
   if (!target) return;
 
   var tier = getCreatureTier(target);
@@ -210,6 +215,8 @@ function showTrainingModal(targetIdx, target, tier, req, rateInfo, pillInfo, pil
   html += '<div class="req-row' + (hasEnoughCreatures ? ' ok' : ' fail') + '"><span class="req-icon">🐾</span> ' + req.needCreatures + ' yêu thú Tier ' + tier + ' <span class="req-count">(' + sameTier.length + ')</span></div>';
   html += '<div class="req-row' + (hasEnoughPills ? ' ok' : ' fail') + '"><span class="req-icon">' + pillInfo.icon + '</span> 1 ' + pillInfo.name + ' <span class="req-count">(Có: ' + pillCount + ')</span></div>';
   html += '<div class="req-row"><span class="req-icon">🎯</span> Tỷ lệ: <strong style="color:' + rateColor + '">' + rateInfo.text + '</strong></div>';
+  var careMod = typeof careTrainMod === 'function' ? careTrainMod(target) : null;
+  if (careMod && careMod.text) html += '<div class="req-row' + (careMod.rate < 0 ? ' fail' : ' ok') + '"><span class="req-icon">💗</span> Tâm trạng: ' + careMod.text + '</div>';
   html += '</div>';
 
   html += '<div class="train-select"><div class="train-label">Chọn yêu thú hợp tu (cần ' + req.needCreatures + '):</div><div class="train-grid">';
@@ -226,7 +233,7 @@ function showTrainingModal(targetIdx, target, tier, req, rateInfo, pillInfo, pil
   if (!sameTier.length) html += '<div class="train-empty">Không có yêu thú Tier ' + tier + ' để hiến tế</div>';
   html += '</div></div>';
 
-  html += '<div class="train-warning">⚠️ Thất bại sẽ mất yêu thú hợp tu + đan dược</div>';
+  html += '<div class="train-warning">⚠️ Yêu thú hợp tu và đan dược luôn bị tiêu hao, dù thành công hay thất bại</div>';
 
   var canExecute = hasEnoughCreatures && hasEnoughPills;
   html += '<div class="train-actions">';
@@ -254,7 +261,7 @@ function executeTraining(targetIdx, tier, needCount) {
   if (getPillCount(tier) < 1) { showToast('Không đủ đan dược cấp ' + tier + '!'); return; }
 
   var rateInfo = getTrainingRateText(tier);
-  if (!confirm('⚠️ Tu luyện sẽ MẤT ' + needCount + ' yêu thú + 1 đan dược nếu thất bại.\n\nTỷ lệ: ' + rateInfo.text + '\n\nTiếp tục?')) return;
+  if (!confirm('⚠️ Tu luyện sẽ TIÊU HAO ' + needCount + ' yêu thú hợp tu + 1 đan dược, dù thành công hay thất bại.\n\nTỷ lệ thành công: ' + rateInfo.text + '\n\nTiếp tục?')) return;
 
   /* Collect sacrifice indices */
   var sacIdx = [];
@@ -269,6 +276,8 @@ function executeTraining(targetIdx, tier, needCount) {
   showMeditationAnimation(targetCreature, function() {
     /* ★ Roll sau animation ★ */
     var rate = getTrainingRate(tier);
+    var careMod = (targetCreature && typeof careTrainMod === 'function') ? careTrainMod(targetCreature) : {rate:0, bonus:0};
+    rate = Math.max(1, rate + careMod.rate);
     var success = Math.random() * 100 < rate;
 
     /* Luôn tiêu hao đan dược */
@@ -292,7 +301,7 @@ function executeTraining(targetIdx, tier, needCount) {
       target.level = Math.min(100, (target.level || 1) + 1);
       if (target.stats) {
         for (var k in target.stats) {
-          target.stats[k] = Math.min(100, target.stats[k] + 2);
+          target.stats[k] = Math.min(100, target.stats[k] + 2 + (careMod.bonus || 0));
         }
       }
     }
@@ -346,8 +355,8 @@ function showTrainResult(success, target, tier) {
       setTimeout(function() {
         if (!document.getElementById('tr-overlay')) return;
         ov.classList.add('reveal');
-        txt.innerHTML = '✨ Tu luyện thành công, nhận được yêu thú cấp ' + tier;
-        sub.innerHTML = (target ? '<strong>' + target.name + '</strong> Lv.' + target.level + ' — Stats +2 mỗi chỉ số' : '');
+        txt.innerHTML = '✨ Tu luyện thành công' + (target ? ', ' + target.name + ' lên Lv.' + target.level : '');
+        sub.innerHTML = (target ? 'Mỗi chỉ số +2 · Tier ' + getCreatureTier(target) : '');
         txt.classList.add('on'); sub.classList.add('on');
         document.getElementById('tr-close').classList.add('on');
       }, 1600);
