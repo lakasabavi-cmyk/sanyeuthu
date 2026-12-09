@@ -1922,3 +1922,7 @@ body.toast-on .search-overlay{visibility:hidden}
 .pwa-share{display:inline-block;padding:0 5px;border:1px solid #8ab4ff;border-radius:4px;color:#8ab4ff;font-size:11px}
 .pwa-go{flex:0 0 auto;border:none;border-radius:10px;padding:8px 14px;background:linear-gradient(135deg,#c9a54a,#ffe08a);color:#2a1c00;font-weight:900;font-size:13px}
 .pwa-x{flex:0 0 auto;background:none;border:none;color:#f0e8d6;opacity:.6;font-size:16px;padding:4px}
+
+/* ★ v1.82: blind-box mắt rung hồi hộp trước khi mở */
+#eye-panel.eye-opening{animation:eyeOpenShake .12s linear infinite;filter:drop-shadow(0 0 14px #ffd54f);pointer-events:none}
+@keyframes eyeOpenShake{25%{transform:translate(-3px,1px) rotate(-1deg)}75%{transform:translate(3px,-1px) rotate(1deg)}}

@@ -3,7 +3,7 @@
    ★★★ CSS RULE: KHÔNG tự ý đổi vị trí/kích thước icon, button ★★★
    ============================================================ */
 
-var APP_VERSION = '1.81';
+var APP_VERSION = '1.82';
 
 var VERSION_HISTORY = [
   {ver:'1.00',date:'2025-01-15',note:'Khởi tạo',changed:['index.html','css/style.css','js/*']},
@@ -56,6 +56,7 @@ var VERSION_HISTORY = [
   ,{ver:'1.79',date:'2026-12-09',note:'Hướng dẫn chơi chuyển thành hướng dẫn trực quan: làm tối màn hình, khoanh sáng đúng nút thật và yêu cầu bấm vào (Linh Thú → Tự điền → chạm ngọc bội → Nhận linh thú → đội ra trận → hoàn ngọc → về gương → vòng ra trận → Hồ Lô → Hồ sơ → chạm lưỡng nghi dò yêu). Bỏ 4 trang hướng dẫn tĩnh. Xem lại trong Hồ sơ.',changed:['js/tour.js','js/story.js','js/jade.js','css/style.css','index.html','js/versions.js','js/ui.js']}
   ,{ver:'1.80',date:'2026-12-09',note:'Truyện mở đầu: bỏ tiêu đề, khung và nền hình; chữ hiện kiểu đánh máy (chạm để hiện hết). Hoạt cảnh mới: bụi vũ trụ tụ thành hai cực rồi quấn thành Thái Cực; 8 quẻ từ mép màn hình bay vào ôm Thái Cực; ngũ hành hiện theo vòng sinh, nối sao khắc rồi mới vẽ vòng; sét đánh La Kinh, mảnh văng khỏi màn hình; 3 yêu thú hiện từ bóng tối mờ thành rõ; 5 nhà bị 3 yêu phun lửa, dân chạy ra; mảnh vải hóa linh thú; tứ trấn bay vào từ bốn phương; ngọc bội giáng xuống, 5 mảnh ngọc bay vào.',changed:['js/story.js','css/style.css','index.html','js/versions.js','js/ui.js']}
   ,{ver:'1.81',date:'2026-12-09',note:'Ẩn khung trình duyệt trên điện thoại: thêm manifest PWA (display fullscreen, màn dọc) + icon thái cực để cài lên màn hình chính; Android chạm là bật toàn màn hình và khóa dọc, có nút Cài đặt; iPhone hiện hướng dẫn Chia sẻ → Thêm vào MH chính; mở trong Zalo/Facebook thì nhắc mở bằng Chrome/Safari.',changed:['manifest.json','img/icon-192.png','img/icon-512.png','img/icon-180.png','index.html','js/ui.js','css/style.css','js/versions.js']}
+  ,{ver:'1.82',date:'2026-12-09',note:'Âm thanh tổng hợp mới: truyện mở đầu có tiếng cho từng cảnh (lấp lánh, chuông đồng, vút gió, chuông ngọc, sét đánh + sấm rền, vỡ vụn, yêu gầm, lửa, trống) và tiếng gõ chữ; màn nạp nứt/vỡ; blind-box mắt rung hồi hộp 1,6 giây rồi lộ; ghép ngọc bội hồi hộp + chuông từng mảnh + thức tỉnh; thắp hào/lên cấp có âm nâng cấp; chiến đấu: linh thú lao ra, va chạm, yêu bị hút vào Bát Quái, yêu gầm khi né; yêu hiện ra có tiếng gầm.',changed:['js/sound.js','js/story.js','js/splash.js','js/jade.js','js/eyebox.js','js/tranphap.js','js/capture.js','js/gameflow.js','css/style.css','index.html','js/versions.js','js/ui.js']}
 ];
 
 console.log('🔮 PHỤC YÊU AI v' + APP_VERSION);

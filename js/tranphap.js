@@ -285,7 +285,7 @@ function tpShowResult(c, hx, lit, formed) {
     + '<div class="tp-rs">' + c.name + ' lên Lv.' + c.level + (formed ? '<br><span style="color:' + kind.color + '">' + kind.icon + ' ' + kind.name + ': ' + kind.desc + '</span>' : '') + '</div>'
     + '<button class="tp-go" onclick="tpCloseResult()">OK</button></div>';
   document.body.appendChild(ov);
-  if (typeof SFX !== 'undefined') SFX.play('success');
+  if (typeof SFX !== 'undefined') { SFX.play('upgrade'); if (formed) setTimeout(function() { SFX.play('gong'); }, 700); }
 }
 
 function tpCloseResult() {

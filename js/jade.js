@@ -222,11 +222,11 @@ function jadeSpinFusion(pet, inRing) {
   var nm = document.getElementById('jd-name');
   if (nm) nm.disabled = true;
   disc.classList.add('fusing');
-  sfx('spawn');
+  if (typeof SFX !== 'undefined') SFX.play('suspense', 3.3);
   /* Từng mảnh bừng sáng */
   var holes = disc.querySelectorAll('.jd-hole');
   for (var j = 0; j < holes.length; j++) {
-    (function(el, t) { setTimeout(function() { el.classList.add('lit'); sfx('click'); }, t); })(holes[j], 450 + j * 380);
+    (function(el, t, k) { setTimeout(function() { el.classList.add('lit'); if (typeof SFX !== 'undefined') SFX.play('chime', k); }, t); })(holes[j], 450 + j * 380, j);
   }
   /* Hào quang lộ dần độ hiếm */
   setTimeout(function() {
@@ -265,7 +265,7 @@ function jadeReveal(pet, inRing) {
     + '</div>';
   document.body.appendChild(fx);
   if (typeof scanCreatures3D === 'function') scanCreatures3D(fx);
-  if (typeof SFX !== 'undefined') SFX.play('success');
+  if (typeof SFX !== 'undefined') SFX.play('reveal');
 }
 
 function jadeCloseFusion() {

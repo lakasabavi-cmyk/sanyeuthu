@@ -445,7 +445,7 @@ function startScanning() {
 function spawnCreatureItem(existingCreature) {
   var creature = existingCreature || generateCreature();
   GS.currentTarget = creature;
-  if (typeof SFX !== 'undefined') SFX.play('spawn');
+  if (typeof SFX !== 'undefined') { SFX.play('spawn'); setTimeout(function() { SFX.play('growl'); }, 350); }
   saveState();
   removeItemFromAR();
 
@@ -676,7 +676,7 @@ function removeCreatureOnAR() { removeItemFromAR(); }
    ★★★ KẾT QUẢ BẮT ★★★
    ================================================================ */
 function onCaptureSuccess(creature) {
-  setTimeout(function() { if (typeof SFX !== 'undefined') SFX.play('success'); }, 350);
+  setTimeout(function() { if (typeof SFX !== 'undefined') SFX.play('success'); }, 1150);
   initArea(); GS.area.caught++;
   cleanupAfterResult();
   saveState(); updateAreaStatus();
@@ -687,7 +687,7 @@ function onCaptureSuccess(creature) {
 }
 
 function onCaptureFail(creature) {
-  setTimeout(function() { if (typeof SFX !== 'undefined') SFX.play('fail'); }, 350);
+  setTimeout(function() { if (typeof SFX !== 'undefined') SFX.play('fail'); }, 1000);
   initArea();
 
   /* Chưa đủ số lần trượt: yêu thú trốn sang chỗ khác, chưa trừ số lượng */

@@ -339,7 +339,7 @@ if(checkDailyReset()){showToast('🌅 Chúc ngày mới! Thêm đồ ăn uống 
 petRingInit();
 renderAR();
 
-/* ★ v1.81: Ẩn khung trình duyệt trên điện thoại
+/* ★ v1.82: Ẩn khung trình duyệt trên điện thoại
    - Android Chrome/Edge/Samsung: chạm lần đầu là bật toàn màn hình (Fullscreen API),
      thoát ra (vuốt/nút Back) thì chạm lần sau tự bật lại; khóa màn hình dọc.
    - Có nút "Cài đặt" để thêm vào màn hình chính (manifest display: fullscreen).
@@ -415,4 +415,4 @@ function pwaBarClose(forever) {
 }
 
 setTimeout(pwaBar, 1500);
-console.log('🔮 PHỤC YÊU AI v1.81');
+console.log('🔮 PHỤC YÊU AI v1.82');

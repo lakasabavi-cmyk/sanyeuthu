@@ -76,6 +76,20 @@ function eyeOpenBox(idx) {
   if (!lootRemove('nhan', pt)) return;
   c.eyes = eyeRoll(EYE_NHAN_BOOST[pt]);
   saveState();
+  /* ★ v1.82: hồi hộp ~1,6 giây (hộp rung, tim đập) rồi mới lộ mắt mới */
+  var box = document.getElementById('eye-panel');
+  if (box) box.classList.add('eye-opening');
+  if (typeof SFX !== 'undefined') SFX.play('suspense', 1.6);
+  setTimeout(function() {
+    if (box) box.classList.remove('eye-opening');
+    if (typeof SFX !== 'undefined') SFX.play('reveal');
+    eyeShowNew(idx);
+  }, 1650);
+}
+
+function eyeShowNew(idx) {
+  var c = GS.collection && GS.collection[idx];
+  if (!c) return;
   if (typeof showToast === 'function') showToast('🎁 ' + c.name + ' đã có đôi mắt mới!', 3000);
   var panel = document.getElementById('eye-panel');
   if (panel) panel.innerHTML = eyeRenderPanelInner(idx);

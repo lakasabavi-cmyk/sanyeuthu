@@ -118,7 +118,8 @@ var SFX = (function() {
     osc.stop(t + dur + 0.05);
   }
 
-  function noise(start, dur, vol, freq) {
+  /* type: bandpass (mặc định) | lowpass | highpass; atk: thời gian lên tiếng; f1: tần số lọc lúc kết thúc */
+  function noise(start, dur, vol, freq, type, atk, f1) {
     var c = ensure();
     if (!c) return;
     var t = c.currentTime + start;
@@ -129,11 +130,12 @@ var SFX = (function() {
     var src = c.createBufferSource();
     src.buffer = buf;
     var filter = c.createBiquadFilter();
-    filter.type = 'bandpass';
+    filter.type = type || 'bandpass';
     filter.frequency.setValueAtTime(freq || 1800, t);
-    filter.frequency.exponentialRampToValueAtTime((freq || 1800) * 0.3, t + dur);
+    filter.frequency.exponentialRampToValueAtTime(f1 || (freq || 1800) * 0.3, t + dur);
     var g = c.createGain();
-    g.gain.setValueAtTime(vol || 0.3, t);
+    if (atk) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.3, t + atk); }
+    else g.gain.setValueAtTime(vol || 0.3, t);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     src.connect(filter);
     filter.connect(g);
@@ -163,11 +165,112 @@ var SFX = (function() {
     levelUp: function() {
       [392, 523, 659, 784, 1047].forEach(function(f, i) { tone(f, f, i * 0.08, 0.25, 'square', 0.18); });
     },
-    toast: function() { tone(880, 880, 0, 0.08, 'sine', 0.2); tone(1175, 1175, 0.08, 0.1, 'sine', 0.2); }
+    toast: function() { tone(880, 880, 0, 0.08, 'sine', 0.2); tone(1175, 1175, 0.08, 0.1, 'sine', 0.2); },
+
+    /* ★ v1.82: âm thanh tổng hợp cho truyện, blind-box, nâng cấp, chiến đấu */
+    /* Gõ chữ: tiếng lách cách rất nhẹ */
+    type: function() { tone(1800 + Math.random() * 600, 1200, 0, 0.025, 'square', 0.04); },
+    /* Lấp lánh: các nốt cao ngẫu nhiên */
+    shimmer: function() {
+      for (var i = 0; i < 7; i++) { var f = 1800 + Math.random() * 2200; tone(f, f * 1.02, i * 0.07 + Math.random() * 0.04, 0.22, 'sine', 0.07); }
+    },
+    /* Vút gió */
+    whoosh: function() { noise(0, 0.45, 0.28, 700, 'bandpass', 0.15, 3200); },
+    swish: function() { noise(0, 0.22, 0.18, 1200, 'bandpass', 0.06, 4200); },
+    /* Chuông đồng: ngân dài */
+    gong: function() {
+      tone(98, 96, 0, 2.6, 'sine', 0.5); tone(196, 194, 0, 2, 'sine', 0.22);
+      tone(293, 290, 0, 1.4, 'triangle', 0.1); tone(415, 410, 0.01, 1.1, 'sine', 0.07);
+      noise(0, 0.12, 0.15, 900, 'lowpass');
+    },
+    /* Chuông ngọc theo bậc ngũ cung (n = 0..7) */
+    chime: function(n) {
+      var f = [523, 587, 659, 784, 880, 1047, 1175, 1319][(n || 0) % 8];
+      tone(f, f, 0, 0.9, 'sine', 0.22); tone(f * 2.01, f * 2.01, 0, 0.5, 'sine', 0.07); tone(f * 3, f * 3, 0, 0.2, 'triangle', 0.03);
+    },
+    /* Trống trận */
+    drum: function() { tone(130, 48, 0, 0.45, 'sine', 0.7); noise(0, 0.12, 0.25, 400, 'lowpass'); },
+    /* Tiếng nứt / sét giật */
+    crack: function() { noise(0, 0.09, 0.7, 5000, 'highpass'); noise(0.05, 0.25, 0.4, 2500, 'bandpass'); tone(1400, 120, 0, 0.18, 'sawtooth', 0.12); },
+    /* Sét đánh: tiếng nổ chát rồi sấm rền */
+    thunder: function() {
+      noise(0, 0.08, 0.9, 6000, 'highpass');
+      noise(0.02, 0.35, 0.6, 1800, 'bandpass');
+      noise(0.08, 2.4, 0.9, 260, 'lowpass', 0.05);
+      noise(0.5, 1.6, 0.5, 140, 'lowpass', 0.25);
+      tone(70, 38, 0.05, 1.8, 'sine', 0.45);
+    },
+    /* Vỡ vụn: mảnh kính/đồng văng */
+    shatter: function() {
+      noise(0, 0.5, 0.45, 4200, 'highpass');
+      for (var i = 0; i < 10; i++) { var f = 2200 + Math.random() * 3800; tone(f, f * 0.9, Math.random() * 0.35, 0.12 + Math.random() * 0.18, 'triangle', 0.07); }
+      tone(180, 60, 0, 0.35, 'sawtooth', 0.12);
+    },
+    /* Gầm gừ của yêu thú */
+    growl: function() {
+      var c = ensure(); if (!c) return;
+      var t = c.currentTime, o = c.createOscillator(), lfo = c.createOscillator(), lg = c.createGain(), g = c.createGain(), f = c.createBiquadFilter();
+      o.type = 'sawtooth'; o.frequency.setValueAtTime(90 + Math.random() * 30, t); o.frequency.exponentialRampToValueAtTime(55, t + 1.1);
+      lfo.frequency.value = 23; lg.gain.value = 0.5; lfo.connect(lg); lg.connect(g.gain);
+      f.type = 'lowpass'; f.frequency.value = 650;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5, t + 0.15); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.2);
+      o.connect(f); f.connect(g); g.connect(master);
+      o.start(t); lfo.start(t); o.stop(t + 1.3); lfo.stop(t + 1.3);
+      noise(0, 1, 0.15, 500, 'lowpass', 0.2);
+    },
+    /* Lửa phun phừng phực, có tiếng nổ lách tách */
+    fire: function() {
+      noise(0, 1.3, 0.45, 900, 'lowpass', 0.12);
+      noise(0, 0.6, 0.2, 2500, 'bandpass', 0.05, 900);
+      for (var i = 0; i < 6; i++) noise(0.2 + Math.random() * 1, 0.03, 0.35, 3000, 'highpass');
+    },
+    /* Hồi hộp: nhịp tim dồn dập + âm cao dần (dur giây) */
+    suspense: function(dur) {
+      dur = dur || 1.6;
+      var beats = Math.max(4, Math.round(dur * 3.2));
+      for (var i = 0; i < beats; i++) {
+        var p = i / beats, t = dur * (1 - Math.pow(1 - p, 1.6));
+        tone(70, 45, t, 0.16, 'sine', 0.35 + p * 0.3);
+      }
+      tone(220, 880, 0, dur, 'triangle', 0.08);
+      tone(330, 1320, 0.05, dur, 'sine', 0.05);
+      noise(0, dur, 0.06, 1500, 'bandpass', dur * 0.8, 6000);
+    },
+    /* Mở ra / thức tỉnh: lóe sáng + hợp âm đi lên */
+    reveal: function() {
+      noise(0, 0.5, 0.3, 5000, 'highpass');
+      [523, 659, 784, 1047, 1319, 1568].forEach(function(f, i) { tone(f, f, i * 0.06, 0.6, 'triangle', 0.28); tone(f * 2, f * 2, i * 0.06, 0.35, 'sine', 0.08); });
+      tone(131, 131, 0, 1.2, 'sine', 0.3);
+    },
+    /* Nâng cấp: chuỗi đi lên + ngân sáng */
+    upgrade: function() {
+      [392, 494, 587, 784, 988, 1175].forEach(function(f, i) { tone(f, f * 1.01, i * 0.07, 0.3, 'square', 0.1); tone(f, f, i * 0.07, 0.5, 'sine', 0.18); });
+      setTimeout(function() { sounds.shimmer(); }, 420);
+    },
+    /* Chiến đấu: linh thú lao ra (gầm nhỏ + vút) */
+    petAttack: function() {
+      noise(0, 0.35, 0.35, 600, 'bandpass', 0.12, 3500);
+      tone(220, 660, 0, 0.3, 'sawtooth', 0.12);
+      tone(330, 990, 0.05, 0.25, 'square', 0.06);
+    },
+    /* Va chạm: đòn đánh trúng */
+    clash: function() {
+      noise(0, 0.18, 0.7, 3200, 'bandpass');
+      tone(180, 70, 0, 0.25, 'square', 0.25);
+      tone(1250, 900, 0, 0.3, 'triangle', 0.12); tone(1870, 1500, 0, 0.25, 'sine', 0.06);
+    },
+    /* Yêu thú bị hút vào Bát Quái */
+    sealIn: function() {
+      tone(900, 90, 0, 0.9, 'sine', 0.3); tone(1350, 135, 0.04, 0.85, 'triangle', 0.1);
+      noise(0, 0.9, 0.3, 3000, 'bandpass', 0.2, 300);
+      setTimeout(function() { sounds.drum(); }, 850);
+    },
+    /* Yêu thú gầm lên né đòn rồi chạy */
+    monsterRoar: function() { sounds.growl(); noise(0.25, 0.4, 0.25, 900, 'bandpass', 0.1, 2400); }
   };
 
-  function play(name) {
-    try { if (sounds[name]) sounds[name](); } catch (e) {}
+  function play(name, arg) {
+    try { if (sounds[name]) sounds[name](arg); } catch (e) {}
   }
 
   function setMuted(value) {

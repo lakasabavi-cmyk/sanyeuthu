@@ -70,7 +70,7 @@ function splashShatter() {
   svg.innerHTML = cracks;
   el.appendChild(svg);
   el.classList.add('crack');
-  if (typeof SFX !== 'undefined') SFX.play('throwBall');
+  if (typeof SFX !== 'undefined') SFX.play('crack');
   /* 2) Vỡ tung thành mảnh */
   setTimeout(function() { splashBurst(cx, cy); }, 420);
 }
@@ -110,7 +110,7 @@ function splashBurst(cx, cy) {
   el.appendChild(wrap);
   el.classList.add('burst');
   requestAnimationFrame(function() { requestAnimationFrame(function() { wrap.classList.add('go'); }); });
-  if (typeof SFX !== 'undefined') SFX.play('success');
+  if (typeof SFX !== 'undefined') SFX.play('shatter');
   setTimeout(splashEnd, 1700);
 }
 

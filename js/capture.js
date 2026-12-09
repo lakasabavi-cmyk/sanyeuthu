@@ -21,7 +21,8 @@ function doCapture(){
   if(why){showToast(why,3500);return;}
   careGet(pet).energy=Math.max(0,careGet(pet).energy-petEnergyCost(pet));
   petRingLaunch();
-  if(typeof SFX!=='undefined') SFX.play('throwBall');
+  /* ★ v1.82: linh thú lao ra → va chạm với yêu thú */
+  if(typeof SFX!=='undefined'){ SFX.play('petAttack'); setTimeout(function(){SFX.play('clash');},300); }
 
   var rate=getRate(pet.element,creature.element,creature.level,pet.level,currentAccuracy,pet);
 
@@ -43,6 +44,7 @@ function doCapture(){
 
     /* Yêu thú bị hút vào Bát Quái rồi mới hiện bảng kết quả */
     if(typeof baguaSealAnim==='function') baguaSealAnim();
+    if(typeof SFX!=='undefined') setTimeout(function(){SFX.play('sealIn');},60);
     if(typeof onCaptureSuccess==='function') onCaptureSuccess(creature);
     var showOk=function(){
       showResult(
@@ -64,6 +66,7 @@ function doCapture(){
     var maxFails=(typeof FLOW!=='undefined'&&FLOW.MAX_FAILS_PER_CREATURE)||3;
     var fled=creature.fails<maxFails;
 
+    if(typeof SFX!=='undefined') setTimeout(function(){SFX.play('monsterRoar');},420);
     var missText=(typeof lootOnMiss==='function')?lootOnMiss(creature):'';
     var showFail=function(){ showResult(
       fled?'💨':'🏃',
@@ -106,7 +109,7 @@ function checkLevelUp(){
   if(GS.xp>=need){
     GS.xp-=need;
     GS.level++;
-    if(typeof SFX!=='undefined') setTimeout(function(){SFX.play('levelUp');},1100);
+    if(typeof SFX!=='undefined') setTimeout(function(){SFX.play('upgrade');},1100);
     showToast('🎊 Level '+GS.level+'!',5000);
     checkLevelUp();
   }

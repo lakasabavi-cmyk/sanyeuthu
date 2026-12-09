@@ -280,6 +280,27 @@ var STORY_SLIDES = [
   }, text: 'Sau trận đại loạn, các linh thú chìm vào giấc ngủ trong <b>Ngũ Hành Bội</b>, miếng ngọc bội có năm lỗ. Sư phụ trao cho bạn, <b>truyền nhân cuối cùng của Phục Yêu môn</b>, ngọc bội ấy cùng 5 mảnh ngọc. Nhiệm vụ của bạn: phong ấn yêu thú, thu hồi các quẻ đã thất lạc và ghép lại <b>Thiên Cơ La Kinh</b>.'}
 ];
 
+/* ★ v1.82: âm thanh từng cảnh [giây, tên, tham số] — khớp với hoạt cảnh */
+var STORY_SFX = [
+  [[0, 'shimmer'], [0.9, 'shimmer'], [2.4, 'whoosh'], [3.8, 'gong']],
+  [[0, 'gong'], [0.5, 'swish'], [0.72, 'swish'], [0.94, 'swish'], [1.16, 'swish'], [1.38, 'swish'], [1.6, 'swish'], [1.82, 'swish'], [2.04, 'swish']],
+  [[0.3, 'chime', 0], [0.8, 'chime', 1], [1.3, 'chime', 2], [1.8, 'chime', 3], [2.3, 'chime', 4], [2.7, 'swish'], [4.6, 'shimmer']],
+  [[0.1, 'gong']],
+  [[0.55, 'thunder'], [1.0, 'shatter']],
+  [[0.4, 'growl'], [1.4, 'growl'], [2.4, 'growl']],
+  [[0.1, 'drum'], [0.9, 'growl'], [1.6, 'fire'], [2.1, 'fire'], [3.2, 'fire'], [2.5, 'drum']],
+  [[0.3, 'chime', 0], [0.65, 'chime', 1], [1.0, 'chime', 2], [1.35, 'chime', 3], [1.7, 'chime', 4], [2.1, 'shimmer']],
+  [[0.3, 'swish'], [1.45, 'reveal'], [2.5, 'chime', 5], [2.85, 'chime', 6], [3.2, 'chime', 7]],
+  [[0.2, 'drum'], [0.8, 'whoosh'], [1.15, 'whoosh'], [1.5, 'whoosh'], [1.85, 'whoosh'], [2.6, 'chime', 3], [3.8, 'gong']],
+  [[0, 'whoosh'], [1.2, 'chime', 0], [1.45, 'chime', 1], [1.7, 'chime', 2], [1.95, 'chime', 3], [2.2, 'chime', 4], [2.6, 'reveal']]
+];
+function storySfxStop() { (STORY.sfxT || []).forEach(clearTimeout); STORY.sfxT = []; }
+function storySfxPlay(i) {
+  storySfxStop();
+  if (typeof SFX === 'undefined') return;
+  (STORY_SFX[i] || []).forEach(function(x) { STORY.sfxT.push(setTimeout(function() { SFX.play(x[1], x[2]); }, x[0] * 1000)); });
+}
+
 /* ---------- Hiển thị ---------- */
 function storyMaybe(cb) {
   if (document.getElementById('story')) return;
@@ -321,7 +342,7 @@ function storyRender() {
     + '<button class="story-prev" onclick="storyGo(-1)"' + (STORY.i ? '' : ' disabled') + '>‹</button>'
     + '<button class="story-next" onclick="storyGo(1)">' + (last ? (GS.tourSeen ? '⚔️ Bắt đầu hành trình' : '🎮 Vào hướng dẫn') : 'Tiếp ›') + '</button>'
     + '</div>';
-  if (typeof SFX !== 'undefined') SFX.play('click');
+  storySfxPlay(STORY.i);
   storyType(sl.text);
 }
 
@@ -347,6 +368,7 @@ function storyType(html) {
     if (!el) { clearInterval(STORY.tw); STORY.typing = false; return; }
     n++;
     el.innerHTML = storyTypeSlice(html, n);
+    if (n % 2 === 0 && typeof SFX !== 'undefined') SFX.play('type');
     if (n >= total) storyTypeDone();
   }, STORY_TYPE_MS);
 }
@@ -367,6 +389,7 @@ function storyGo(d) {
 
 function storyClose(finished) {
   clearInterval(STORY.tw);
+  storySfxStop();
   STORY.typing = false;
   var ov = document.getElementById('story');
   if (ov) ov.remove();
