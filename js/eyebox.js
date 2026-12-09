@@ -3,8 +3,10 @@
    - Mỗi linh thú bốc ngẫu nhiên 1 kiểu mắt khi về đội: 6 bậc phẩm
      chất, màu tròng (và màu thứ hai) + biến thể ngẫu nhiên
    - Không có vật phẩm riêng: muốn bóc lại phải hy sinh 1 viên đan
-     dược (vốn dùng để tu luyện). Kết quả vẫn ngẫu nhiên — có thể
-     đẹp hơn, cũng có thể xấu đi. Đan phẩm cao chỉ nhích nhẹ tỉ lệ.
+     dược (vốn dùng để tu luyện). Kết quả ngẫu nhiên, mắt cũ mất luôn
+     — có thể xấu đi, không bảo toàn. Đan phẩm cao chỉ nhích nhẹ tỉ lệ.
+   - Người chơi KHÔNG được thấy tên bậc, bậc mắt hay tỉ lệ: chỉ nhìn
+     đôi mắt trên mô hình mà tự đánh giá.
    ============================================================ */
 /* Thang phẩm chất — tỉ lệ gốc 45 / 30 / 15 / 7 / 2,5 / 0,5 % */
 var EYE_TIERS = [
@@ -58,19 +60,14 @@ function eyeRenderPanel(idx) {
 function eyeRenderPanelInner(idx) {
   var c = GS.collection && GS.collection[idx];
   if (!c) return '';
-  var e = eyeGet(c), tier = EYE_TIERS[e.t];
+  eyeGet(c);
   var pt = eyeCheapestPill(), pill = pt && typeof getPillInfo === 'function' ? getPillInfo(pt) : null;
-  var dots = '';
-  for (var i = 0; i < EYE_TIERS.length; i++) dots += '<i class="eye-dot' + (i <= e.t ? ' on' : '') + '" style="' + (i <= e.t ? 'background:' + tier.color : '') + '"></i>';
   var btn = pill
-    ? '<button class="eye-btn" onclick="eyeOpenBox(' + idx + ')">🎁 Bóc hộp mắt mới<small>Hiến 1 ' + pill.icon + ' ' + pill.name + ' (còn ' + GS.pills[pt] + ')</small></button>'
-    : '<button class="eye-btn" disabled>🎁 Bóc hộp mắt mới<small>Cần 1 viên đan dược — luyện đan từ yêu thú</small></button>';
-  return '<div class="eye-head"><span class="eye-name" style="color:' + tier.color + '">' + tier.icon + ' ' + tier.name + '</span>'
-    + '<span class="eye-dots">' + dots + '</span>'
-    + '<span class="eye-iris" style="background:' + (e.t >= 4 ? 'linear-gradient(' + e.iris2 + ',' + e.iris + ')' : e.iris) + '"></span></div>'
-    + '<div class="eye-desc">' + tier.desc + '</div>'
+    ? '<button class="eye-btn" onclick="eyeOpenBox(' + idx + ')">🎁 Mở hộp mắt mới<small>Hiến 1 ' + pill.icon + ' ' + pill.name + ' (còn ' + GS.pills[pt] + ')</small></button>'
+    : '<button class="eye-btn" disabled>🎁 Mở hộp mắt mới<small>Cần 1 viên đan dược — đan rơi khi thu phục yêu thú</small></button>';
+  return '<div class="eye-head"><span class="eye-name">👀 Hộp mắt bí ẩn</span></div>'
     + btn
-    + '<div class="eye-note">Hộp mù: kết quả ngẫu nhiên, có thể đẹp hơn hoặc xấu đi. Tỉ lệ: Thường 45% · Khá 30% · Tốt 15% · Hiếm 7% · Huyền Thoại 2,5% · Thần 0,5%. Đan phẩm cao nhích nhẹ tỉ lệ từ Hiếm trở lên.</div>';
+    + '<div class="eye-note">Mở hộp là bốc ngẫu nhiên một đôi mắt mới. Đôi mắt hiện tại sẽ mất, mắt mới có thể đẹp hơn hoặc xấu hơn — không bảo toàn.</div>';
 }
 
 function eyeOpenBox(idx) {
@@ -78,20 +75,17 @@ function eyeOpenBox(idx) {
   var pt = eyeCheapestPill();
   if (!c || !pt) return;
   var pill = getPillInfo(pt);
-  if (!confirm('Hiến 1 ' + pill.name + ' để bóc hộp mắt mới cho ' + c.name + '?\n\nKết quả ngẫu nhiên — mắt hiện tại sẽ bị thay, kể cả khi mắt mới kém hơn.')) return;
+  if (!confirm('Hiến 1 ' + pill.name + ' để mở hộp mắt mới cho ' + c.name + '?\n\nĐôi mắt hiện tại sẽ mất vĩnh viễn. Mắt mới hoàn toàn ngẫu nhiên và có thể xấu hơn — không bảo toàn, không hoàn lại.')) return;
   if (!removePill(pt, 1)) return;
-  var old = eyeGet(c).t;
   c.eyes = eyeRoll(pt);
   saveState();
-  var tier = EYE_TIERS[c.eyes.t];
-  var msg = c.eyes.t > old ? 'Lên đời! ' : c.eyes.t < old ? 'Ôi… ' : '';
-  if (typeof showToast === 'function') showToast('🎁 ' + msg + c.name + ' nhận được ' + tier.icon + ' ' + tier.name, 3500);
+  if (typeof showToast === 'function') showToast('🎁 ' + c.name + ' đã có đôi mắt mới!', 3000);
   var panel = document.getElementById('eye-panel');
   if (panel) panel.innerHTML = eyeRenderPanelInner(idx);
   var stage = document.querySelector('#coll-detail .creature-3d-stage');
   if (stage) {
     stage.setAttribute('data-eye', eyeAttr(c));
     if (typeof remountCreature3D === 'function') remountCreature3D(stage);
-    if (typeof careReact === 'function') careReact(c.eyes.t > old ? '🤩' : c.eyes.t < old ? '😵' : '👀', true);
+    if (typeof careReact === 'function') careReact('👀', true);
   }
 }

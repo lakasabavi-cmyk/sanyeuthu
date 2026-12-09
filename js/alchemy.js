@@ -1,7 +1,7 @@
 /* ============================================================
-   alchemy.js — Luyện Đan + Tu Luyện Yêu Thú
-   ★ v1.31: Animation lò luyện đan + ngồi thiền tu luyện
-   ★ Notification: "Nhận được 01 đan dược cấp X"
+   alchemy.js — Đan dược + Tu Luyện Yêu Thú
+   ★ v1.62: bỏ luyện đan — đan dược rơi ngẫu nhiên khi thu phục yêu thú
+   ★ v1.31: Animation ngồi thiền tu luyện
    ★ Notification: "Tu luyện thành công nhận được yêu thú cấp X"
    ★ Notification: "Tu luyện thất bại, mất vật phẩm"
    ============================================================ */
@@ -34,7 +34,8 @@ function getCreatureTier(creature) {
   return Math.min(11, Math.max(1, Math.ceil((creature.level || 1) / 10)));
 }
 
-function calcAlchemyPillTier(creature) {
+/* Phẩm đan rơi ra theo tier + độ hiếm của yêu thú vừa thu phục */
+function pillTierFor(creature) {
   var base = getCreatureTier(creature);
   var bonus = creature.rarity === 'legendary' ? 2 : creature.rarity === 'rare' ? 1 : 0;
   var rand = Math.floor(Math.random() * 3) - 1;
@@ -94,77 +95,16 @@ function getTrainingRateText(tier) {
 }
 
 /* ================================================================
-   ★★★ LUYỆN ĐAN ★★★
-   Xóa yêu thú → Nhận đan dược
+   ★★★ ĐAN DƯỢC RƠI KHI THU PHỤC ★★★
+   Thường 35% · Hiếm 55% · Huyền thoại 100%
    ================================================================ */
-function doAlchemy(creatureIdx) {
-  var c = GS.collection[creatureIdx];
-  if (!c) return;
+var PILL_DROP_RATE = {common:0.35, rare:0.55, legendary:1};
 
-  if (!confirm('⚠️ THAO TÁC KHÔNG THỂ KHÔI PHỤC!\n\nBạn có chắc chắn đem ' + c.name + ' (Lv.' + c.level + ') đi luyện đan?\n\nYêu thú sẽ bị xóa vĩnh viễn.')) return;
-
-  closeCreatureDetail();
-  showFurnaceAnimation(function() {
-    var pillTier = calcAlchemyPillTier(c);
-    var pill = getPillInfo(pillTier);
-    addPill(pillTier, 1);
-    GS.collection.splice(creatureIdx, 1);
-    saveState();
-    updateCollection();
-    showAlchemyResult(pill, pillTier);
-  });
-}
-
-function showAlchemyResult(pill, pillTier) {
-  var m = document.getElementById('result-modal');
-  if (!m) return;
-  document.getElementById('result-icon').innerHTML = pill.icon;
-  document.getElementById('result-title').innerHTML = '🔥 Luyện đan thành công!';
-  document.getElementById('result-sub').innerHTML = 'Nhận được <strong style="color:' + pill.color + ';font-size:16px">01 ' + pill.name + ' (Cấp ' + pillTier + ')</strong><br><span style="opacity:.7">' + pill.desc + '</span>';
-  document.getElementById('result-btn').className = 'result-btn ok';
-  m.classList.add('active');
-}
-
-/* ================================================================
-   ★★★ LÒ LUYỆN ĐAN — Animation ★★★
-   ================================================================ */
-function showFurnaceAnimation(callback) {
-  var old = document.getElementById('furnace-overlay');
-  if (old) old.remove();
-
-  var overlay = document.createElement('div');
-  overlay.className = 'furnace-overlay active';
-  overlay.id = 'furnace-overlay';
-  overlay.innerHTML =
-    '<div class="furnace-box">'
-    + '<svg class="furnace-svg" viewBox="0 0 200 200" width="180" height="180">'
-    + '<ellipse cx="100" cy="188" rx="55" ry="10" fill="rgba(0,0,0,0.3)"/>'
-    + '<path d="M55,180 Q45,140 65,100 L135,100 Q155,140 145,180 Z" fill="#5D4037" stroke="#3E2723" stroke-width="2.5"/>'
-    + '<rect x="58" y="95" width="84" height="14" rx="6" fill="#795548"/>'
-    + '<ellipse cx="100" cy="148" rx="22" ry="28" fill="#1a0a00"/>'
-    + '<ellipse cx="100" cy="148" rx="18" ry="24" fill="#FF6F00" opacity="0.6" class="furnace-glow"/>'
-    + '<ellipse cx="96" cy="158" rx="10" ry="22" fill="#FF5722" class="flame f1"/>'
-    + '<ellipse cx="104" cy="155" rx="8" ry="18" fill="#FF9800" class="flame f2"/>'
-    + '<ellipse cx="100" cy="152" rx="6" ry="15" fill="#FFEB3B" class="flame f3"/>'
-    + '<circle cx="78" cy="108" r="3" fill="#FFAB00" class="spark sp1"/>'
-    + '<circle cx="122" cy="103" r="2.5" fill="#FFAB00" class="spark sp2"/>'
-    + '<circle cx="100" cy="95" r="2" fill="#FFD740" class="spark sp3"/>'
-    + '<circle cx="86" cy="112" r="2" fill="#FF6D00" class="spark sp4"/>'
-    + '<circle cx="114" cy="110" r="1.5" fill="#FF6D00" class="spark sp5"/>'
-    + '<path d="M62,100 Q60,82 75,77 L125,77 Q140,82 138,100" fill="none" stroke="#5D4037" stroke-width="4" stroke-linecap="round"/>'
-    + '</svg>'
-    + '<div class="furnace-text">🔥 Đang luyện đan...</div>'
-    + '<div class="furnace-sub">Đan dược đang được tôi luyện</div>'
-    + '</div>';
-  document.body.appendChild(overlay);
-
-  setTimeout(function() {
-    overlay.classList.remove('active');
-    setTimeout(function() {
-      overlay.remove();
-      if (callback) callback();
-    }, 500);
-  }, 6000);
+function pillDropOnCapture(creature) {
+  if (!creature || Math.random() >= (PILL_DROP_RATE[creature.rarity] || PILL_DROP_RATE.common)) return '';
+  var tier = pillTierFor(creature), pill = getPillInfo(tier);
+  addPill(tier, 1);
+  return '<br><span style="color:' + pill.color + ';font-size:12px">Rơi ra: ' + pill.icon + ' ' + pill.name + '</span>';
 }
 
 /* ================================================================
@@ -496,7 +436,7 @@ function showMeditationAnimation(creature, callback) {
    ================================================================ */
 function renderPillInventory() {
   if (!GS.pills || !Object.keys(GS.pills).length) {
-    return '<div class="pill-inv"><div class="pill-inv-title">💊 Đan Dược</div><div class="pill-empty">Chưa có đan dược. Luyện đan yêu thú để nhận!</div></div>';
+    return '<div class="pill-inv"><div class="pill-inv-title">💊 Đan Dược</div><div class="pill-empty">Chưa có đan dược. Thu phục yêu thú để có cơ hội nhận!</div></div>';
   }
   var html = '<div class="pill-inv"><div class="pill-inv-title">💊 Đan Dược</div><div class="pill-grid">';
   for (var t in GS.pills) {

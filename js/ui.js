@@ -167,30 +167,11 @@ function openAvatarPicker(){
       var d=document.createElement('div');
       d.className='ap-creature-item';
       d.innerHTML=renderCreatureArt(c,50);
-      d.onclick=function(){
-        if(c.aiImage){setAvatar('creature',c.aiImage);}
-        else{setAvatar('emoji',c.emoji||'🐾');}
-      };
+      d.onclick=function(){setAvatar('emoji',c.emoji||'🐾');};
       cGrid.appendChild(d);
     });
   }
 
-  /* AI images grid */
-  var aiGrid=document.getElementById('ap-ai-grid');
-  var aiSection=document.getElementById('ap-ai-section');
-  aiGrid.innerHTML='';
-  var hasAi=false;
-  creatures.forEach(function(c){
-    if(c.aiImage){
-      hasAi=true;
-      var img=document.createElement('div');
-      img.className='ap-ai-item';
-      img.innerHTML='<img src="'+c.aiImage+'" style="width:100%;height:100%;object-fit:cover;border-radius:10px">';
-      img.onclick=function(){setAvatar('creature',c.aiImage);};
-      aiGrid.appendChild(img);
-    }
-  });
-  if(aiSection) aiSection.style.display=hasAi?'':'none';
 
   overlay.classList.add('active');
 }
@@ -371,4 +352,4 @@ renderAR();
   }
   ['touchend', 'click'].forEach(function(t) { document.addEventListener(t, enter, true); });
 })();
-console.log('🔮 PHỤC YÊU AI v1.61');
+console.log('🔮 PHỤC YÊU AI v1.62');

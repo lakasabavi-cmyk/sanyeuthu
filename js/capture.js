@@ -32,6 +32,7 @@ function doCapture(){
     GS.collection.push(Object.assign({},creature,{caughtAt:Date.now(),caughtWith:ball}));
     checkLevelUp();
     var dropText=(typeof careDropOnCapture==='function')?careDropOnCapture(creature):'';
+    if(typeof pillDropOnCapture==='function')dropText+=pillDropOnCapture(creature);
 
     showResult(
       '🎉',

@@ -6,13 +6,6 @@
 var CREATURE_ART = {};
 
 /* ================================================================
-   ★★★ SAFE AI CHECK — không crash nếu ai.js chưa load ★★★
-   ================================================================ */
-function safeAiReady() {
-  return (typeof checkAiConnection === 'function') ? checkAiConnection() : false;
-}
-
-/* ================================================================
    ★★★ TEMPLATE CHIBI BODY ★★★
    ================================================================ */
 function chibiSvg(creature, size) {
@@ -174,11 +167,7 @@ function renderCreatureCard(creature, idx) {
   var html = '';
   html += '<div class="coll-card ' + rarity + '" onclick="showCreatureDetail(' + idx + ')">';
   html += '<div class="coll-card-rarity ' + rarity + '">' + (RARITY_NAMES[rarity] || 'Thường') + '</div>';
-  if (creature.aiImage) {
-    html += '<img src="' + creature.aiImage + '" class="coll-card-art" alt="' + creature.name + '">';
-  } else {
-    html += '<div class="coll-card-art">' + renderCreatureArt(creature, 80, mood) + '</div>';
-  }
+  html += '<div class="coll-card-art">' + renderCreatureArt(creature, 80, mood) + '</div>';
   if (mood && typeof CARE_MOODS !== 'undefined') html += '<div class="coll-card-mood mood-' + mood + '" title="' + CARE_MOODS[mood].name + '">' + CARE_MOODS[mood].icon + '</div>';
   html += '<div class="coll-card-name">' + creature.name + '</div>';
   html += '<div class="coll-card-el" style="background:' + el.bg + '">' + el.icon + ' ' + el.name + '</div>';
@@ -196,12 +185,7 @@ function renderCreatureDetail(creature, idx) {
   var realm = (typeof getRealm === 'function') ? getRealm(creature.level) : {icon:'🌀', name:'Luyện Khí'};
 
   /* Art */
-  var artHtml;
-  if (creature.aiImage) {
-    artHtml = '<img src="' + creature.aiImage + '" class="coll-detail-art" style="width:180px;height:180px;border-radius:24px;object-fit:cover;border:2px solid rgba(255,255,255,.2);margin-bottom:12px">';
-  } else {
-    artHtml = '<div class="coll-detail-art" style="margin-bottom:12px">' + renderCreatureArt(creature, 180, typeof careMood === 'function' ? careMood(creature) : '') + '</div>';
-  }
+  var artHtml = '<div class="coll-detail-art" style="margin-bottom:12px">' + renderCreatureArt(creature, 180, typeof careMood === 'function' ? careMood(creature) : '') + '</div>';
 
   /* Stats */
   var statsHtml = '';
@@ -246,20 +230,8 @@ function renderCreatureDetail(creature, idx) {
     skillsHtml += '</div>';
   }
 
-  /* Transform button */
-  var transformHtml;
-  if (creature.aiImage) {
-    transformHtml = '<button class="transform-btn done" onclick="closeCreatureDetail()">✅ Đã biến hình</button>';
-  } else if (!(typeof safeAiReady === 'function' ? safeAiReady() : false)) {
-    transformHtml = '<button class="transform-btn disabled" onclick="showToast(\'Chưa kết nối AI!\')">✨ Biến hình (chưa kết nối AI)</button>';
-  } else {
-    transformHtml = (typeof renderGuSelect === 'function' ? renderGuSelect() : '')
-      + '<button class="transform-btn" onclick="requestTransform(' + idx + ')">✨ Biến hình</button>';
-  }
-
-  /* ★ Luyện Đan + Tu Luyện ★ */
+  /* ★ Tu Luyện ★ */
   var actionHtml = '<div class="action-btns">'
-    + '<button class="action-btn alchemy-btn" onclick="doAlchemy(' + idx + ')">🔥 Luyện Đan</button>'
     + '<button class="action-btn training-btn" onclick="doTraining(' + idx + ')">⚡ Tu Luyện</button>'
     + '</div>';
 
@@ -275,7 +247,6 @@ function renderCreatureDetail(creature, idx) {
     + (typeof eyeRenderPanel === 'function' ? eyeRenderPanel(idx) : '')
     + statsHtml
     + skillsHtml
-    + transformHtml
     + actionHtml
     + '<button class="coll-detail-close" onclick="closeCreatureDetail()">Đóng</button>';
 }
