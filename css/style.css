@@ -1669,3 +1669,7 @@ body.toast-on .search-overlay{visibility:hidden}
 .pr-tp.none{opacity:.6}
 /* ★ v1.71: icon hệ trên vòng thú, dưới nhãn Lv. */
 .pr-elm{position:absolute;right:-7px;top:12px;width:18px;height:18px;border-radius:50%;border:1.5px solid rgba(255,255,255,.85);box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:10px;line-height:1;box-shadow:0 1px 3px rgba(0,0,0,.6)}
+/* ★ v1.72: nút Người chơi / Linh thú / Túi đan dược lên góc trên cùng bên trái */
+.side-nav{left:max(10px,env(safe-area-inset-left,10px));top:max(10px,env(safe-area-inset-top,10px));transform:none;flex-direction:row;gap:8px}
+.sn-btn{width:46px;height:46px;border-radius:14px;border-width:2px}
+.sn-btn span{font-size:22px}

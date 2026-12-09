@@ -3,7 +3,7 @@
    ★★★ CSS RULE: KHÔNG tự ý đổi vị trí/kích thước icon, button ★★★
    ============================================================ */
 
-var APP_VERSION = '1.71';
+var APP_VERSION = '1.72';
 
 var VERSION_HISTORY = [
   {ver:'1.00',date:'2025-01-15',note:'Khởi tạo',changed:['index.html','css/style.css','js/*']},
@@ -46,6 +46,7 @@ var VERSION_HISTORY = [
   ,{ver:'1.69',date:'2026-12-09',note:'Ngũ Hành Bội: hình ngọc bội giữa vòng 5 lỗ, chạm ngọc bội để ghép (bỏ nút Ghép). Hiệu ứng hồi hộp: vòng xoay nhanh dần, từng mảnh bừng sáng, linh khí hút vào, hào quang lộ màu độ hiếm, rung rồi lóe trắng. Ô đặt tên linh thú (để trống: tên ngẫu nhiên); chi tiết hiện thêm loài. Hoàn ngọc: linh thú thừa (ngoài vòng ra trận) đổi thành mảnh ngọc, mỗi cấp 1 điểm, 20 điểm = 1 mảnh, điểm lẻ được giữ.',changed:['js/jade.js','js/creature-art.js','css/style.css','js/versions.js','index.html','js/ui.js']}
   ,{ver:'1.70',date:'2026-12-09',note:'Dòng thông tin thú đang chọn trên vòng ra trận: Tên · ⚡Thể lực · ☯ trận pháp ngũ hành đã thành (biểu tượng từng trận + số trận/8). Cấp đã có trên nhãn Lv. của thú.',changed:['js/petring.js','css/style.css','js/versions.js','index.html','js/ui.js']}
   ,{ver:'1.71',date:'2026-12-09',note:'Vòng ra trận: thêm icon hệ (nền màu hệ) trên mỗi vòng thú, ngay dưới nhãn Lv.',changed:['js/petring.js','css/style.css','js/versions.js','index.html','js/ui.js']}
+  ,{ver:'1.72',date:'2026-12-09',note:'Nút Người chơi, Linh thú, Túi đan dược chuyển lên góc trên cùng bên trái (xếp hàng ngang).',changed:['css/style.css','js/versions.js','index.html','js/ui.js']}
 ];
 
 console.log('🔮 PHỤC YÊU AI v' + APP_VERSION);
