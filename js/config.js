@@ -36,7 +36,9 @@ var GS={
   /* ★ v1.59: Túi đồ ăn uống cho linh thú (gói khởi đầu) ★ */
   food:{LINH_COC:3,LINH_TUYEN:3,NGAN_HANH:1,LOI_DAO:1,THUY_NHO:1,HOA_TAO:1,LINH_TRA:1,LINH_NHU:1,HONG_LUU:1,THACH_MAT:1},
   /* ★ v1.06: Track daily reset ★ */
-  lastResetDate:''
+  lastResetDate:'',
+  /* ★ v1.91: Thông tin sinh cho Reo quẻ {name,gender:'nam'|'nu',dob:'YYYY-MM-DD'} ★ */
+  birth:null
 };
 
 /* ★ v1.56: Mỗi tài khoản một khóa lưu riêng ('yeuthu_v2:<userId>').

@@ -10,7 +10,8 @@ function showScreen(id){
   for(var i=0;i<ss.length;i++)ss[i].classList.remove('active');
   document.getElementById(id).classList.add('active');
   if(id==='screen-ar'){applyDisplayMode(GS.displayMode||'auto');initGPS();updateHUD();petRingRender();}
-  if(id==='screen-profile')updateProfile();
+  if(id==='screen-profile'){updateProfile();if(typeof queFillProfile==='function')queFillProfile();}
+  if(id==='screen-que'&&typeof queRender==='function')queRender();
   if(id==='screen-collection')updateCollection();
   if(id==='screen-pills')updatePillBag();
 }
