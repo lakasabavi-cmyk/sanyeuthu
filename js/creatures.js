@@ -30,13 +30,34 @@ function placeCreature(c) {
   c.lng = playerLng + (dist * Math.sin(angle * Math.PI / 180)) / (111320 * Math.cos(playerLat * Math.PI / 180));
 }
 
+/* ★ v1.87: yêu thú hoang lấy từ 64 loài dân gian (YEU64_DB), mỗi loài mang 1 quẻ;
+   hệ bốc ngẫu nhiên 1 trong 5 (64 × 5 = 320 biến thể). CREATURE_DB giờ chỉ là linh thú. */
+var YEU_RARITY_W = {common:70, rare:25, legendary:5};
+var YEU_ELEMENTS = ['KIM', 'MOC', 'THUY', 'HOA', 'THO'];
+function pickYeuBase(pL) {
+  var cands = YEU64_DB.filter(function(c) { return c.minLvl <= pL + 5 && c.maxLvl >= pL - 2; });
+  if (!cands.length) cands = YEU64_DB.filter(function(c) { return c.rarity === 'common'; });
+  var tot = 0, i;
+  for (i = 0; i < cands.length; i++) tot += YEU_RARITY_W[cands[i].rarity] || 1;
+  var r = Math.random() * tot;
+  for (i = 0; i < cands.length; i++) { r -= YEU_RARITY_W[cands[i].rarity] || 1; if (r <= 0) return cands[i]; }
+  return cands[cands.length - 1];
+}
+
 function generateCreature() {
   var pL = GS.level;
-  var cands = CREATURE_DB.filter(function(c) { return c.minLvl <= pL + 5 && c.maxLvl >= pL - 2; });
-  var base = cands[Math.floor(Math.random() * cands.length)] || CREATURE_DB[0];
+  var useYeu = typeof YEU64_DB !== 'undefined' && YEU64_DB.length;
+  var base;
+  if (useYeu) base = pickYeuBase(pL);
+  else {
+    var cands = CREATURE_DB.filter(function(c) { return c.minLvl <= pL + 5 && c.maxLvl >= pL - 2; });
+    base = cands[Math.floor(Math.random() * cands.length)] || CREATURE_DB[0];
+  }
   var cL = Math.max(base.minLvl, Math.min(base.maxLvl, pL + Math.floor(Math.random() * 8) - 3));
 
   var c = Object.assign({}, base, {
+    element: useYeu ? YEU_ELEMENTS[Math.floor(Math.random() * 5)] : base.element,
+    emoji: useYeu ? '👹' : base.emoji,
     level: cL,
     lat: 0, lng: 0,
     escapeChances: CONFIG.ESCAPE_MIN + Math.floor(Math.random() * (CONFIG.ESCAPE_MAX - CONFIG.ESCAPE_MIN + 1)),

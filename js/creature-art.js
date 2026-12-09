@@ -154,7 +154,7 @@ function getSparkles(s, color) {
    ================================================================ */
 
 function renderCreatureArt(creature, size, mood) {
-  if (creature.id >= 1 && creature.id <= 15 && typeof renderCreature3D === 'function') {
+  if (((creature.id >= 1 && creature.id <= 15) || (creature.id > 100 && typeof yeuBuilder === 'function')) && typeof renderCreature3D === 'function') {
     return renderCreature3D(creature, size || 200, mood);
   }
   return chibiSvg(creature, size || 200);

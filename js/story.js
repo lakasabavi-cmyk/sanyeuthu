@@ -185,7 +185,7 @@ var STORY_SLIDES = [
       s += '<g filter="url(#s6B' + i + ')"><g class="s6-rise" style="animation-delay:' + d + 's">' + m + '</g></g>';
     });
     return stSvg(s, defs);
-  }, text: 'Quẻ lạc ra khỏi La Kinh thì hóa thành yêu khí, nhập vào cây khô, đá lạnh, thú hoang. Từ đó <b>yêu thú</b> ra đời: mỗi con mang một quẻ loạn trong mình và mang hệ của quẻ ấy.'},
+  }, text: 'Quẻ lạc ra khỏi La Kinh thì hóa thành yêu khí, nhập vào cây khô, đá lạnh, thú hoang. Từ đó <b>yêu thú</b> ra đời: <b>64 quẻ</b> hóa thành <b>64 loài yêu</b>, mỗi loài mang một quẻ loạn in trên trán. Yêu nhiễm khí hành nào thì vết nứt trên thân rực lên màu của hành ấy.'},
 
   /* 7 · 5 ngôi nhà hiện ra, 3 yêu thú phun lửa đốt mái, dân làng chạy ra */
   {chap: 'Truyền thuyết', art: function() {

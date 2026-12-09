@@ -3,7 +3,7 @@
    ★★★ CSS RULE: KHÔNG tự ý đổi vị trí/kích thước icon, button ★★★
    ============================================================ */
 
-var APP_VERSION = '1.86';
+var APP_VERSION = '1.87';
 
 var VERSION_HISTORY = [
   {ver:'1.00',date:'2025-01-15',note:'Khởi tạo',changed:['index.html','css/style.css','js/*']},
@@ -61,6 +61,7 @@ var VERSION_HISTORY = [
   ,{ver:'1.84',date:'2026-12-09',note:'Ánh sáng thức tỉnh linh thú mềm hơn: tia mảnh viền mờ, quầng sáng giữa, mờ dần ra ngoài, xoay chậm và thở nhẹ (thay nan quạt màu đặc).',changed:['css/style.css','index.html','js/ui.js','js/versions.js']}
   ,{ver:'1.85',date:'2026-12-09',note:'Vòng ra trận sát đáy thật (bỏ 40px trống dưới mái vòm); lời nhắc chưa có linh thú dời lên vùng hướng dẫn giữa menu trên và gương, ẩn khi có thông báo khác.',changed:['css/style.css','index.html','js/ui.js','js/versions.js']}
   ,{ver:'1.86',date:'2026-12-09',note:'Chiến đấu có hoạt cảnh: chạm thú ra trận → thú nhảy vòng cung ra khỏi bán cầu, vừa nhún nhảy vừa bắn 7 quẻ bát quái màu hệ vào yêu ở tâm thái cực (lóe sáng khi trúng), phân thắng bại xong thì nhảy về bán cầu.',changed:['js/capture.js','css/style.css','index.html','js/ui.js','js/versions.js']}
+  ,{ver:'1.87',date:'2026-12-09',note:'Tách yêu thú khỏi linh thú: 64 loài yêu dân gian (Nhật, Trung, Việt, thế giới), mỗi loài mang 1 quẻ Văn Vương in trên trán (con n = quẻ n). Thân đen dựng khối 3D, vết nứt + mắt + dấu quẻ phát sáng theo hệ; hệ bốc ngẫu nhiên nên 64 × 5 = 320 biến thể. Độ hiếm theo quẻ (thuần quẻ = Huyền thoại, 3 dương 3 âm = Hiếm), dải cấp chồng lấn. Phong ấn rơi Quẻ ấn của thượng quái; Yêu phổ ghi loài × hệ (x/320) và số quẻ thu hồi (x/64). 15 thú vải giữ làm linh thú. Truyện cảnh 6 nói rõ 64 quẻ hóa 64 loài yêu.',changed:['js/yeu64.js','js/yeu-3d.js','js/creature-3d.js','js/creature-art.js','js/creatures.js','js/capture.js','js/story.js','index.html','js/ui.js','js/versions.js']}
 ];
 
 console.log('🔮 PHỤC YÊU AI v' + APP_VERSION);

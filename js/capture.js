@@ -52,6 +52,7 @@ function captureResolve(creature,pet,rate,win){
     if(typeof lootOnCapture==='function')dropText+=lootOnCapture(creature);
     if(typeof jadeDropOnCapture==='function')dropText+=jadeDropOnCapture(creature,pet);
     if(typeof sealDropOnCapture==='function')dropText+=sealDropOnCapture(creature);
+    dropText+=yeuPhoRecord(creature);
 
     /* Yêu thú bị hút vào Bát Quái rồi mới hiện bảng kết quả */
     if(typeof baguaSealAnim==='function') baguaSealAnim();
@@ -215,4 +216,18 @@ function battleShoot(x0,y0,x1,y1,glyph,el,i){
     if(typeof SFX!=='undefined'&&i%2===0) SFX.play('clash');
   }
   requestAnimationFrame(step);
+}
+
+/* ★ v1.87: Yêu phổ — ghi lại loài × hệ đã phong ấn (320 biến thể) và
+   số quẻ đã thu hồi (64 quẻ = 64 mảnh Thiên Cơ La Kinh) */
+function yeuPhoRecord(c){
+  if(!c||!c.n||!c.lines) return '';
+  if(!GS.yeuPho) GS.yeuPho={};
+  var key=c.n+'_'+c.element, fresh=!GS.yeuPho[key];
+  GS.yeuPho[key]=(GS.yeuPho[key]||0)+1;
+  var forms=0,ques={};
+  for(var k in GS.yeuPho){forms++;ques[k.split('_')[0]]=1;}
+  var nq=Object.keys(ques).length;
+  return '<br><span style="color:#ffcc80;font-size:12px">📜 Quẻ '+c.hex+' '+c.hexName+(fresh?' · <b>mới!</b>':'')
+    +' · Yêu phổ '+forms+'/320 · Thu hồi '+nq+'/64 quẻ</span>';
 }

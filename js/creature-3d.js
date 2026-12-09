@@ -50,14 +50,16 @@ var RAINBOW = ['#FFB3C7', '#FFD59E', '#FFF3A6', '#B9F3C1', '#A9D8FF', '#D3B5FF']
    ================================================================ */
 function renderCreature3D(creature, size, mood) {
   var label = String(creature.name || 'Yêu thú').replace(/[&<>"']/g, '');
-  return '<div class="creature-3d-stage" data-creature-3d="' + (Number(creature.id) || 0) + '"'
+  var isYeu = Number(creature.id) > 100;
+  return '<div class="creature-3d-stage' + (isYeu ? ' is-yeu' : '') + '" data-creature-3d="' + (Number(creature.id) || 0) + '"'
+    + (isYeu ? ' data-el="' + (creature.element || '') + '"' : '')
     + (mood ? ' data-mood="' + mood + '"' : '')
     + (typeof eyeAttr === 'function' && eyeAttr(creature) ? ' data-eye="' + eyeAttr(creature) + '"' : '')
     + ' style="width:' + size + 'px;height:' + size + 'px"'
     + ' role="img" aria-label="' + label + ' mô hình 3D">'
     + '<canvas class="creature-3d-canvas" aria-hidden="true"></canvas>'
     + '<div class="creature-3d-fallback" aria-hidden="true">'
-    + chibiSvg(creature, size)
+    + (isYeu && typeof yeuSvg === 'function' ? yeuSvg(creature, size) : chibiSvg(creature, size))
     + '</div></div>';
 }
 
@@ -1377,13 +1379,15 @@ function creaturePalette(creature) {
    ================================================================ */
 function buildCreature3DModel(creature, opts) {
   var id = Number(creature.id);
-  var builder = CREATURE_BUILDERS[id] || CREATURE_BUILDERS[1];
+  /* ★ v1.87: yêu thú (id 101–164) dựng bằng bộ khối đen nứt sáng ở yeu-3d.js */
+  var isYeu = id > 100 && typeof yeuBuilder === 'function';
+  var builder = isYeu ? yeuBuilder : (CREATURE_BUILDERS[id] || CREATURE_BUILDERS[1]);
 
   var element = creature.element || 'KIM';
   var rarity = creature.rarity || 'common';
-  var pal = creaturePalette(creature);
-  var M = buildMaterials(element, pal, CREATURE_SURFACE[id]);
-  var OL = (typeof FABRIC_IDS !== 'undefined' && FABRIC_IDS[id]) ? null : {mat:M.outline, k:0.04};
+  var pal = isYeu ? {dark:'#050507', glow:YEU_COLOR[element] || '#fff', accent:YEU_COLOR[element] || '#fff'} : creaturePalette(creature);
+  var M = isYeu ? yeuMaterials(element) : buildMaterials(element, pal, CREATURE_SURFACE[id]);
+  var OL = isYeu ? null : (typeof FABRIC_IDS !== 'undefined' && FABRIC_IDS[id]) ? null : {mat:M.outline, k:0.04};
 
   var scene = new THREE.Scene();
   scene.environment = C3D.env;
@@ -1405,7 +1409,7 @@ function buildCreature3DModel(creature, opts) {
   scene.add(root);
 
   var B = {root:root, M:M, OL:OL, pal:pal, flames:[], tails:[], legs:[], wings:[], ears:[], extraEyes:[],
-    element:element, eye:opts && opts.eye || null};
+    element:element, eye:opts && opts.eye || null, yeuN:isYeu ? id - 100 : 0, lines:isYeu ? creature.lines : null};
   B.eyeStage = B.eye ? B.eye.t : 2;
   B.track = function(g, amp, speed, phase) {
     g.userData.baseRot = g.rotation.clone();
@@ -1504,7 +1508,7 @@ function buildCreature3DModel(creature, opts) {
     scene:scene, camera:camera, root:root, body:body, head:hd.head, eyes:hd.eyes.concat(B.extraEyes),
     ears:B.ears, wings:wings, tails:tails, legs:legs, flames:flames,
     halo:halo, circle:circle, aura:aura, particles:parts, baseY:root.position.y,
-    baseYaw:root.rotation.y, topY:box.max.y, centerX:center.x, centerZ:center.z, fitH:fitH, bird:!!built.bird, headAmp:built.headAmp || 1, element:element
+    baseYaw:root.rotation.y, topY:box.max.y, yeu:isYeu, float:!!built.float, centerX:center.x, centerZ:center.z, fitH:fitH, bird:!!built.bird, headAmp:built.headAmp || 1, element:element
   };
 }
 
@@ -1548,7 +1552,9 @@ function mountCreature3D(stage) {
 
   try {
     var id = Number(stage.getAttribute('data-creature-3d'));
-    var creature = CREATURE_DB.find(function(entry) { return entry.id === id; }) || CREATURE_DB[0];
+    var creature = id > 100 && typeof yeuById === 'function' && yeuById(id)
+      ? Object.assign({}, yeuById(id), {element:stage.getAttribute('data-el') || yeuById(id).base})
+      : (CREATURE_DB.find(function(entry) { return entry.id === id; }) || CREATURE_DB[0]);
     var ea = (stage.getAttribute('data-eye') || '').split('|');
     var eye = ea.length === 4 ? {t:Number(ea[0]), iris:ea[1], iris2:ea[2], v:Number(ea[3])} : null;
     var model = buildCreature3DModel(creature, {eye:eye});
@@ -1639,11 +1645,11 @@ function updateInstance(inst, now) {
         else squash = 1 - 0.12 * Math.sin((p - 0.9) / 0.1 * Math.PI);
         if (inst.hop.spin && air > 0 && air < 1) yaw = inst.hop.yaw0 + easeInOut(air) * Math.PI * 2;
       }
-    } else if (t > inst.nextHop && !low && !sleepy) {
+    } else if (t > inst.nextHop && !low && !sleepy && !m.yeu) {
       startHop(inst, t, false);
       inst.nextHop = t + (happy ? 1.6 + Math.random() * 2.5 : 5 + Math.random() * 7);
     }
-    m.root.position.y = m.baseY + hopY + breathe * 0.012;
+    m.root.position.y = m.baseY + hopY + breathe * 0.012 + (m.float ? Math.sin(t * 1.6 + inst.seed) * 0.06 : 0);
     m.root.rotation.y = yaw;
     var sy = squash * (1 + breathe * 0.012);
     var sxz = 1 / Math.sqrt(squash);
