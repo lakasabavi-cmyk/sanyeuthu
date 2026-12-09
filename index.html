@@ -91,6 +91,7 @@
     <button class="sn-btn" onclick="showScreen('screen-collection')" title="Linh thú & Ngũ Hành Bội"><span>🐾</span></button>
     <button class="sn-btn" id="btn-holo" onclick="showScreen('screen-pills')" title="Hồ Lô Bảo Vật"><span><svg class="holo-ico" viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="hlG" cx="38%" cy="35%" r="70%"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".5" stop-color="#e0a03a"/><stop offset="1" stop-color="#8a4b12"/></radialGradient></defs><path d="M28 6h8v6h-8z" fill="#6d3b12"/><path d="M32 11c-6 0-9 4-9 8.5 0 3 1.6 5 3.6 6.5C18 28.5 12 35 12 44c0 9.5 8.5 16 20 16s20-6.5 20-16c0-9-6-15.5-14.6-18 2-1.5 3.6-3.5 3.6-6.5C41 15 38 11 32 11z" fill="url(#hlG)" stroke="#5a2e0b" stroke-width="1.6"/><path d="M23 26.5c3 1.4 15 1.4 18 0" stroke="#c62828" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M40 27l4 7M42 27l1.5 8" stroke="#c62828" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="24" cy="40" rx="4" ry="7" fill="#fff" opacity=".3" transform="rotate(20 24 40)"/></svg></span></button>
     <button class="sn-btn" id="btn-que" onclick="queOpen()" title="Reo quẻ"><span>☯️</span></button>
+    <button class="sn-btn" id="btn-logout" onclick="logoutOpen()" title="Đăng xuất"><span>🚪</span></button>
   </div>
 
   <!-- ⚔️ Vòng bán cầu chọn thú cưng ra trận (tối đa 8). Vuốt ngang để xoay; thú ở đỉnh vòng ra trận -->
@@ -141,6 +142,19 @@
   </div>
 </div>
 
+<!-- ĐĂNG XUẤT: cửa sổ xác nhận -->
+<div class="compass-prompt" id="logout-prompt">
+  <div class="cp-box">
+    <div class="cp-icon">🚪</div>
+    <div class="cp-title">Đăng xuất</div>
+    <div class="cp-desc">Đăng xuất khỏi tài khoản?</div>
+    <div class="cp-buttons">
+      <button class="cp-btn no" onclick="logoutClose()">Ở lại</button>
+      <button class="cp-btn yes" onclick="logoutConfirm()">Đăng xuất</button>
+    </div>
+  </div>
+</div>
+
 <!-- RESULT -->
 <div class="result-modal" id="result-modal">
   <div class="result-icon" id="result-icon"></div>
@@ -174,6 +188,21 @@
     <div class="stat-card"><div class="stat-value" id="stat-total-xp" style="color:#ffd700">0</div><div class="stat-label">Tổng XP</div></div>
   </div>
   <div class="story-replays"><button class="story-replay" onclick="storyOpen()">📜 Truyền thuyết</button><button class="story-replay" onclick="tourStart()">🎮 Hướng dẫn chơi</button></div>
+  <div class="birth-settings">
+    <div class="birth-title">☯️ Thông tin reo quẻ</div>
+    <div class="birth-desc">Họ tên, giới tính và ngày sinh dùng để tính cung mệnh và quẻ ngày của riêng bạn.</div>
+    <label class="birth-label">Họ tên</label>
+    <input class="birth-input" id="birth-name" type="text" placeholder="Nhập họ tên..." autocomplete="name">
+    <label class="birth-label">Giới tính</label>
+    <select class="birth-input" id="birth-gender">
+      <option value="">— Chọn giới tính —</option>
+      <option value="nam">Nam</option>
+      <option value="nu">Nữ</option>
+    </select>
+    <label class="birth-label">Ngày tháng năm sinh</label>
+    <input class="birth-input" id="birth-dob" type="date">
+    <button class="birth-save" onclick="queSaveBirth()">Lưu thông tin</button>
+  </div>
   <div class="profile-settings">
     <div class="setting-row">
       <span>🔊 Hiệu ứng âm thanh</span>
@@ -201,21 +230,6 @@
         <span class="vol-val" id="vol-music-val">100%</span>
       </div>
     </div>
-  </div>
-  <div class="birth-settings">
-    <div class="birth-title">☯️ Thông tin reo quẻ</div>
-    <div class="birth-desc">Họ tên, giới tính và ngày sinh dùng để tính cung mệnh và quẻ ngày của riêng bạn.</div>
-    <label class="birth-label">Họ tên</label>
-    <input class="birth-input" id="birth-name" type="text" placeholder="Nhập họ tên..." autocomplete="name">
-    <label class="birth-label">Giới tính</label>
-    <select class="birth-input" id="birth-gender">
-      <option value="">— Chọn giới tính —</option>
-      <option value="nam">Nam</option>
-      <option value="nu">Nữ</option>
-    </select>
-    <label class="birth-label">Ngày tháng năm sinh</label>
-    <input class="birth-input" id="birth-dob" type="date">
-    <button class="birth-save" onclick="queSaveBirth()">Lưu thông tin</button>
   </div>
 </div>
 

@@ -78,8 +78,11 @@ function updateAccountName(name){
 }
 
 /* ===== LOGOUT ===== */
-function doLogout(){
-  if(!confirm('Đăng xuất khỏi tài khoản?')) return;
+function logoutOpen(){var m=document.getElementById('logout-prompt');if(m)m.classList.add('show');}
+function logoutClose(){var m=document.getElementById('logout-prompt');if(m)m.classList.remove('show');}
+function logoutConfirm(){logoutClose();doLogout(true);}
+function doLogout(skipConfirm){
+  if(!skipConfirm&&!confirm('Đăng xuất khỏi tài khoản?')) return;
   if(!authClient){showToast('Dịch vụ đăng nhập chưa sẵn sàng.');return;}
   authClient.auth.signOut()
     .then(function(result){
