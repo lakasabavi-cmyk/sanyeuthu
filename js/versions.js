@@ -3,7 +3,7 @@
    ★★★ CSS RULE: KHÔNG tự ý đổi vị trí/kích thước icon, button ★★★
    ============================================================ */
 
-var APP_VERSION = '1.69';
+var APP_VERSION = '1.71';
 
 var VERSION_HISTORY = [
   {ver:'1.00',date:'2025-01-15',note:'Khởi tạo',changed:['index.html','css/style.css','js/*']},
@@ -44,6 +44,8 @@ var VERSION_HISTORY = [
   ,{ver:'1.67',date:'2026-12-09',note:'Trận pháp 64 quẻ thay tu luyện hiến thú: phục yêu thu Quẻ ấn (quẻ đơn theo hệ yêu thú); mỗi linh thú có quẻ bản mệnh làm hạ quái, chọn thượng quái thành 1 trong 8 trận pháp; thắp 6 hào (1 Quẻ ấn + 1 đan dược mỗi hào, +1 cấp) để thành trận (+2 cấp) và nhận hiệu quả Dưỡng/Tụ/Hợp/Công/Thủ/Tuyệt trận. Thông tin người chơi chuyển vào giữa vòng bán cầu; bỏ quả cầu 🎯, chạm thú ở đỉnh vòng để ra trận.',changed:['js/tranphap.js','js/alchemy.js','js/capture.js','js/nguhanh.js','js/jade.js','js/petring.js','js/creature-art.js','css/style.css','index.html','js/versions.js']}
   ,{ver:'1.68',date:'2026-12-09',note:'Màn Linh Thú: thêm dải 8 ô vòng ra trận phía trên Ngũ Hành Bội (ảnh, tên, cấp, Thể lực; ✕ để gỡ). Vòng đủ 8 thì phải gỡ bớt mới nạp được; còn chỗ thì thẻ linh thú có nút ➕ nạp nhanh.',changed:['js/petring.js','js/creature-art.js','js/ui.js','css/style.css','index.html','js/versions.js']}
   ,{ver:'1.69',date:'2026-12-09',note:'Ngũ Hành Bội: hình ngọc bội giữa vòng 5 lỗ, chạm ngọc bội để ghép (bỏ nút Ghép). Hiệu ứng hồi hộp: vòng xoay nhanh dần, từng mảnh bừng sáng, linh khí hút vào, hào quang lộ màu độ hiếm, rung rồi lóe trắng. Ô đặt tên linh thú (để trống: tên ngẫu nhiên); chi tiết hiện thêm loài. Hoàn ngọc: linh thú thừa (ngoài vòng ra trận) đổi thành mảnh ngọc, mỗi cấp 1 điểm, 20 điểm = 1 mảnh, điểm lẻ được giữ.',changed:['js/jade.js','js/creature-art.js','css/style.css','js/versions.js','index.html','js/ui.js']}
+  ,{ver:'1.70',date:'2026-12-09',note:'Dòng thông tin thú đang chọn trên vòng ra trận: Tên · ⚡Thể lực · ☯ trận pháp ngũ hành đã thành (biểu tượng từng trận + số trận/8). Cấp đã có trên nhãn Lv. của thú.',changed:['js/petring.js','css/style.css','js/versions.js','index.html','js/ui.js']}
+  ,{ver:'1.71',date:'2026-12-09',note:'Vòng ra trận: thêm icon hệ (nền màu hệ) trên mỗi vòng thú, ngay dưới nhãn Lv.',changed:['js/petring.js','css/style.css','js/versions.js','index.html','js/ui.js']}
 ];
 
 console.log('🔮 PHỤC YÊU AI v' + APP_VERSION);

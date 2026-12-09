@@ -152,6 +152,7 @@ function petRingSlotsHtml(pets) {
     html += '<div class="pr-slot" data-i="' + i + '" style="--el:' + (el.color || '#fff') + '">'
       + '<div class="pr-ava">' + renderCreatureArt(c, 46, mood) + '</div>'
       + '<div class="pr-lv">Lv.' + c.level + '</div>'
+      + '<div class="pr-elm" style="background:' + (el.bg || el.color) + '" title="' + el.name + '">' + el.icon + '</div>'
       + '<div class="pr-en"><i></i></div>'
       + '</div>';
   }
@@ -208,6 +209,19 @@ function petRingLayout() {
 }
 
 /* Dòng thông tin thú đang chọn + tỉ lệ bắt khi có yêu thú */
+/* Trận pháp đã thành của linh thú: biểu tượng từng trận + số trận /8 */
+function petRingTranHtml(c) {
+  if (typeof tpFormed !== 'function') return '';
+  var lower = petLowerTrigram(c), icons = '', n = 0;
+  TRIGRAM_KEYS.forEach(function(k) {
+    if (!tpFormed(c, k)) return;
+    var kind = TP_KINDS[tpKind(k, lower)];
+    icons += '<i title="' + hexOf(k, lower).name + ' · ' + kind.name + '">' + kind.icon + '</i>';
+    n++;
+  });
+  return '<span class="pr-tp' + (n ? '' : ' none') + '">☯' + (n ? ' ' + icons : '') + ' ' + n + '/8</span>';
+}
+
 function petRingInfo() {
   var info = document.getElementById('pr-info');
   if (!info) return;
@@ -219,8 +233,10 @@ function petRingInfo() {
   }
   var el = ELEMENTS[c.element] || ELEMENTS.KIM;
   var e = typeof careGet === 'function' ? Math.round(careGet(c).energy) : 100;
-  var html = '<b>' + c.name + '</b> <span class="pr-tag" style="background:' + el.bg + '">' + el.icon + ' ' + el.name + '</span> Lv.' + c.level
-    + ' <span class="pr-e' + (e < petEnergyCost(c) ? ' low' : '') + '">⚡' + e + '</span>';
+  /* ★ v1.70: <Tên> <Thể lực> <trận pháp ngũ hành đã thành> */
+  var html = '<b>' + c.name + '</b>'
+    + ' <span class="pr-e' + (e < petEnergyCost(c) ? ' low' : '') + '">⚡' + e + '</span>'
+    + ' ' + petRingTranHtml(c);
   var t = GS.currentTarget;
   if (t && typeof _state !== 'undefined' && (_state === 'scanning' || _state === 'detected')) {
     var adv = getAdvantageLabel(c.element, t.element);

@@ -1663,3 +1663,9 @@ body.toast-on .search-overlay{visibility:hidden}
 .jrc-lv{font-size:9px;opacity:.8}
 .jrc-chk{position:absolute;right:5px;top:4px;width:16px;height:16px;border-radius:50%;border:1.5px solid rgba(255,255,255,.4);font-size:10px;line-height:14px;font-weight:900}
 .jrc-card.on .jrc-chk{background:#43e97b;border-color:#43e97b;color:#063322}
+/* ★ v1.70: trận pháp đã thành trong dòng thông tin vòng ra trận */
+.pr-tp{display:inline-flex;align-items:center;gap:2px;padding:1px 6px;border-radius:7px;background:rgba(179,136,255,.22);color:#e1c8ff;font-size:10px;font-weight:700}
+.pr-tp i{font-style:normal;font-size:11px}
+.pr-tp.none{opacity:.6}
+/* ★ v1.71: icon hệ trên vòng thú, dưới nhãn Lv. */
+.pr-elm{position:absolute;right:-7px;top:12px;width:18px;height:18px;border-radius:50%;border:1.5px solid rgba(255,255,255,.85);box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:10px;line-height:1;box-shadow:0 1px 3px rgba(0,0,0,.6)}
