@@ -25,16 +25,13 @@ var REALMS=[{name:'Luyện Khí',min:1,icon:'🌀'},{name:'Trúc Cơ',min:11,ico
 function getRealm(l){for(var i=REALMS.length-1;i>=0;i--)if(l>=REALMS[i].min)return REALMS[i];return REALMS[0];}
 function xpForLevel(l){return Math.floor(100*Math.pow(1.15,l-1));}
 
-function getLevelRate(cL,pL){var d=cL-pL;if(d<=-2)return 1;if(d===-1)return .8;if(d===0)return .5;if(d===1)return .3;if(d===2)return .1;if(d===3)return .01;if(d===4)return .004;if(d===5)return .001;return 0;}
-function getElemMod(b,c){if(KHAC[b]===c)return 1.5;if(SINH[b]===c)return .5;return 1;}
-function getRate(b,c,cL,pL,acc){return Math.min(1,getLevelRate(cL,pL)*getElemMod(b,c)*acc);}
 
 /* ===== GAME STATE ===== */
 var GS={
   user:null, level:1, xp:0, totalXp:0, caught:0, failed:0,
-  /* ★ v1.06: Khởi tạo x1 mỗi loại ★ */
-  inventory:{KIM:1,MOC:1,THUY:1,HOA:1,THO:1},
-  collection:[], currentTarget:null, selectedBall:'HOA',
+  collection:[], currentTarget:null,
+  /* ★ v1.65: vòng ra trận — tối đa 8 thú cưng (uid), squadSel = thú ở giữa vòng ★ */
+  squad:null, squadSel:0,
   displayMode:'auto',
   /* ★ v1.59: Túi đồ ăn uống cho linh thú (gói khởi đầu) ★ */
   food:{LINH_COC:3,LINH_TUYEN:3,NGAN_HANH:1,LOI_DAO:1,THUY_NHO:1,HOA_TAO:1,LINH_TRA:1,LINH_NHU:1,HONG_LUU:1,THACH_MAT:1},
@@ -112,15 +109,11 @@ function saveState(){
 }
 
 /* ================================================================
-   ★★★ DAILY RESET — Mỗi ngày 00:00 tặng +1 mỗi loại ★★★
+   ★★★ DAILY RESET — Mỗi ngày tặng đồ ăn uống cho linh thú ★★★
    ================================================================ */
 function checkDailyReset(){
   var today=new Date().toDateString();
   if(GS.lastResetDate!==today){
-    /* Tặng +1 mỗi loại bảo bối */
-    for(var key in GS.inventory){
-      GS.inventory[key]++;
-    }
     if(typeof careDailyGift==='function') careDailyGift();
     GS.lastResetDate=today;
     saveState();

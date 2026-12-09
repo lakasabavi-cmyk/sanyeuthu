@@ -2,11 +2,11 @@
    bagua.js — Gương Bát Quái
    ★ v1.63: một thao tác duy nhất thay cho "Vào bí cảnh" + "Dò yêu"
    - Chạm gương khi ở ngoài → vào bí cảnh và bắt đầu dò yêu ngay.
-   - Trong bí cảnh, mũi đỏ trên mép gương chỉ về hướng yêu khí (bùa
-     hoặc yêu thú) so với hướng điện thoại đang nhìn.
+   - Trong bí cảnh, mũi đỏ trên mép gương chỉ về hướng yêu khí (yêu
+     thú) so với hướng điện thoại đang nhìn.
    - Đi đúng hướng gương chỉ thì yêu khí tụ nhanh gấp đôi.
    - Bắt / nhặt xong, đóng bảng kết quả là gương tự dò tiếp.
-   - Hết yêu thú và bùa trong khu vực → tự rời bí cảnh.
+   - Hết yêu thú trong khu vực → tự rời bí cảnh.
    ★ v1.63: gương nằm giữa màn hình thay dấu cộng định tâm, gồm 3 vòng:
      - Vòng 24 sơn (ngoài cùng): xoay NGƯỢC chiều kim đồng hồ khi dò yêu.
      - Vòng bát quái (giữa): xoay THUẬN chiều kim đồng hồ khi dò yêu.
@@ -200,19 +200,38 @@ function baguaTap() {
     return;
   }
   if (_state === 'scanning' || _state === 'detected') {
-    var item = document.getElementById('ar-creature');
-    var shown = item && item.style.visibility !== 'hidden';
-    if (_findType === 'ball' && shown && GS._pendingBall) { collectBallItem(GS._pendingBall); return; }
-    if (_findType === 'creature' && typeof crosshairLocked !== 'undefined' && crosshairLocked) {
-      showToast('☯ Đã khóa yêu thú trong vòng lưỡng nghi — chọn bùa rồi nhấn 🎯 để bắt!', 3000);
+    if (typeof crosshairLocked !== 'undefined' && crosshairLocked) {
+      showToast('☯ Đã khóa yêu thú trong vòng lưỡng nghi — xoay vòng chọn thú cưng rồi nhấn 🎯 để ra trận!', 3000);
       return;
     }
-    showToast(_findType === 'creature'
-      ? '☯ Xoay máy theo mũi đỏ, đưa yêu thú vào vòng lưỡng nghi của gương.'
-      : '☯ Xoay máy theo mũi đỏ để thấy bùa, rồi chạm gương để nhặt.', 3000);
+    showToast('☯ Xoay máy theo mũi đỏ, đưa yêu thú vào vòng lưỡng nghi của gương.', 3000);
     return;
   }
   startSearchPhase();
+}
+
+/* ★ v1.66: Phục yêu thành công — yêu thú xoáy vào vòng lưỡng nghi rồi tan biến */
+function baguaSealAnim() {
+  var item = document.getElementById('ar-creature');
+  var core = document.getElementById('bagua-core');
+  var box = document.getElementById('bagua-btn');
+  if (!item || !core) return;
+  var r = item.getBoundingClientRect(), c = core.getBoundingClientRect();
+  item.id = 'ar-sealing';
+  document.body.appendChild(item);
+  item.style.cssText = 'position:fixed;left:' + r.left + 'px;top:' + r.top + 'px;bottom:auto;width:' + r.width + 'px;'
+    + 'transform:none;opacity:1;visibility:visible;z-index:9000;pointer-events:none;'
+    + 'transition:transform .85s cubic-bezier(.55,0,.85,.35),opacity .85s ease-in,filter .85s';
+  var dx = c.left + c.width / 2 - (r.left + r.width / 2), dy = c.top + c.height / 2 - (r.top + r.height / 2);
+  requestAnimationFrame(function() {
+    requestAnimationFrame(function() {
+      item.style.transform = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px) rotate(540deg) scale(.04)';
+      item.style.opacity = '0';
+      item.style.filter = 'brightness(2.6) saturate(0)';
+    });
+  });
+  if (box) box.classList.add('sealing');
+  setTimeout(function() { item.remove(); if (box) box.classList.remove('sealing'); }, 1000);
 }
 
 /* Đóng bảng kết quả xong → gương tự dò tiếp */

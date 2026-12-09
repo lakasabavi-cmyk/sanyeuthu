@@ -9,7 +9,7 @@ function showScreen(id){
   var ss=document.querySelectorAll('.screen');
   for(var i=0;i<ss.length;i++)ss[i].classList.remove('active');
   document.getElementById(id).classList.add('active');
-  if(id==='screen-ar'){applyDisplayMode(GS.displayMode||'auto');initGPS();updateHUD();renderBalls();}
+  if(id==='screen-ar'){applyDisplayMode(GS.displayMode||'auto');initGPS();updateHUD();petRingRender();}
   if(id==='screen-profile')updateProfile();
   if(id==='screen-collection')updateCollection();
   if(id==='screen-pills')updatePillBag();
@@ -210,15 +210,16 @@ function updateCollection(){
   var countEl=document.getElementById('coll-count');
   var creatures=GS.collection||[];
   countEl.textContent=creatures.length+' con';
+  if(typeof jadeRefresh==='function'){if(typeof jadeEnsure==='function')jadeEnsure();jadeRefresh();}
 
   if(!creatures.length){
-    grid.innerHTML='<div class="coll-empty"><div class="coll-empty-icon">🐾</div><div class="coll-empty-text">Chưa có yêu thú nào!</div><div class="coll-empty-hint">Chạm gương bát quái ☯ để vào bí cảnh tìm yêu</div></div>';
+    grid.innerHTML='<div class="coll-empty"><div class="coll-empty-icon">🪬</div><div class="coll-empty-text">Chưa có linh thú nào!</div><div class="coll-empty-hint">Đặt đủ 5 mảnh ngọc vào Ngũ Hành Bội rồi ghép để gọi linh thú</div></div>';
     return;
   }
 
   var f=currentFilter==='all'?creatures:creatures.filter(function(c){return c.element===currentFilter;});
   if(!f.length){
-    grid.innerHTML='<div class="coll-empty"><div class="coll-empty-icon">🔍</div><div class="coll-empty-text">Không có yêu thú hệ này</div></div>';
+    grid.innerHTML='<div class="coll-empty"><div class="coll-empty-icon">🔍</div><div class="coll-empty-text">Không có linh thú hệ này</div></div>';
     return;
   }
 
@@ -333,8 +334,8 @@ function closeNotifFound(){document.getElementById('notif-found').classList.remo
    ================================================================ */
 loadState();
 initAuth();
-if(checkDailyReset()){showToast('🌅 Chúc ngày mới! +1 bảo bối mỗi loại, thêm đồ ăn uống cho linh thú!',5000);}
-renderBalls();
+if(checkDailyReset()){showToast('🌅 Chúc ngày mới! Thêm đồ ăn uống cho linh thú!',5000);}
+petRingInit();
 renderAR();
 
 /* Tự động toàn màn hình trên trình duyệt điện thoại (cần một lần chạm; iPhone Safari không hỗ trợ) */
@@ -353,4 +354,4 @@ renderAR();
   }
   ['touchend', 'click'].forEach(function(t) { document.addEventListener(t, enter, true); });
 })();
-console.log('🔮 PHỤC YÊU AI v1.64');
+console.log('🔮 PHỤC YÊU AI v1.67');

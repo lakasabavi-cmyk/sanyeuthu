@@ -46,8 +46,8 @@ function applyAuthUser(user, showWelcome) {
   _authUserId = user.id;
   saveState();
   if (switched) {
-    if (checkDailyReset()) showToast('🌅 Chúc ngày mới! +1 bảo bối mỗi loại!', 5000);
-    renderBalls();
+    if (checkDailyReset()) showToast('🌅 Chúc ngày mới! Thêm đồ ăn uống cho linh thú!', 5000);
+    petRingRender(true);
   }
 
   if (!document.getElementById('screen-ar').classList.contains('active')) {

@@ -172,6 +172,7 @@ function renderCreatureCard(creature, idx) {
   html += '<div class="coll-card-name">' + creature.name + '</div>';
   html += '<div class="coll-card-el" style="background:' + el.bg + '">' + el.icon + ' ' + el.name + '</div>';
   html += '<div class="coll-card-lvl">Lv.' + creature.level + '</div>';
+  if (typeof squadIndexOf === 'function' && squadIndexOf(creature) >= 0) html += '<div class="coll-card-squad" title="Trong vòng ra trận">⚔️</div>';
   html += '</div>';
   return html;
 }
@@ -232,7 +233,7 @@ function renderCreatureDetail(creature, idx) {
 
   /* ★ Tu Luyện ★ */
   var actionHtml = '<div class="action-btns">'
-    + '<button class="action-btn training-btn" onclick="doTraining(' + idx + ')">⚡ Tu Luyện</button>'
+    + '<button class="action-btn training-btn" onclick="openTranPhap(' + idx + ')">☯ Trận Pháp</button>'
     + '</div>';
 
   /* ★ Trả về — 1 lần duy nhất ★ */
@@ -243,6 +244,7 @@ function renderCreatureDetail(creature, idx) {
     +   '<div class="coll-detail-badge" style="background:' + (RARITY_COLORS[rarity] || '#4caf50') + '">' + (RARITY_NAMES[rarity] || 'Thường') + '</div>'
     +   '<div class="coll-detail-badge" style="background:rgba(255,255,255,.1)">Lv.' + creature.level + ' ' + realm.icon + ' ' + realm.name + '</div>'
     + '</div>'
+    + (typeof squadPanel === 'function' ? squadPanel(idx) : '')
     + (typeof careRenderPanel === 'function' ? careRenderPanel(idx) : '')
     + (typeof eyeRenderPanel === 'function' ? eyeRenderPanel(idx) : '')
     + statsHtml

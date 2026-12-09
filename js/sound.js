@@ -202,7 +202,7 @@ var SFX = (function() {
     ensure();
     startMusic();
     var target = event.target && event.target.closest
-      ? event.target.closest('button, .coll-card, .pill-item, .ball-item, .elem-btn, [onclick]')
+      ? event.target.closest('button, .coll-card, .pill-item, .pr-slot, .elem-btn, [onclick]')
       : null;
     if (target) play('click');
   }, true);

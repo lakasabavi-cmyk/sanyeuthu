@@ -1,47 +1,54 @@
 /* ============================================================
    capture.js — Bắt yêu thú + kết quả
-   ★ v1.40: Element advantage + bùa ngũ hành
+   ★ v1.65: thú cưng ra trận (vòng bán cầu) thay bùa; tốn Thể lực của thú
+   ★ v1.66: phục yêu thành công → yêu thú bị giam vào Bát Quái và tan biến
+     (không thành thú cưng); người chơi nhận vật phẩm ngẫu nhiên + cơ hội
+     rơi mảnh ngọc bội cùng hệ
    ============================================================ */
 
 function doCapture(){
   var creature=GS.currentTarget;
   if(!creature) return;
   if(!creatureOnScreen||!crosshairLocked){
-    showToast('Đưa dấu + vào yêu thú!');
+    showToast('Đưa yêu thú vào vòng lưỡng nghi của gương!');
     return;
   }
-  var ball=GS.selectedBall;
-  if(!GS.inventory[ball]||GS.inventory[ball]<=0){
-    showToast('Hết '+(BALLS[ball]?BALLS[ball].name:'bùa')+'!');
-    return;
-  }
-  GS.inventory[ball]--;
+  /* ★ Thú cưng đang ở chính giữa vòng ra trận ★ */
+  var pet=squadSelected();
+  var why=squadCannotFight(pet);
+  if(why){showToast(why,3500);return;}
+  careGet(pet).energy=Math.max(0,careGet(pet).energy-petEnergyCost(pet));
+  petRingLaunch();
   if(typeof SFX!=='undefined') SFX.play('throwBall');
 
-  var rate=getRate(ball,creature.element,creature.level,GS.level,currentAccuracy);
+  var rate=getRate(pet.element,creature.element,creature.level,pet.level,currentAccuracy,pet);
 
-  /* ★ Element advantage display ★ */
-  var adv=getAdvantageLabel(ball,creature.element);
-  var advText='<br><span style="color:'+adv.color+';font-size:11px">'+adv.text+' '+adv.bonus+'</span>';
+  /* ★ Khắc chế ngũ hành giữa thú cưng và yêu thú ★ */
+  var adv=getAdvantageLabel(pet.element,creature.element);
+  var advText='<br><span style="font-size:11px">'+pet.emoji+' '+pet.name+' Lv.'+pet.level+' ra trận · <span style="color:'+adv.color+'">'+adv.text+' '+adv.bonus+'</span></span>';
 
   if(Math.random()<rate){
     /* ★★★ THÀNH CÔNG ★★★ */
     GS.caught++;
     GS.xp+=CONFIG.XP_CAPTURE;
     GS.totalXp+=CONFIG.XP_CAPTURE;
-    GS.collection.push(Object.assign({},creature,{caughtAt:Date.now(),caughtWith:ball}));
     checkLevelUp();
     var dropText=(typeof careDropOnCapture==='function')?careDropOnCapture(creature):'';
     if(typeof pillDropOnCapture==='function')dropText+=pillDropOnCapture(creature);
+    if(typeof jadeDropOnCapture==='function')dropText+=jadeDropOnCapture(creature,pet);
+    if(typeof sealDropOnCapture==='function')dropText+=sealDropOnCapture(creature);
 
-    showResult(
-      '🎉',
-      'Bắt được '+creature.emoji+' <strong>'+creature.name+'</strong>!',
-      '+'+CONFIG.XP_CAPTURE+' XP | '+ELEMENTS[creature.element].icon+' '+ELEMENTS[creature.element].name+' Lv.'+creature.level+advText+dropText,
-      'ok'
-    );
-
+    /* Yêu thú bị hút vào Bát Quái rồi mới hiện bảng kết quả */
+    if(typeof baguaSealAnim==='function') baguaSealAnim();
     if(typeof onCaptureSuccess==='function') onCaptureSuccess(creature);
+    setTimeout(function(){
+      showResult(
+        '☯',
+        'Đã phong ấn '+creature.emoji+' <strong>'+creature.name+'</strong> vào Bát Quái!',
+        'Yêu khí tan biến. +'+CONFIG.XP_CAPTURE+' XP | '+ELEMENTS[creature.element].icon+' '+ELEMENTS[creature.element].name+' Lv.'+creature.level+advText+dropText,
+        'ok'
+      );
+    },950);
 
   }else{
     /* ★★★ THẤT BẠI — Yêu thú biến mất ★★★ */
@@ -67,7 +74,7 @@ function doCapture(){
 
   saveState();
   updateHUD();
-  renderBalls();
+  petRingRender();
 }
 
 function showResult(icon,title,sub,cls){

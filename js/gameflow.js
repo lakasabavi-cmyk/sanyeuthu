@@ -10,7 +10,6 @@
 
 var FLOW = {
   AREA_CREATURES: 5,
-  AREA_BALLS: 5,
   MAX_ESCAPE: 5,
   MAX_FAILS_PER_CREATURE: 3,
   RESET_MS: 60 * 60 * 1000,
@@ -21,22 +20,15 @@ var FLOW = {
    ★★★ AREA STATE — GPS cho 50m area reset ★★★
    ================================================================ */
 function initArea() {
-  if (GS.area && GS.area.totalBalls < FLOW.AREA_BALLS) {
-    GS.area.totalBalls = FLOW.AREA_BALLS;
-    GS.area.totalCreatures = FLOW.AREA_CREATURES;
-    saveState();
-  }
   if (!GS.area) {
-    GS.area = {caught:0, escaped:0, ballsTaken:0,
-      totalBalls:FLOW.AREA_BALLS, totalCreatures:FLOW.AREA_CREATURES,
+    GS.area = {caught:0, escaped:0, totalCreatures:FLOW.AREA_CREATURES,
       lastReset:Date.now(), lat:playerLat||0, lng:playerLng||0};
     saveState();
   }
 }
 
 function resetArea() {
-  GS.area = {caught:0, escaped:0, ballsTaken:0,
-    totalBalls:FLOW.AREA_BALLS, totalCreatures:FLOW.AREA_CREATURES,
+  GS.area = {caught:0, escaped:0, totalCreatures:FLOW.AREA_CREATURES,
     lastReset:Date.now(), lat:playerLat||0, lng:playerLng||0};
   saveState(); updateAreaStatus();
 }
@@ -44,10 +36,6 @@ function resetArea() {
 function isAreaExhausted() {
   if (!GS.area) return false;
   return GS.area.caught >= FLOW.AREA_CREATURES || GS.area.escaped >= FLOW.MAX_ESCAPE;
-}
-
-function isBallAreaExhausted() {
-  return !GS.area || GS.area.ballsTaken >= GS.area.totalBalls;
 }
 
 function isResetDue() {
@@ -84,7 +72,6 @@ function createAreaStatusWidget() {
   el.className = 'area-status'; el.id = 'area-status';
   el.innerHTML =
     '<div class="as-row"><span class="as-icon">🐾</span><span class="as-label">Yêu thú:</span><span class="as-val creature" id="as-creatures">2</span></div>'
-    + '<div class="as-row"><span class="as-icon">🎯</span><span class="as-label">Bùa:</span><span class="as-val ball" id="as-balls">2</span></div>'
     + '<div class="as-row"><span class="as-icon">⏱</span><span class="as-label">Reset:</span><span class="as-val reset" id="as-reset">--:--</span></div>';
   var hudTr = document.querySelector('.hud-tr');
   if (hudTr) hudTr.insertBefore(el, hudTr.firstChild);
@@ -94,8 +81,6 @@ function updateAreaStatus() {
   initArea();
   var cr = document.getElementById('as-creatures');
   if (cr) { var r = Math.max(0, FLOW.AREA_CREATURES - (GS.area.caught + GS.area.escaped)); cr.textContent = r; cr.className = 'as-val creature' + (r <= 0 ? ' empty' : ''); }
-  var bl = document.getElementById('as-balls');
-  if (bl) { var b = Math.max(0, GS.area.totalBalls - GS.area.ballsTaken); bl.textContent = b; bl.className = 'as-val ball' + (b <= 0 ? ' empty' : ''); }
   var rs = document.getElementById('as-reset');
   if (rs) { var t = getTimeUntilReset(); if (t <= 0) { rs.textContent = 'Sẵn sàng!'; rs.className = 'as-val reset ready'; } else { rs.textContent = formatResetTime(t); rs.className = 'as-val reset'; } }
 }
@@ -113,7 +98,7 @@ function startAreaStatusTimer() {
 var _compassOn = false;
 
 /* ★ v1.63: không còn nút Vào/Rời bí cảnh — gương bát quái tự vào khi
-   dò yêu, tự rời khi khu vực đã hết yêu thú và bùa (hoặc đăng xuất). ★ */
+   dò yêu, tự rời khi khu vực đã hết yêu thú (hoặc đăng xuất). ★ */
 function enterRealm() {
   if (_compassOn) return;
   _compassOn = true;
@@ -142,6 +127,7 @@ function updateRealmUI() {
   var cs = document.getElementById('compass-status');
   if (cs) cs.textContent = _compassOn ? '☯ Trong bí cảnh' : '☯ Ngoài bí cảnh';
   if (typeof baguaRefresh === 'function') baguaRefresh();
+  if (typeof petRingInfo === 'function') petRingInfo();
 }
 
 /* ★★★ Request DeviceOrientation Permission ★★★ */
@@ -284,18 +270,17 @@ function startSearchPhase() {
   if (isResetDue() || hasMovedEnough()) { resetArea(); fresh = true; }
 
   var cr = FLOW.AREA_CREATURES - (GS.area.caught + GS.area.escaped);
-  var bl = GS.area.totalBalls - GS.area.ballsTaken;
-  if (cr <= 0 && bl <= 0) {
-    showToast('🗺️ Đã hết yêu thú và bùa trong khu vực, vui lòng chờ reset map hoặc chuyển sang khu vực khác (cách tối thiểu 50m) để tiếp tục.', 6000);
+  if (cr <= 0) {
+    showToast('🗺️ Đã hết yêu thú trong khu vực, vui lòng chờ reset map hoặc chuyển sang khu vực khác (cách tối thiểu 50m) để tiếp tục.', 6000);
     leaveRealm();
     return;
   }
   if (entering || fresh) {
-    showToast('☯ ' + (fresh ? 'Khu vực mới! ' : 'Vào bí cảnh! ') + Math.max(0, cr) + ' yêu thú + ' + Math.max(0, bl) + ' bùa. Đi theo mũi đỏ của gương để tìm.', 4500);
+    showToast('☯ ' + (fresh ? 'Khu vực mới! ' : 'Vào bí cảnh! ') + Math.max(0, cr) + ' yêu thú. Đi theo mũi đỏ của gương để tìm.', 4500);
   }
 
   requestDeviceMotion();
-  _findType = (bl > 0 && cr <= 0) ? 'ball' : (cr > 0 && bl <= 0) ? 'creature' : (Math.random() < 0.4 ? 'ball' : 'creature');
+  _findType = 'creature';
   _guideHeading = Math.random() * 360;
   _state = 'searching';
   _moveTime = 0;
@@ -446,16 +431,14 @@ function startScanning() {
   var pulse = document.getElementById('crosshair-pulse');
   if (pulse) pulse.style.borderColor = '';
 
-  if (_findType === 'creature') spawnCreatureItem();
-  else spawnBallItem();
+  spawnCreatureItem();
   updateRealmUI();
 
   startOrientationTracking();
-  var txt = _findType === 'ball' ? 'bùa' : 'yêu thú';
-  if (displayModeActive === 'screen') showToast('☯ Gương rung lên — phát hiện ' + txt + '!', 4000);
+  if (displayModeActive === 'screen') showToast('☯ Gương rung lên — phát hiện yêu thú! Xoay vòng chọn thú cưng ra trận.', 4000);
   else {
     if (ring) ring.classList.add('detected');
-    showToast('☯ Gương rung lên — ' + txt + ' ở rất gần, xoay camera theo mũi đỏ của gương', 5000);
+    showToast('☯ Gương rung lên — yêu thú ở rất gần, xoay camera theo mũi đỏ của gương', 5000);
   }
 }
 
@@ -487,65 +470,8 @@ function spawnCreatureItem(existingCreature) {
   _guideHeading = _lockedHeading;
   _lockedPitch = randomItemPitch();
 
-  /* ★ Không còn hàng advantage riêng — gộp vào ball buttons ★ */
-  updateBallButtonsWithAdvantage(creature.element);
-}
-
-function updateBallButtonsWithAdvantage(creatureElement) {
-  var row = document.getElementById('ar-balls-row');
-  if (!row) return;
-  if (!GS.inventory) GS.inventory = {};
-  if (!GS.selectedBall) GS.selectedBall = 'KIM';
-
-  var html = '';
-  var bk = BALL_KEYS || ['KIM','MOC','THUY','HOA','THO'];
-  for (var i = 0; i < bk.length; i++) {
-    var key = bk[i];
-    var b = BALLS[key];
-    var count = GS.inventory[key] || 0;
-    var sel = GS.selectedBall === key ? ' selected' : '';
-    var empty = count <= 0 ? ' empty' : '';
-    /* ★ Advantage text trên ball button ★ */
-    var adv = creatureElement ? getAdvantageLabel(key, creatureElement) : {color:'#aaa', bonus:'—'};
-    html += '<div class="ball-item' + sel + empty + '" onclick="selectBall(\'' + key + '\')">';
-    html += '<div class="ball-icon">' + b.icon + '</div>';
-    html += '<div class="ball-name" style="color:' + b.color + '">' + b.name.replace('Bùa ','') + '</div>';
-    html += '<div class="ball-count">' + count + '</div>';
-    if (creatureElement) {
-      html += '<div class="ball-adv" style="color:' + adv.color + '">' + adv.bonus + '</div>';
-    }
-    html += '</div>';
-  }
-  row.innerHTML = html;
-}
-
-function spawnBallItem() {
-  initArea();
-  var bk = BALL_KEYS || ['KIM', 'MOC', 'THUY', 'HOA', 'THO'];
-  var ballKey = bk[Math.floor(Math.random() * bk.length)];
-  var ball = BALLS[ballKey];
-  GS._pendingBall = ballKey;
-
-  removeItemFromAR();
-
-  var overlay = document.createElement('div');
-  overlay.className = 'ar-item ar-ball';
-  overlay.id = 'ar-creature';
-  overlay.style.left = '50%';
-  overlay.onclick = function(ev) { ev.stopPropagation(); collectBallItem(GS._pendingBall); };
-  overlay.innerHTML =
-    '<div class="bp-art"><svg viewBox="0 0 100 100" width="110" height="110">'
-    + '<defs><radialGradient id="bpG" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="' + ball.color + '" stop-opacity="0.5"/><stop offset="100%" stop-color="' + ball.color + '" stop-opacity="0"/></radialGradient></defs>'
-    + '<circle cx="50" cy="50" r="45" fill="url(#bpG)" class="bp-glow"/>'
-    + '<circle cx="50" cy="50" r="28" fill="' + ball.color + '" opacity="0.85" stroke="#fff" stroke-width="2"/>'
-    + '<text x="50" y="58" text-anchor="middle" font-size="26">' + ball.icon + '</text></svg></div>'
-    + '<div class="bp-name" style="color:' + ball.color + '">' + ball.icon + ' ' + ball.name + '</div>'
-    + '<div class="ac-ground" aria-hidden="true"></div>';
-  document.getElementById('screen-ar').appendChild(overlay);
-  _lockedHeading = _guideHeading;
-  _lockedPitch = randomItemPitch();
-  showSearchOverlay();
-  setBallHint(false);
+  /* ★ Vòng ra trận hiện khắc chế + tỉ lệ của thú đang chọn ★ */
+  if (typeof petRingInfo === 'function') petRingInfo();
 }
 
 /* ================================================================
@@ -632,8 +558,6 @@ function startOrientationTracking() {
       if (capBtn) capBtn.classList.add('disabled');
     }
 
-    /* Ball: gợi ý nhấn vào bùa khi bùa đang trong khung hình */
-    if (_findType === 'ball') setBallHint(visible);
   };
 
   /* ★ Check mỗi 200ms; fall back to a centered, ground-anchored item if no sensor responds ★ */
@@ -668,20 +592,6 @@ function showItemAtScreenCenter() {
     if (ringC) ringC.classList.add('locked');
     var capBtn = document.getElementById('capture-btn');
     if (capBtn) capBtn.classList.remove('disabled');
-  } else {
-    setBallHint(true);
-  }
-}
-
-function setBallHint(found) {
-  var hint = document.getElementById('so-hint');
-  if (!hint) return;
-  if (found) {
-    var ball = BALLS[GS._pendingBall];
-    var el = ball ? ball.name.replace(/^Bùa\s+/, '') : '';
-    hint.textContent = 'Phát hiện bùa hệ ' + el + ', chạm gương bát quái hoặc vào bùa để nhặt';
-  } else {
-    hint.textContent = 'Hãy di chuyển theo hướng gương bát quái chỉ để tìm yêu';
   }
 }
 
@@ -734,28 +644,6 @@ function removeRotationGuide() {
 }
 
 /* ================================================================
-   ★★★ COLLECT BALL — 100% không trừ bùa ★★★
-   ================================================================ */
-function collectBallItem(ballKey) {
-  initArea();
-  if (!GS.inventory) GS.inventory = {};
-  GS.inventory[ballKey] = (GS.inventory[ballKey] || 0) + 1;
-  GS.area.ballsTaken++;
-
-  cleanupAfterResult();
-  saveState(); renderBalls(); updateAreaStatus();
-
-  var ball = BALLS[ballKey];
-  showResult('🎯', 'Đã nhận được bùa!', 'Nhận được <strong style="color:' + ball.color + '">1 ' + ball.name + '</strong>', 'ok');
-
-  setTimeout(function() {
-    var cr = FLOW.AREA_CREATURES - (GS.area.caught + GS.area.escaped);
-    var bl = GS.area.totalBalls - GS.area.ballsTaken;
-    if (cr <= 0 && bl <= 0) setTimeout(showAreaExhausted, 1500);
-  }, 2000);
-}
-
-/* ================================================================
    ★★★ CLEANUP — Về idle, mũi tên biến mất ★★★
    ================================================================ */
 function cleanupAfterResult() {
@@ -792,9 +680,9 @@ function onCaptureSuccess(creature) {
   initArea(); GS.area.caught++;
   cleanupAfterResult();
   saveState(); updateAreaStatus();
-  showToast('✅ Đã bắt được ' + creature.name + '!', 4000);
+  showToast('☯ Đã phong ấn ' + creature.name + ' vào Bát Quái!', 3000);
   setTimeout(function() {
-    if (isAreaExhausted() && isBallAreaExhausted()) setTimeout(showAreaExhausted, 1500);
+    if (isAreaExhausted()) setTimeout(showAreaExhausted, 1500);
   }, 2000);
 }
 
@@ -816,7 +704,7 @@ function onCaptureFail(creature) {
   saveState(); updateAreaStatus();
   showToast('💔 Yêu thú đã chạy thoát! Gương bát quái sẽ dò tiếp.', 4000);
   setTimeout(function() {
-    if (isAreaExhausted() && isBallAreaExhausted()) setTimeout(showAreaExhausted, 1500);
+    if (isAreaExhausted()) setTimeout(showAreaExhausted, 1500);
   }, 2000);
 }
 
@@ -843,7 +731,7 @@ function showAreaExhausted() {
   var m = document.getElementById('result-modal');
   if (!m) return;
   document.getElementById('result-icon').innerHTML = '🗺️';
-  document.getElementById('result-title').innerHTML = 'Đã hết yêu thú và bùa!';
+  document.getElementById('result-title').innerHTML = 'Đã hết yêu thú!';
   document.getElementById('result-sub').innerHTML = 'Vui lòng chờ reset map hoặc chuyển sang khu vực khác (cách tối thiểu <strong>50m</strong>) để tiếp tục.';
   document.getElementById('result-btn').className = 'result-btn fail';
   m.classList.add('active');
