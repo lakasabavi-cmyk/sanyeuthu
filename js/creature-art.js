@@ -239,7 +239,7 @@ function renderCreatureDetail(creature, idx) {
 
   /* ★ Trả về — 1 lần duy nhất ★ */
   return artHtml
-    + '<div class="coll-detail-name">' + creature.name + '</div>'
+    + '<div class="coll-detail-name">' + creature.name + (creature.species && creature.species !== creature.name ? ' <small style="opacity:.65;font-size:.6em">' + creature.emoji + ' ' + creature.species + '</small>' : '') + '</div>'
     + '<div class="coll-detail-badges">'
     +   '<div class="coll-detail-badge" style="background:' + el.bg + '">' + el.icon + ' ' + el.name + '</div>'
     +   '<div class="coll-detail-badge" style="background:' + (RARITY_COLORS[rarity] || '#4caf50') + '">' + (RARITY_NAMES[rarity] || 'Thường') + '</div>'

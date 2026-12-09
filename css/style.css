@@ -1612,3 +1612,54 @@ body.toast-on .search-overlay{visibility:hidden}
 .sq-meta .low{color:#ff8a80}
 .sq-hint{font-size:11px;opacity:.8;text-align:center;margin-top:8px}
 .coll-card-add{position:absolute;left:5px;bottom:5px;width:24px;height:24px;border-radius:50%;border:1.5px solid #ffd54f;background:rgba(0,0,0,.6);color:#fff;font-size:11px;padding:0;cursor:pointer;z-index:2}
+
+/* ★ v1.69: ngọc bội giữa vòng — chạm để xoay ghép; hiệu ứng hồi hộp; ô đặt tên; hoàn ngọc */
+.jd-disc{--rg:#7dffb3;overflow:visible}
+.jd-aura{position:absolute;inset:-6px;border-radius:50%;pointer-events:none;opacity:0;background:radial-gradient(circle,transparent 55%,var(--rg) 70%,transparent 76%);transition:opacity .5s}
+.jd-pendant{position:absolute;left:50%;top:50%;width:92px;height:92px;margin:-46px 0 0 -46px;padding:0;border:none;border-radius:50%;background:none;cursor:pointer;z-index:3;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6));transition:transform .2s}
+.jd-pendant-svg{width:100%;height:100%;display:block}
+.jd-pendant:active{transform:scale(.92)}
+.jd-disc.ready .jd-pendant{animation:jdReady 1.6s ease-in-out infinite}
+@keyframes jdReady{50%{filter:drop-shadow(0 0 14px #7dffb3) brightness(1.15);transform:scale(1.05)}}
+.jd-pendant.nope{animation:jdNope .4s}
+@keyframes jdNope{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.jd-sparks{position:absolute;inset:0;pointer-events:none;z-index:2}
+.jd-sparks i{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:var(--rg);box-shadow:0 0 8px var(--rg);opacity:0}
+.jd-disc.fusing .jd-sparks i{animation:jdSpark 1.1s ease-in var(--d) infinite}
+@keyframes jdSpark{0%{transform:rotate(var(--a)) translateY(-125px) scale(1.4);opacity:0}25%{opacity:1}100%{transform:rotate(calc(var(--a) + 120deg)) translateY(-8px) scale(.3);opacity:0}}
+.jd-disc.fusing .jd-holes{animation:jdSpin 3.5s cubic-bezier(.55,0,.9,.6) forwards}
+@keyframes jdSpin{to{transform:rotate(2160deg)}}
+.jd-disc.fusing .jd-aura{opacity:.85;animation:jdPulse .5s ease-in-out infinite alternate}
+@keyframes jdPulse{to{transform:scale(1.06);opacity:1}}
+.jd-disc.fusing .jd-pendant{animation:jdCharge 3.5s ease-in forwards;cursor:default}
+@keyframes jdCharge{0%{filter:drop-shadow(0 0 4px var(--rg))}70%{filter:drop-shadow(0 0 22px var(--rg)) brightness(1.4);transform:scale(1.12)}100%{filter:drop-shadow(0 0 40px #fff) brightness(2.4);transform:scale(1.3)}}
+.jd-hole.lit{border-color:#fff;box-shadow:0 0 18px var(--jc),0 0 34px var(--jc);filter:brightness(1.5)}
+.jd-disc.tease .jd-aura{background:radial-gradient(circle,transparent 45%,var(--rg) 66%,transparent 78%)}
+.jd-disc.tease.r-legendary{box-shadow:0 0 50px 12px rgba(255,213,79,.8)}
+.jd-disc.tease.r-rare{box-shadow:0 0 40px 8px rgba(197,139,255,.7)}
+.jd-disc.shake{animation:jdShake .09s linear infinite}
+@keyframes jdShake{25%{transform:translate(-3px,2px)}50%{transform:translate(3px,-2px)}75%{transform:translate(-2px,-3px)}}
+.jade-flash{position:fixed;inset:0;z-index:100004;background:#fff;pointer-events:none;animation:jadeFlash .9s ease-out forwards}
+@keyframes jadeFlash{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
+.jade-fx .jfx-rays{position:absolute;left:50%;top:42%;width:620px;height:620px;margin:-310px 0 0 -310px;border-radius:50%;background:repeating-conic-gradient(rgba(125,255,179,.08) 0 9deg,transparent 9deg 22deg);animation:jfxSpin 14s linear infinite;pointer-events:none}
+.jade-fx.r-rare .jfx-rays{background:repeating-conic-gradient(rgba(197,139,255,.22) 0 9deg,transparent 9deg 22deg)}
+.jade-fx.r-legendary .jfx-rays{background:repeating-conic-gradient(rgba(255,213,79,.3) 0 9deg,transparent 9deg 22deg)}
+.jfx-reveal{position:relative}
+.jfx-species{font-size:13px;opacity:.75;margin-top:-4px}
+.jd-name{display:block;width:100%;box-sizing:border-box;margin:0 0 10px;padding:9px 12px;border-radius:12px;border:1.5px solid rgba(120,230,180,.4);background:rgba(0,0,0,.35);color:#fff;font-size:14px;text-align:center;outline:none}
+.jd-name:focus{border-color:#7dffb3;box-shadow:0 0 0 3px rgba(125,255,179,.2)}
+.jd-name:disabled{opacity:.5}
+.jd-actions .jd-auto{flex:1}
+.jd-recycle{flex:1;padding:10px;border:none;border-radius:12px;font-weight:800;font-size:14px;cursor:pointer;background:linear-gradient(135deg,#43e97b,#38f9d7);color:#063322}
+.jd-recycle small{font-weight:700;opacity:.75;font-size:11px}
+.jrc-bar{position:relative;height:22px;border-radius:11px;background:rgba(255,255,255,.1);overflow:hidden;margin-bottom:10px}
+.jrc-fill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#43e97b,#38f9d7);transition:width .3s}
+.jrc-bar span{position:relative;display:block;text-align:center;font-size:12px;font-weight:800;line-height:22px}
+.jrc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-height:44vh;overflow:auto}
+.jrc-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 4px;border-radius:12px;border:1.5px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#fff;cursor:pointer}
+.jrc-card.on{border-color:var(--el);background:rgba(255,255,255,.14)}
+.jrc-emo{font-size:24px}
+.jrc-nm{font-size:11px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jrc-lv{font-size:9px;opacity:.8}
+.jrc-chk{position:absolute;right:5px;top:4px;width:16px;height:16px;border-radius:50%;border:1.5px solid rgba(255,255,255,.4);font-size:10px;line-height:14px;font-weight:900}
+.jrc-card.on .jrc-chk{background:#43e97b;border-color:#43e97b;color:#063322}
