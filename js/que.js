@@ -240,7 +240,7 @@ function queRender(){
   var catDirs=bi.guaInfo.cat.map(function(x){return '<span class="que-dir cat">'+x[0]+': <b>'+x[1]+'</b></span>';}).join('');
   var hungDirs=bi.guaInfo.hung.map(function(x){return '<span class="que-dir hung">'+x[0]+': <b>'+x[1]+'</b></span>';}).join('');
   var reasons=sc.reasons.map(function(r){return '<li>'+esc(r)+'</li>';}).join('');
-  var huntTip=sc.dungThan?('<div class="que-tip">'+EL_ICON[sc.dungThan]+' Hệ nâng đỡ bạn: <b style="color:'+EL_COLOR[sc.dungThan]+'">'+sc.dungThan+'</b> — hôm nay ưu tiên săn yêu hệ '+sc.dungThan+', ra trận linh thú hệ '+sc.dungThan+' hoặc hệ khắc được yêu bạn nhắm.</div>'):'';
+  var huntTip=sc.dungThan?('<div class="que-tip">'+EL_ICON[sc.dungThan]+' Ngũ hành nâng đỡ: <b style="color:'+EL_COLOR[sc.dungThan]+'">'+sc.dungThan+'</b> — hôm nay nên dùng màu sắc và vật phẩm thuộc hành '+sc.dungThan+' để tăng cát khí.</div>'):'';
   var html=''
   +'<div class="que-date-line">'+(isToday?'Hôm nay · ':'')+WEEK[d.getDay()]+' '+queFmt(d)+'</div>'
   +'<div class="que-lunar-line">Âm lịch: '+esc(lu.getDayInChinese())+' tháng '+esc(lu.getMonthInChinese())+' năm '+esc(gz(lu.getYearGan(),lu.getYearZhi()))+'</div>'
