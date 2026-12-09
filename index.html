@@ -36,7 +36,7 @@
       <button class="btn btn-primary" onclick="handleRegister()">Tạo tài khoản</button>
       <div class="toggle-text">Đã có tài khoản? <a onclick="toggleRegister()">Đăng nhập</a></div>
     </div>
-    <div class="login-version">v1.63</div>
+    <div class="login-version">v1.64</div>
   </div>
 </div>
 
@@ -47,11 +47,15 @@
 
   <!-- ☯ Gương bát quái = tâm ngắm. Vòng lưỡng nghi (mặt gương trong cùng) là vùng khóa bắt yêu -->
   <div class="crosshair">
-    <button class="bagua-btn" id="bagua-btn" onclick="baguaTap()" title="Gương bát quái — chạm để vào bí cảnh">
-      <div class="bagua-disc" id="bagua-disc"></div>
+    <div class="bagua" id="bagua-btn">
+      <div class="bagua-layer bagua-outer" id="bagua-outer"></div>
+      <div class="bagua-layer bagua-mid" id="bagua-mid"></div>
+      <div class="bagua-layer bagua-core" id="bagua-core"></div>
+      <div class="bagua-layer bagua-pointer" id="bagua-pointer"></div>
+      <button class="bagua-hit" onclick="baguaTap()" aria-label="Gương bát quái — chạm vòng lưỡng nghi để dò yêu"></button>
       <div class="crosshair-ring" id="crosshair-ring"></div>
       <div class="crosshair-pulse" id="crosshair-pulse"></div>
-    </button>
+    </div>
     <div class="bagua-label" id="bagua-label">Vào bí cảnh</div>
   </div>
 

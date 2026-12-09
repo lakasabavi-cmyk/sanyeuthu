@@ -353,4 +353,4 @@ renderAR();
   }
   ['touchend', 'click'].forEach(function(t) { document.addEventListener(t, enter, true); });
 })();
-console.log('🔮 PHỤC YÊU AI v1.63');
+console.log('🔮 PHỤC YÊU AI v1.64');

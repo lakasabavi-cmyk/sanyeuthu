@@ -39,10 +39,10 @@ body{font-family:'Segoe UI',sans-serif;background:#0a0a2e;color:#fff;overflow:hi
 
 /* Crosshair */
 .crosshair{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:15;pointer-events:none}
-.crosshair-ring{position:absolute;left:50%;top:50%;width:43%;height:43%;transform:translate(-50%,-50%);box-sizing:border-box;border:2.5px solid rgba(255,225,140,.85);border-radius:50%;pointer-events:none;transition:border-color .2s,box-shadow .2s}
+.crosshair-ring{position:absolute;left:50%;top:50%;width:28%;height:28%;transform:translate(-50%,-50%);box-sizing:border-box;border:2.5px solid rgba(255,225,140,.85);border-radius:50%;pointer-events:none;transition:border-color .2s,box-shadow .2s}
 .crosshair-ring.locked{border-color:#4caf50;box-shadow:0 0 30px rgba(76,175,80,.5)}
 .crosshair-ring.close{border-color:#ffc107}
-.crosshair-pulse{position:absolute;top:50%;left:50%;width:43%;height:43%;box-sizing:border-box;pointer-events:none;border:2px solid rgba(76,175,80,.35);border-radius:50%;transform:translate(-50%,-50%);animation:cp 1.5s infinite;display:none}
+.crosshair-pulse{position:absolute;top:50%;left:50%;width:28%;height:28%;box-sizing:border-box;pointer-events:none;border:2px solid rgba(76,175,80,.35);border-radius:50%;transform:translate(-50%,-50%);animation:cp 1.5s infinite;display:none}
 @keyframes cp{0%,100%{transform:translate(-50%,-50%) scale(1);opacity:.5}50%{transform:translate(-50%,-50%) scale(1.35);opacity:0}}
 
 /* Top HUD */
@@ -75,20 +75,27 @@ body{font-family:'Segoe UI',sans-serif;background:#0a0a2e;color:#fff;overflow:hi
 .sn-btn{width:56px;height:56px;border-radius:16px;border:2.5px solid rgba(255,255,255,.3);background:rgba(0,0,0,.7);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(12px);transition:all .2s;font-size:0}
 .sn-btn span{font-size:26px;line-height:1}
 .sn-btn:active{transform:scale(.85);background:rgba(255,255,255,.15)}
-/* ☯ Gương bát quái — vào bí cảnh + dò yêu, xoay chỉ hướng yêu khí */
-.bagua-btn{position:relative;display:block;width:150px;height:150px;padding:0;border:none;border-radius:50%;background:none;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent}
-.bagua-disc{width:100%;height:100%;transition:transform .1s linear,filter .3s,opacity .3s;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6)) saturate(.7) brightness(.85)}
-.bagua-btn.scan .bagua-disc{opacity:.62}
-.bagua-btn.scan.lock .bagua-disc{opacity:.45}
+/* ☯ Gương bát quái 3 vòng: 24 sơn (ngoài, xoay ngược) · bát quái (giữa, xoay thuận) · lưỡng nghi (trong, đứng yên)
+   Vòng lưỡng nghi = nút dò yêu + vùng khóa bắt yêu */
+.bagua{position:relative;width:min(300px,86vw);height:min(300px,86vw);pointer-events:none;transition:opacity .3s,filter .3s;opacity:.92;filter:drop-shadow(0 4px 14px rgba(0,0,0,.6))}
+.bagua-layer{position:absolute;inset:0;pointer-events:none}
+.bagua-layer svg{width:100%;height:100%;display:block}
+.bagua-mid{animation:bgSpinCW 16s linear infinite;animation-play-state:paused}
+.bagua-outer{animation:bgSpinCCW 30s linear infinite;animation-play-state:paused}
+.bagua.searching .bagua-mid,.bagua.searching .bagua-outer{animation-play-state:running}
+.bagua.searching{filter:drop-shadow(0 0 14px rgba(255,214,120,.55))}
+.bagua.scan{opacity:.55}
+.bagua.scan.lock{opacity:.42}
+.bagua-pointer{opacity:0;transition:opacity .3s}
+.bagua.has-dir .bagua-pointer{opacity:1}
+.bagua.near .bagua-pointer polygon{fill:#69f0ae}
+.bagua-hit{position:absolute;left:50%;top:50%;width:28%;height:28%;transform:translate(-50%,-50%);border:none;border-radius:50%;background:transparent;padding:0;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent}
+.bagua-hit:active{background:rgba(255,230,150,.18)}
 .crosshair-ring.locked{border-color:#69f0ae;box-shadow:0 0 22px rgba(105,240,174,.9),inset 0 0 14px rgba(105,240,174,.6)}
-.bagua-disc svg{width:100%;height:100%;display:block}
-.bagua-btn:active .bagua-disc{filter:drop-shadow(0 0 10px rgba(255,210,90,.9))}
-.bagua-btn.on .bagua-disc{filter:drop-shadow(0 0 10px rgba(255,205,90,.85))}
-.bagua-btn.searching .bagua-disc{animation:baguaPulse 1.6s ease-in-out infinite}
-.bagua-btn.near .bagua-disc{animation:none;filter:drop-shadow(0 0 16px rgba(110,255,160,.95))}
+@keyframes bgSpinCW{to{transform:rotate(360deg)}}
+@keyframes bgSpinCCW{to{transform:rotate(-360deg)}}
 .bagua-label{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:4px;pointer-events:none;padding:2px 8px;border-radius:8px;background:rgba(0,0,0,.6);font-size:11px;font-weight:700;color:#ffd77a;white-space:nowrap}
-.bagua-btn.near .bagua-label{color:#8dffb4}
-@keyframes baguaPulse{0%,100%{filter:drop-shadow(0 0 8px rgba(255,205,90,.6))}50%{filter:drop-shadow(0 0 18px rgba(255,205,90,1))}}
+.bagua.near~.bagua-label{color:#8dffb4}
 @keyframes snSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 @keyframes sPulse{0%,100%{box-shadow:0 0 0 0 rgba(76,175,80,.5)}50%{box-shadow:0 0 0 12px rgba(76,175,80,0)}}
 

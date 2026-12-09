@@ -2,64 +2,134 @@
    bagua.js — Gương Bát Quái
    ★ v1.63: một thao tác duy nhất thay cho "Vào bí cảnh" + "Dò yêu"
    - Chạm gương khi ở ngoài → vào bí cảnh và bắt đầu dò yêu ngay.
-   - Trong bí cảnh, gương xoay: mũi đỏ trên viền chỉ về hướng yêu
-     khí (bùa hoặc yêu thú) so với hướng điện thoại đang nhìn.
+   - Trong bí cảnh, mũi đỏ trên mép gương chỉ về hướng yêu khí (bùa
+     hoặc yêu thú) so với hướng điện thoại đang nhìn.
    - Đi đúng hướng gương chỉ thì yêu khí tụ nhanh gấp đôi.
    - Bắt / nhặt xong, đóng bảng kết quả là gương tự dò tiếp.
    - Hết yêu thú và bùa trong khu vực → tự rời bí cảnh.
-   ★ v1.63: gương nằm giữa màn hình thay dấu cộng định tâm. Mặt gương
-     trong cùng (vòng lưỡng nghi) trong suốt, là vùng khóa bắt yêu:
-     tâm yêu thú lọt vào vòng này thì nút 🎯 sáng lên.
+   ★ v1.63: gương nằm giữa màn hình thay dấu cộng định tâm, gồm 3 vòng:
+     - Vòng 24 sơn (ngoài cùng): xoay NGƯỢC chiều kim đồng hồ khi dò yêu.
+     - Vòng bát quái (giữa): xoay THUẬN chiều kim đồng hồ khi dò yêu.
+     - Vòng lưỡng nghi (trong cùng): luôn đứng yên; chạm vào để dò yêu,
+       và là vùng khóa bắt yêu — tâm yêu thú lọt vào thì nút 🎯 sáng.
+     Ngoài lúc dò yêu, cả gương đứng yên. Mũi đỏ ở mép gương chỉ hướng
+     yêu khí khi máy có la bàn.
    ============================================================ */
 
 var BAGUA = {rot: 0, timer: null, near: false};
 var _guideHeading = 0;
 
-/* Quẻ Hậu Thiên, theo chiều kim đồng hồ từ đỉnh; vạch ghi từ trong ra ngoài */
+/* Quẻ Hậu Thiên, theo chiều kim đồng hồ từ đỉnh (Ly ở trên); vạch ghi từ trong ra ngoài */
 var BAGUA_TRIGRAMS = ['101', '000', '110', '111', '010', '001', '100', '011'];
+/* 24 sơn, theo chiều kim đồng hồ từ đỉnh (Ngọ ở trên, Tý ở dưới), vẽ bằng hình thay chữ Hán:
+   - 12 địa chi → 12 con giáp (hình bóng một màu)
+   - 8 thiên can → biểu tượng ngũ hành của can (Giáp Ất Mộc, Bính Đinh Hỏa, Canh Tân Kim, Nhâm Quý Thủy)
+   - 4 quẻ góc (Càn Khôn Cấn Tốn) → sao bốn cánh */
+var BAGUA_24 = [
+  {e:'🐎'}, {i:'HOA'}, {e:'🐐'}, {i:'STAR'}, {e:'🐒'}, {i:'KIM'}, {e:'🐓'}, {i:'KIM'},
+  {e:'🐕'}, {i:'STAR'}, {e:'🐖'}, {i:'THUY'}, {e:'🐀'}, {i:'THUY'}, {e:'🐃'}, {i:'STAR'},
+  {e:'🐅'}, {i:'MOC'}, {e:'🐈'}, {i:'MOC'}, {e:'🐉'}, {i:'STAR'}, {e:'🐍'}, {i:'HOA'}
+];
+/* Biểu tượng ngũ hành, vẽ quanh gốc (0,0), cỡ ~12 đơn vị */
+var BAGUA_ICONS = {
+  HOA:  {c:'#ff8a65', d:'M0,-6.5 C3,-2.5 4.8,0 4.8,2.4 A4.8,4.8 0 0,1 -4.8,2.4 C-4.8,-0.2 -2.8,-1.2 -1.6,-3.8 C-0.6,-1.6 0.6,-1.2 0,-6.5 Z'},
+  THUY: {c:'#64b5f6', d:'M0,-6.5 C2.6,-2.8 4.6,-0.2 4.6,2.1 A4.6,4.6 0 0,1 -4.6,2.1 C-4.6,-0.2 -2.6,-2.8 0,-6.5 Z'},
+  MOC:  {c:'#81c784', d:'M-5,5 C-5,-2 0,-5.8 5.5,-5.8 C5.5,0 1.8,5 -5,5 Z', vein:'M-5,5 L2.6,-2.8'},
+  KIM:  {c:'#ffd54f', d:'M-6.5,0 L-3.8,-1.1 C-2.8,-4.4 2.8,-4.4 3.8,-1.1 L6.5,0 C5.4,3.8 -5.4,3.8 -6.5,0 Z'},
+  STAR: {c:'#f6f1e1', d:'M0,-4.5 L1.2,-1.2 L4.5,0 L1.2,1.2 L0,4.5 L-1.2,1.2 L-4.5,0 L-1.2,-1.2 Z'}
+};
+var BAGUA_INK = '#f6f1e1';
 
-function baguaSvg() {
-  var s = '<svg viewBox="0 0 100 100" aria-hidden="true">'
-    + '<defs>'
-    + '<radialGradient id="bgGlass" cx="40%" cy="35%" r="70%"><stop offset="0%" stop-color="#fffbe6"/><stop offset="45%" stop-color="#e9c76a"/><stop offset="100%" stop-color="#6b4512"/></radialGradient>'
-    + '<linearGradient id="bgWood" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#9c5524"/><stop offset="100%" stop-color="#4e220a"/></linearGradient>'
-    + '</defs>';
-  function oct(r) {
-    var p = [];
-    for (var i = 0; i < 8; i++) {
-      var a = (i * 45 - 22.5 - 90) * Math.PI / 180;
-      p.push((50 + r * Math.cos(a)).toFixed(2) + ',' + (50 + r * Math.sin(a)).toFixed(2));
-    }
-    return p.join(' ');
+/* Toạ độ trên viewBox 200×200, tâm (100,100), góc 0° ở đỉnh, tăng theo chiều kim đồng hồ */
+function bgPt(r, deg) {
+  var a = (deg - 90) * Math.PI / 180;
+  return [(100 + r * Math.cos(a)).toFixed(2), (100 + r * Math.sin(a)).toFixed(2)];
+}
+function bgOct(apothem) {
+  var R = apothem / Math.cos(Math.PI / 8), p = [];
+  for (var i = 0; i < 8; i++) p.push(bgPt(R, i * 45 - 22.5).join(','));
+  return p;
+}
+
+/* Vòng ngoài: 24 sơn bằng hình con giáp + ngũ hành (không có số phương độ) */
+function baguaOuterSvg() {
+  var s = '<svg viewBox="0 0 200 200" aria-hidden="true">'
+    + '<path fill-rule="evenodd" fill="rgba(8,6,14,.62)" d="M7,100 A93,93 0 1,0 193,100 A93,93 0 1,0 7,100 Z M25,100 A75,75 0 1,0 175,100 A75,75 0 1,0 25,100 Z"/>'
+    + '<g fill="none" stroke="' + BAGUA_INK + '"><circle cx="100" cy="100" r="93" stroke-width="1.6"/><circle cx="100" cy="100" r="90" stroke-width=".6"/><circle cx="100" cy="100" r="75" stroke-width="1.2"/></g>'
+    + '<g stroke="' + BAGUA_INK + '" stroke-width=".7" opacity=".8">';
+  for (var i = 0; i < 24; i++) {
+    var p1 = bgPt(75, i * 15 + 7.5), p2 = bgPt(90, i * 15 + 7.5);
+    s += '<line x1="' + p1[0] + '" y1="' + p1[1] + '" x2="' + p2[0] + '" y2="' + p2[1] + '"/>';
   }
-  /* Khung gỗ khoét tròn ở giữa để nhìn xuyên qua vòng lưỡng nghi */
-  s += '<path fill-rule="evenodd" d="M' + oct(42).split(' ').join(' L') + ' Z M28.5,50 A21.5,21.5 0 1,0 71.5,50 A21.5,21.5 0 1,0 28.5,50 Z" fill="url(#bgWood)"/>';
-  s += '<polygon points="' + oct(42) + '" fill="none" stroke="#f1c75b" stroke-width="2.2" stroke-linejoin="round"/>';
-  s += '<polygon points="' + oct(35.5) + '" fill="none" stroke="#f1c75b" stroke-width=".8" opacity=".7"/>';
-  for (var k = 0; k < 8; k++) {
-    var code = BAGUA_TRIGRAMS[k];
-    s += '<g transform="rotate(' + (k * 45) + ' 50 50)" fill="#ffd77a">';
-    for (var l = 0; l < 3; l++) {
-      var y = 25.6 - l * 4.1;
-      if (code.charAt(l) === '1') s += '<rect x="43" y="' + y + '" width="14" height="2.4" rx=".6"/>';
-      else s += '<rect x="43" y="' + y + '" width="5.6" height="2.4" rx=".6"/><rect x="51.4" y="' + y + '" width="5.6" height="2.4" rx=".6"/>';
+  /* Bộ lọc biến emoji con giáp thành hình bóng màu ngà */
+  s += '</g><defs><filter id="bgSil" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 .965  0 0 0 0 .945  0 0 0 0 .882  0 0 0 1 0"/></filter></defs>';
+  for (var k = 0; k < 24; k++) {
+    var it = BAGUA_24[k], rot = 'rotate(' + (k * 15) + ' 100 100)';
+    if (it.e) {
+      s += '<text x="100" y="17.5" font-size="11" text-anchor="middle" dominant-baseline="central" filter="url(#bgSil)" transform="' + rot + '">' + it.e + '</text>';
+    } else {
+      var ic = BAGUA_ICONS[it.i];
+      s += '<g transform="' + rot + ' translate(100 17.5) scale(.95)"><path d="' + ic.d + '" fill="' + ic.c + '"/>'
+        + (ic.vein ? '<path d="' + ic.vein + '" stroke="rgba(8,6,14,.7)" stroke-width=".9" fill="none"/>' : '') + '</g>';
     }
-    s += '</g>';
   }
-  /* Vòng lưỡng nghi: mặt gương trong suốt, âm dương mờ làm hình nền */
-  s += '<circle cx="50" cy="50" r="21.5" fill="url(#bgGlass)" opacity=".14"/>';
-  s += '<g class="bg-taiji" opacity=".22"><circle cx="50" cy="50" r="21.5" fill="#fff"/>'
-    + '<path d="M50,28.5 A21.5,21.5 0 0,1 50,71.5 A10.75,10.75 0 0,1 50,50 A10.75,10.75 0 0,0 50,28.5 Z" fill="#3a2410"/>'
-    + '<circle cx="50" cy="39.25" r="3" fill="#fff"/><circle cx="50" cy="60.75" r="3" fill="#3a2410"/></g>';
-  s += '<path d="M33,42 A18,18 0 0,1 46,31" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".5"/>';
-  /* Mũi chỉ hướng */
-  s += '<polygon class="bg-pointer" points="50,0.8 43.5,10.5 56.5,10.5" fill="#e53935" stroke="#ffd54f" stroke-width="1.2" stroke-linejoin="round"/>';
   return s + '</svg>';
 }
 
+/* Vòng giữa: bát giác 8 quẻ */
+function baguaMidSvg() {
+  var outer = bgOct(66), outer2 = bgOct(62.5), inner = bgOct(32);
+  var s = '<svg viewBox="0 0 200 200" aria-hidden="true">'
+    + '<polygon points="' + outer.join(' ') + '" fill="rgba(8,6,14,.62)" stroke="' + BAGUA_INK + '" stroke-width="1.6" stroke-linejoin="round"/>'
+    + '<polygon points="' + outer2.join(' ') + '" fill="none" stroke="' + BAGUA_INK + '" stroke-width=".6"/>'
+    + '<polygon points="' + inner.join(' ') + '" fill="none" stroke="' + BAGUA_INK + '" stroke-width="1.2" stroke-linejoin="round"/>'
+    + '<g stroke="' + BAGUA_INK + '" stroke-width=".8">';
+  for (var i = 0; i < 8; i++) {
+    var a = inner[i].split(','), b = outer2[i].split(',');
+    s += '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '"/>';
+  }
+  s += '</g>';
+  var apos = [38.5, 47.5, 56.5], h = 6;
+  for (var k = 0; k < 8; k++) {
+    var code = BAGUA_TRIGRAMS[k];
+    s += '<g transform="rotate(' + (k * 45) + ' 100 100)" fill="' + BAGUA_INK + '">';
+    for (var l = 0; l < 3; l++) {
+      var ap = apos[l], len = 0.8284 * (ap - h / 2) - 5, x = 100 - len / 2, y = 100 - ap - h / 2;
+      if (code.charAt(l) === '1') s += '<rect x="' + x.toFixed(2) + '" y="' + y + '" width="' + len.toFixed(2) + '" height="' + h + '"/>';
+      else {
+        var half = len * 0.41;
+        s += '<rect x="' + x.toFixed(2) + '" y="' + y + '" width="' + half.toFixed(2) + '" height="' + h + '"/>'
+          + '<rect x="' + (x + len - half).toFixed(2) + '" y="' + y + '" width="' + half.toFixed(2) + '" height="' + h + '"/>';
+      }
+    }
+    s += '</g>';
+  }
+  return s + '</svg>';
+}
+
+/* Vòng trong: lưỡng nghi (âm dương) — luôn đứng yên */
+function baguaCoreSvg() {
+  return '<svg viewBox="0 0 200 200" aria-hidden="true">'
+    + '<circle cx="100" cy="100" r="28" fill="' + BAGUA_INK + '"/>'
+    + '<path d="M100,72 A28,28 0 0,0 100,128 A14,14 0 0,0 100,100 A14,14 0 0,1 100,72 Z" fill="#111018"/>'
+    + '<circle cx="100" cy="86" r="4" fill="' + BAGUA_INK + '"/><circle cx="100" cy="114" r="4" fill="#111018"/>'
+    + '<circle cx="100" cy="100" r="28.8" fill="none" stroke="' + BAGUA_INK + '" stroke-width="1.4"/>'
+    + '</svg>';
+}
+
+/* Mũi đỏ chỉ hướng yêu khí, nằm ở mép ngoài gương */
+function baguaPointerSvg() {
+  return '<svg viewBox="0 0 200 200" aria-hidden="true">'
+    + '<polygon points="100,0.5 94,9 106,9" fill="#e53935" stroke="#ffd54f" stroke-width="1" stroke-linejoin="round"/>'
+    + '</svg>';
+}
+
 function baguaInit() {
-  var d = document.getElementById('bagua-disc');
-  if (d && !d.firstChild) d.innerHTML = baguaSvg();
+  var parts = {'bagua-outer': baguaOuterSvg, 'bagua-mid': baguaMidSvg, 'bagua-core': baguaCoreSvg, 'bagua-pointer': baguaPointerSvg};
+  for (var id in parts) {
+    var el = document.getElementById(id);
+    if (el && !el.firstChild) el.innerHTML = parts[id]();
+  }
   baguaRefresh();
 }
 
@@ -79,40 +149,34 @@ function baguaTargetDiff() {
   return shortestAngleDelta(target - _globalHeading);
 }
 
+/* Chỉ mũi đỏ xoay theo hướng yêu khí; vòng bát quái / 24 sơn xoay bằng CSS khi dò yêu */
 function baguaTick() {
-  var disc = document.getElementById('bagua-disc');
-  var btn = document.getElementById('bagua-btn');
-  if (!disc || !btn) return;
-  var want, diff = null;
-  if (!_compassOn || _state === 'idle' || _state === 'result') {
-    want = 0;
-  } else {
-    diff = baguaTargetDiff();
-    if (diff !== null) want = diff;
-    else if (_state === 'searching') want = BAGUA.rot + 9; /* không có la bàn: quay dò */
-    else want = 0;
+  var ptr = document.getElementById('bagua-pointer');
+  var box = document.getElementById('bagua-btn');
+  if (!ptr || !box) return;
+  var diff = (_compassOn && _state !== 'idle') ? baguaTargetDiff() : null;
+  if (diff !== null) {
+    var cur = ((BAGUA.rot % 360) + 360) % 360;
+    BAGUA.rot += shortestAngleDelta(diff - cur) * 0.3;
+    ptr.style.transform = 'rotate(' + BAGUA.rot.toFixed(1) + 'deg)';
   }
-  var cur = ((BAGUA.rot % 360) + 360) % 360;
-  var step = shortestAngleDelta(want - cur);
-  BAGUA.rot += (_state === 'searching' && diff === null && _compassOn) ? 9 : step * 0.3;
-  disc.style.transform = 'rotate(' + BAGUA.rot.toFixed(1) + 'deg)';
+  box.classList.toggle('has-dir', diff !== null);
   BAGUA.near = diff !== null && Math.abs(diff) <= 20;
-  btn.classList.toggle('near', BAGUA.near);
-  btn.classList.toggle('lock', typeof crosshairLocked !== 'undefined' && crosshairLocked);
+  box.classList.toggle('near', BAGUA.near);
+  box.classList.toggle('lock', typeof crosshairLocked !== 'undefined' && crosshairLocked);
 }
 
 function baguaRefresh() {
-  var btn = document.getElementById('bagua-btn');
+  var box = document.getElementById('bagua-btn');
   var lbl = document.getElementById('bagua-label');
   var on = typeof _compassOn !== 'undefined' && _compassOn;
-  if (btn) {
-    btn.classList.toggle('on', on);
-    btn.classList.toggle('searching', on && _state === 'searching');
-    btn.classList.toggle('scan', on && (_state === 'scanning' || _state === 'detected'));
-    btn.title = on ? 'Gương bát quái — đang trong bí cảnh' : 'Gương bát quái — chạm để vào bí cảnh';
+  if (box) {
+    box.classList.toggle('on', on);
+    box.classList.toggle('searching', on && _state === 'searching');
+    box.classList.toggle('scan', on && (_state === 'scanning' || _state === 'detected'));
   }
   if (lbl) {
-    lbl.textContent = !on ? 'Vào bí cảnh'
+    lbl.textContent = !on ? 'Chạm lưỡng nghi để dò yêu'
       : _state === 'searching' ? 'Dò yêu khí…'
       : (_state === 'scanning' || _state === 'detected') ? 'Yêu ở gần!'
       : 'Dò tiếp';
@@ -121,9 +185,9 @@ function baguaRefresh() {
   if (!on && BAGUA.timer) {
     clearInterval(BAGUA.timer); BAGUA.timer = null;
     BAGUA.rot = 0;
-    var disc = document.getElementById('bagua-disc');
-    if (disc) disc.style.transform = '';
-    if (btn) btn.classList.remove('near');
+    var ptr = document.getElementById('bagua-pointer');
+    if (ptr) ptr.style.transform = '';
+    if (box) box.classList.remove('near', 'has-dir', 'lock');
   }
 }
 
