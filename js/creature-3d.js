@@ -1550,7 +1550,7 @@ function mountCreature3D(stage) {
     var id = Number(stage.getAttribute('data-creature-3d'));
     var creature = CREATURE_DB.find(function(entry) { return entry.id === id; }) || CREATURE_DB[0];
     var ea = (stage.getAttribute('data-eye') || '').split('|');
-    var eye = ea.length === 3 ? {t:Number(ea[0]), iris:ea[1], motif:ea[2]} : null;
+    var eye = ea.length === 4 ? {t:Number(ea[0]), iris:ea[1], iris2:ea[2], v:Number(ea[3])} : null;
     var model = buildCreature3DModel(creature, {eye:eye});
     var ctx = canvas.getContext('2d');
     var instance = {
@@ -1716,6 +1716,14 @@ function updateInstance(inst, now) {
     if (o.userData.open) {
       var et = t < inst.happyUntil ? o.userData.happy : eyeY < 0.4 ? o.userData.closed : o.userData.open;
       if (o.material.map !== et) o.material.map = et;
+      if (o.userData.layers) {
+        var openNow = et === o.userData.open;
+        o.userData.layers[0].visible = o.userData.layers[1].visible = openNow;
+        /* Mắt Thần: đồng tử nhìn theo con trỏ / ngón tay */
+        var pp = o.userData.pupil, dv = pp.userData.dir;
+        _eyeLook.set(dv.x + inst.lookX * 0.07, dv.y - inst.lookY * 0.06, dv.z).normalize();
+        pp.quaternion.setFromUnitVectors(_eyeFwd, _eyeLook);
+      }
     } else o.scale.y = eyeY;
   }
   updateMoodProps(m, t);
@@ -1723,6 +1731,7 @@ function updateInstance(inst, now) {
   updateParticles(m.particles, t, dt, reduced ? 0 : (t < inst.burstUntil ? 3 : 1));
 }
 
+var _eyeLook = window.THREE ? new THREE.Vector3() : null, _eyeFwd = window.THREE ? new THREE.Vector3(0, 0, 1) : null;
 function easeInOut(x) { return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; }
 
 function updateParticles(P, t, dt, speed) {

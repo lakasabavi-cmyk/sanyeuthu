@@ -2,12 +2,13 @@
    THÚ BÔNG VẢI VỤN — 15 linh thú (v1.61)
    - Mỗi linh thú ghép từ mảnh vải: caro, chấm bi, sọc, sao, tim,
      kẻ ô, nỉ trơn, satin vàng + đường chỉ khâu
-   - Mắt chibi kiểu hộp mù (bốc ngẫu nhiên — xem eyebox.js), 5 bậc:
-     0 Cúc Áo      : mắt cúc áo đen bóng
-     1 Tròng Ngọc  : tròng màu, 2 đốm sáng
-     2 Lấp Lánh    : + mi cong, tia lấp lánh 4 cánh, viền chỉ khâu
-     3 Ấn Ngũ Hành : + ấn ngũ hành trong đồng tử
-     4 Kim Quang   : + viền tròng vàng, kim tuyến, ánh hào quang
+   - Mắt chibi kiểu hộp mù (bốc ngẫu nhiên — xem eyebox.js), 6 bậc:
+     0 Thường      : mắt in tròn 1 chấm sáng, hoặc mắt hí lờ đờ
+     1 Khá         : chấm sáng đôi, viền đậm
+     2 Tốt         : oval dọc long lanh, tròng ombré + vệt sáng đáy
+     3 Hiếm        : chấm sáng hình hoạ tiết theo hệ, kim tuyến nhẹ
+     4 Huyền Thoại : tròng hai màu — galaxy, đồng tử sao hoặc tim
+     5 Thần        : phát sáng + hoạ tiết hệ + đồng tử nhìn theo ngón tay
    Nạp sau creature-3d.js (dùng các hàm dựng hình chung ở đó)
    ============================================================ */
 for (var _fi = 1; _fi <= 15; _fi++) FABRIC_IDS[_fi] = true;
@@ -36,7 +37,7 @@ var FAB_SPECS = {
 };
 
 var _V = function(a) { return a.isVector3 ? a.clone() : new THREE.Vector3(a[0], a[1], a[2]); };
-var _UP = new THREE.Vector3(0, 1, 0), _FWD = new THREE.Vector3(0, 0, 1);
+var _UP = window.THREE ? new THREE.Vector3(0, 1, 0) : null, _FWD = window.THREE ? new THREE.Vector3(0, 0, 1) : null;
 
 
 /* ---------------- Chất liệu ---------------- */
@@ -325,11 +326,11 @@ function eyeSpark(g, x, y, r, col) {
   g.quadraticCurveTo(x - r * 0.14, y - r * 0.14, x, y - r);
   g.fill();
 }
-function eyeMotif(g, el, x, y, r) {
+function eyeMotif(g, el, x, y, r, col) {
   g.save();
   g.translate(x, y);
-  g.fillStyle = 'rgba(255,255,255,0.85)';
-  g.strokeStyle = 'rgba(255,255,255,0.85)';
+  g.fillStyle = col || 'rgba(255,255,255,0.85)';
+  g.strokeStyle = col || 'rgba(255,255,255,0.85)';
   g.lineWidth = r * 0.28;
   g.lineCap = 'round';
   if (el === 'KIM') fabricStar(g, 0, 0, r);
@@ -368,126 +369,205 @@ function eyeLashes(g, cx, cy, rx, ry, side, s, n) {
     g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo((x0 + x1) / 2 + side * s * 0.02, (y0 + y1) / 2, x1, y1 - s * 0.01); g.stroke();
   }
 }
-function drawEye(g, s, st, side, iris, el, state) {
-  var cx = s * 0.5, cy = s * 0.52, ink = '#2A1B22';
-  var rx = s * (st === 0 ? 0.25 : 0.32), ry = s * (st === 0 ? 0.29 : 0.38);
-  g.lineCap = 'round';
-  g.lineJoin = 'round';
+/* Mắt hộp mù — E = {t: bậc 0..5, iris, iris2, v: biến thể, el: hệ}
+   layer: 'all' (mắt thường) | 'base' | 'pupil' | 'shine' (3 lớp của mắt Thần) */
+function eyeEllipse(g, x, y, rx, ry) { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); }
+function eyeIrisGrad(g, E, ix, iy, irx, iry, k) {
+  var gr = g.createLinearGradient(0, iy - iry, 0, iy + iry), two = E.t >= 4;
+  gr.addColorStop(0, shadeHex(two ? E.iris2 : E.iris, 0.3 * (k || 1)));
+  gr.addColorStop(0.5, shadeHex(two ? E.iris2 : E.iris, 0.85));
+  gr.addColorStop(two ? 0.62 : 0.55, shadeHex(E.iris, 0.9));
+  gr.addColorStop(1, shadeHex(E.iris, 1.5));
+  return gr;
+}
+function eyeBottomGlow(g, ix, iy, irx, iry, a) {
+  var gr = g.createRadialGradient(ix, iy + iry * 0.6, 0, ix, iy + iry * 0.6, irx * 0.95);
+  gr.addColorStop(0, 'rgba(255,255,235,' + a + ')');
+  gr.addColorStop(1, 'rgba(255,255,235,0)');
+  g.fillStyle = gr;
+  eyeEllipse(g, ix, iy, irx, iry); g.fill();
+}
+function eyeGalaxy(g, E, ix, iy, irx, iry) {
+  g.save();
+  eyeEllipse(g, ix, iy, irx, iry); g.clip();
+  var gr = g.createLinearGradient(0, iy - iry, 0, iy + iry);
+  gr.addColorStop(0, '#120A2E'); gr.addColorStop(0.55, shadeHex(E.iris2, 0.55)); gr.addColorStop(1, shadeHex(E.iris, 1.1));
+  g.fillStyle = gr; g.fillRect(ix - irx, iy - iry, irx * 2, iry * 2);
+  [[-0.35, 0.15, E.iris, 0.55], [0.3, -0.2, E.iris2, 0.5], [0.05, 0.5, '#ffffff', 0.25]].forEach(function(n) {
+    var r = g.createRadialGradient(ix + n[0] * irx, iy + n[1] * iry, 0, ix + n[0] * irx, iy + n[1] * iry, irx * 0.7);
+    var c = new THREE.Color(n[2]);
+    r.addColorStop(0, 'rgba(' + Math.round(c.r * 255) + ',' + Math.round(c.g * 255) + ',' + Math.round(c.b * 255) + ',' + n[3] + ')');
+    r.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = r; g.fillRect(ix - irx, iy - iry, irx * 2, iry * 2);
+  });
+  for (var i = 0; i < 26; i++) {
+    var a = i * 2.39996, rr = Math.sqrt((i + 0.5) / 26);
+    g.fillStyle = i % 4 ? 'rgba(255,255,255,0.85)' : 'rgba(255,236,170,0.95)';
+    g.beginPath(); g.arc(ix + Math.cos(a) * irx * rr * 0.92, iy + Math.sin(a) * iry * rr * 0.92, 1 + (i % 3), 0, Math.PI * 2); g.fill();
+  }
+  g.restore();
+}
+function eyeStarPupil(g, x, y, r) {
+  g.beginPath();
+  for (var i = 0; i < 10; i++) {
+    var a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.5 : r;
+    g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+  }
+  g.closePath(); g.fill();
+}
+function eyeGlitter(g, ix, iy, irx, iry, n, s) {
+  for (var i = 0; i < n; i++) {
+    var a = i * 2.39996 + 0.7, rr = 0.3 + (i * 0.37 % 0.6);
+    g.fillStyle = i % 3 ? 'rgba(255,240,170,0.95)' : '#ffffff';
+    g.beginPath(); g.arc(ix + Math.cos(a) * irx * rr, iy + Math.sin(a) * iry * rr, s * (0.006 + (i % 3) * 0.003), 0, Math.PI * 2); g.fill();
+  }
+}
+function drawEye(g, s, E, side, state, layer) {
+  var t = E.t, cx = s * 0.5, cy = s * 0.52, ink = '#2A1B22';
+  layer = layer || 'all';
+  var all = layer === 'all', base = all || layer === 'base', pupilL = all || layer === 'pupil', shine = all || layer === 'shine';
+  var rx, ry;
+  if (t === 0) { rx = s * 0.22; ry = s * 0.24; }
+  else if (t === 1) { rx = s * 0.27; ry = s * 0.3; }
+  else { rx = s * 0.29; ry = s * 0.38; }
+  g.lineCap = 'round'; g.lineJoin = 'round';
+
+  /* Nhắm / cười */
   if (state !== 'open') {
-    g.strokeStyle = ink;
-    g.lineWidth = s * 0.06;
+    if (!base) return;
+    g.strokeStyle = ink; g.lineWidth = s * 0.06;
     g.beginPath();
     if (state === 'closed') g.arc(cx, cy - ry * 0.5, rx * 0.95, Math.PI * 0.18, Math.PI * 0.82);
     else g.arc(cx, cy + ry * 0.65, rx * 0.9, Math.PI * 1.18, Math.PI * 1.82);
     g.stroke();
-    if (st >= 2) {
-      var ex = cx + side * rx * 0.9 * Math.cos(Math.PI * 0.18), ey = state === 'closed' ? cy - ry * 0.5 + rx * 0.95 * Math.sin(Math.PI * 0.18) : cy + ry * 0.65 - rx * 0.9 * Math.sin(Math.PI * 0.18);
+    if (t >= 2) {
+      var ex = cx + side * rx * 0.9 * Math.cos(Math.PI * 0.18);
+      var ey = state === 'closed' ? cy - ry * 0.5 + rx * 0.95 * Math.sin(Math.PI * 0.18) : cy + ry * 0.65 - rx * 0.9 * Math.sin(Math.PI * 0.18);
       g.lineWidth = s * 0.03;
       g.beginPath(); g.moveTo(ex, ey); g.lineTo(ex + side * s * 0.09, ey + (state === 'closed' ? s * 0.02 : -s * 0.05)); g.stroke();
     }
     return;
   }
-  var gr, i;
-  if (st >= 4) {
-    gr = g.createRadialGradient(cx, cy, rx * 0.8, cx, cy, rx * 1.55);
-    gr.addColorStop(0, 'rgba(255,214,90,0.75)');
-    gr.addColorStop(1, 'rgba(255,214,90,0)');
-    g.fillStyle = gr;
-    g.beginPath(); g.ellipse(cx, cy, rx * 1.55, ry * 1.4, 0, 0, Math.PI * 2); g.fill();
-  }
-  if (st === 0) {
-    /* Mắt cúc áo đen bóng */
-    gr = g.createRadialGradient(cx - rx * 0.3, cy - ry * 0.35, rx * 0.1, cx, cy, rx * 1.05);
-    gr.addColorStop(0, '#5E4E66');
-    gr.addColorStop(0.4, '#23171F');
-    gr.addColorStop(1, '#0D080B');
-    g.fillStyle = gr;
-    g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); g.fill();
-    g.fillStyle = '#fff';
-    g.beginPath(); g.ellipse(cx - rx * 0.32, cy - ry * 0.36, rx * 0.3, ry * 0.22, -0.5, 0, Math.PI * 2); g.fill();
-    g.beginPath(); g.arc(cx + rx * 0.38, cy + ry * 0.38, rx * 0.11, 0, Math.PI * 2); g.fill();
+
+  /* 0 — Thường: mắt in tròn 1 chấm sáng, hoặc mắt hí lờ đờ */
+  if (t === 0) {
+    if (E.v === 1) {
+      g.save();
+      g.beginPath(); g.rect(0, cy - ry * 0.05, s, s); g.clip();
+      g.fillStyle = shadeHex(E.iris, 0.22); eyeEllipse(g, cx, cy, rx, ry); g.fill();
+      g.fillStyle = '#fff'; g.beginPath(); g.arc(cx - rx * 0.35, cy + ry * 0.2, rx * 0.13, 0, Math.PI * 2); g.fill();
+      g.restore();
+      g.strokeStyle = ink; g.lineWidth = s * 0.05;
+      g.beginPath(); g.moveTo(cx - rx * 1.1, cy - ry * 0.05); g.lineTo(cx + rx * 1.1, cy - ry * 0.05); g.stroke();
+    } else {
+      g.fillStyle = shadeHex(E.iris, 0.22); eyeEllipse(g, cx, cy, rx, ry); g.fill();
+      g.fillStyle = '#fff'; g.beginPath(); g.arc(cx - rx * 0.35, cy - ry * 0.35, rx * 0.2, 0, Math.PI * 2); g.fill();
+    }
     return;
   }
-  /* Viền chỉ khâu quanh mắt */
-  if (st >= 2) {
-    g.strokeStyle = ink;
-    g.lineWidth = s * 0.016;
-    g.setLineDash([s * 0.035, s * 0.028]);
-    g.beginPath(); g.ellipse(cx, cy, rx * 1.18, ry * 1.13, 0, 0, Math.PI * 2); g.stroke();
-    g.setLineDash([]);
+
+  /* 1 — Khá: chấm sáng đôi, viền đậm */
+  if (t === 1) {
+    g.fillStyle = '#fff'; eyeEllipse(g, cx, cy, rx, ry); g.fill();
+    g.fillStyle = shadeHex(E.iris, 0.6); eyeEllipse(g, cx, cy + ry * 0.04, rx * 0.84, ry * 0.86); g.fill();
+    g.fillStyle = shadeHex(E.iris, 0.15); eyeEllipse(g, cx, cy + ry * 0.04, rx * 0.44, ry * 0.48); g.fill();
+    g.strokeStyle = ink; g.lineWidth = s * 0.045; eyeEllipse(g, cx, cy, rx, ry); g.stroke();
+    g.fillStyle = '#fff';
+    eyeEllipse(g, cx - rx * 0.3, cy - ry * 0.32, rx * 0.24, ry * 0.2); g.fill();
+    g.beginPath(); g.arc(cx + rx * 0.34, cy + ry * 0.36, rx * 0.11, 0, Math.PI * 2); g.fill();
+    return;
   }
-  /* Lòng trắng */
-  g.fillStyle = '#FFFFFF';
-  g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); g.fill();
-  /* Tròng: tối trên, sáng dần xuống dưới */
-  var ix = cx, iy = cy + ry * 0.05, irx = rx * 0.86, iry = ry * 0.88;
-  gr = g.createLinearGradient(0, iy - iry, 0, iy + iry);
-  gr.addColorStop(0, shadeHex(iris, 0.32));
-  gr.addColorStop(0.45, shadeHex(iris, 0.85));
-  gr.addColorStop(1, shadeHex(iris, 1.45));
-  g.fillStyle = gr;
-  g.beginPath(); g.ellipse(ix, iy, irx, iry, 0, 0, Math.PI * 2); g.fill();
-  gr = g.createRadialGradient(ix, iy + iry * 0.55, 0, ix, iy + iry * 0.55, irx * 0.9);
-  gr.addColorStop(0, 'rgba(255,255,230,0.55)');
-  gr.addColorStop(1, 'rgba(255,255,230,0)');
-  g.fillStyle = gr;
-  g.beginPath(); g.ellipse(ix, iy, irx, iry, 0, 0, Math.PI * 2); g.fill();
-  /* Viền tròng vàng */
-  if (st >= 4) {
-    g.strokeStyle = '#F6C64A';
-    g.lineWidth = s * 0.024;
-    g.beginPath(); g.ellipse(ix, iy, irx * 0.97, iry * 0.97, 0, 0, Math.PI * 2); g.stroke();
-  }
-  /* Đồng tử */
-  g.fillStyle = shadeHex(iris, 0.16);
-  g.beginPath(); g.ellipse(ix, iy - iry * 0.02, irx * 0.46, iry * 0.52, 0, 0, Math.PI * 2); g.fill();
-  if (st >= 3) eyeMotif(g, el, ix, iy + iry * 0.08, irx * 0.24);
-  /* Mí trên đậm */
-  g.strokeStyle = ink;
-  g.lineWidth = s * 0.04;
-  g.beginPath(); g.ellipse(cx, cy, rx * 0.99, ry * 0.99, 0, Math.PI * 1.08, Math.PI * 1.92); g.stroke();
-  g.lineWidth = s * 0.014;
-  g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); g.stroke();
-  if (st >= 2) eyeLashes(g, cx, cy, rx, ry, side, s, 3);
-  /* Đốm sáng — cùng phía ánh đèn ở cả hai mắt */
-  g.fillStyle = '#fff';
-  g.beginPath(); g.ellipse(cx - rx * 0.3, cy - ry * 0.34, rx * 0.24, ry * 0.18, -0.4, 0, Math.PI * 2); g.fill();
-  g.beginPath(); g.arc(cx + rx * 0.36, cy + ry * 0.4, rx * 0.09, 0, Math.PI * 2); g.fill();
-  if (st >= 2) eyeSpark(g, cx + rx * 0.2, cy - ry * 0.12, rx * 0.3);
-  if (st >= 3) {
-    eyeSpark(g, cx - rx * 0.32, cy + ry * 0.3, rx * 0.13);
-    g.beginPath(); g.arc(cx + rx * 0.42, cy - ry * 0.45, rx * 0.05, 0, Math.PI * 2); g.fill();
-  }
-  if (st >= 4) {
-    for (i = 0; i < 14; i++) {
-      var a = i * 2.39996, rr = (0.25 + (i * 0.37 % 0.6)) ;
-      g.fillStyle = i % 3 ? 'rgba(255,240,170,0.95)' : '#ffffff';
-      g.beginPath(); g.arc(ix + Math.cos(a) * irx * rr, iy + Math.sin(a) * iry * rr, s * (0.006 + (i % 3) * 0.003), 0, Math.PI * 2); g.fill();
+
+  var ix = cx, iy = cy + ry * 0.05, irx = rx * 0.86, iry = ry * 0.88, gr;
+
+  /* Lớp nền: hào quang, viền chỉ, lòng trắng, tròng */
+  if (base) {
+    if (t === 5) {
+      gr = g.createRadialGradient(cx, cy, rx * 0.8, cx, cy, rx * 1.6);
+      gr.addColorStop(0, 'rgba(' + new THREE.Color(E.iris2).toArray().map(function(v) { return Math.round(v * 255); }).join(',') + ',0.85)');
+      gr.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = gr; eyeEllipse(g, cx, cy, rx * 1.6, ry * 1.42); g.fill();
     }
-    eyeSpark(g, cx + side * rx * 1.25, cy - ry * 1.0, rx * 0.22, '#FFE38A');
+    g.strokeStyle = ink; g.lineWidth = s * 0.016;
+    g.setLineDash([s * 0.035, s * 0.028]);
+    eyeEllipse(g, cx, cy, rx * 1.18, ry * 1.13); g.stroke();
+    g.setLineDash([]);
+    g.fillStyle = '#fff'; eyeEllipse(g, cx, cy, rx, ry); g.fill();
+    if (t === 4 && E.v === 0) eyeGalaxy(g, E, ix, iy, irx, iry);
+    else {
+      g.fillStyle = eyeIrisGrad(g, E, ix, iy, irx, iry);
+      eyeEllipse(g, ix, iy, irx, iry); g.fill();
+      eyeBottomGlow(g, ix, iy, irx, iry, t >= 5 ? 0.85 : 0.6);
+    }
+    if (t >= 5) {
+      g.strokeStyle = '#F6C64A'; g.lineWidth = s * 0.022;
+      eyeEllipse(g, ix, iy, irx * 0.97, iry * 0.97); g.stroke();
+    }
+    g.strokeStyle = ink; g.lineWidth = s * 0.04;
+    g.beginPath(); g.ellipse(cx, cy, rx * 0.99, ry * 0.99, 0, Math.PI * 1.08, Math.PI * 1.92); g.stroke();
+    g.lineWidth = s * 0.014; eyeEllipse(g, cx, cy, rx, ry); g.stroke();
+    eyeLashes(g, cx, cy, rx, ry, side, s, t >= 4 ? 4 : 3);
+  }
+
+  /* Lớp đồng tử (mắt Thần: lớp này nhìn theo ngón tay) */
+  if (pupilL) {
+    g.fillStyle = shadeHex(t === 4 && E.v === 0 ? '#120A2E' : E.iris, 0.14);
+    if (t === 4 && E.v === 1) eyeStarPupil(g, ix, iy, irx * 0.5);
+    else if (t === 4 && E.v === 2) fabricHeart(g, ix, iy + iry * 0.04, irx * 0.48);
+    else if (!(t === 4 && E.v === 0)) { eyeEllipse(g, ix, iy - iry * 0.02, irx * 0.44, iry * 0.5); g.fill(); }
+    if (t >= 5) eyeMotif(g, E.el, ix, iy + iry * 0.02, irx * 0.26, '#FFE9A8');
+  }
+
+  /* Lớp ánh sáng */
+  if (shine) {
+    g.fillStyle = '#fff';
+    if (t === 3) eyeMotif(g, E.el, cx - rx * 0.3, cy - ry * 0.3, rx * 0.26, '#ffffff');
+    else { g.beginPath(); g.ellipse(cx - rx * 0.3, cy - ry * 0.34, rx * 0.24, ry * 0.18, -0.4, 0, Math.PI * 2); g.fill(); }
+    g.fillStyle = '#fff';
+    g.beginPath(); g.arc(cx + rx * 0.36, cy + ry * 0.4, rx * 0.09, 0, Math.PI * 2); g.fill();
+    if (t >= 3) {
+      eyeSpark(g, cx + rx * 0.24, cy - ry * 0.14, rx * 0.26);
+      eyeGlitter(g, ix, iy, irx, iry, t >= 4 ? 14 : 7, s);
+    }
+    if (t >= 4) eyeMotif(g, E.el, cx + rx * 0.3, cy + ry * 0.1, rx * 0.12, '#ffffff');
+    if (t >= 5) {
+      eyeSpark(g, cx + side * rx * 1.25, cy - ry * 1.0, rx * 0.24, '#FFE38A');
+      eyeSpark(g, cx - side * rx * 1.2, cy + ry * 0.95, rx * 0.14, '#FFE38A');
+    }
   }
 }
-function eyeTexture(st, side, iris, el, state) {
-  var key = ['beye', st, side, iris, el, state].join('_');
-  return sharedTexture(key, function(g, s) { drawEye(g, s, st, side, iris, el, state); }, 256);
+function eyeTexture(E, side, state, layer) {
+  var key = ['beye2', E.t, E.v, side, E.iris, E.iris2, E.el, state, layer || 'all'].join('_');
+  return sharedTexture(key, function(g, s) { drawEye(g, s, E, side, state, layer); }, 256);
+}
+function eyeDecal(B, hd, d, th, map, lift, order) {
+  var mat = new THREE.MeshBasicMaterial({map:map, transparent:true, alphaTest:0.02, depthWrite:false,
+    polygonOffset:true, polygonOffsetFactor:-2 - order, polygonOffsetUnits:-2 - order, toneMapped:B.eyeStage < 5});
+  var m = fCap(B, hd.blob, d, th, mat, {decal:true, lift:lift});
+  m.renderOrder = 2 + order;
+  return m;
 }
 function fEyes(B, hd, c) {
-  var st = B.eyeStage, eyes = [], iris = (B.eye && B.eye.iris) || c.iris || '#C9852B', el = (B.eye && B.eye.motif) || B.element;
-  var th = 0.33 * (c.eyeSize || 1);
-  var R = hd.blob.r;
+  var ey = B.eye || {}, eyes = [], R = hd.blob.r;
+  var E = {t:B.eyeStage, iris:ey.iris || c.iris || '#C9852B', iris2:ey.iris2 || '#8E5BD8', v:ey.v || 0, el:B.element};
+  var th = 0.33 * (c.eyeSize || 1), god = E.t >= 5;
   [-1, 1].forEach(function(side) {
     var x = side * 0.42 * (c.eyeSpread || 1), y = c.eyeY === undefined ? -0.06 : c.eyeY;
-    var z = Math.sqrt(Math.max(0.05, 1 - x * x - y * y));
-    var tex = {open:eyeTexture(st, side, iris, el, 'open'), closed:eyeTexture(st, side, iris, el, 'closed'), happy:eyeTexture(st, side, iris, el, 'happy')};
-    var mat = new THREE.MeshBasicMaterial({map:tex.open, transparent:true, alphaTest:0.02, depthWrite:false,
-      polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2, toneMapped:st < 4});
-    var m = fCap(B, hd.blob, [x, y, z], th, mat, {decal:true, lift:1.013});
-    m.renderOrder = 2;
-    m.userData.open = tex.open;
-    m.userData.closed = tex.closed;
-    m.userData.happy = tex.happy;
+    var z = Math.sqrt(Math.max(0.05, 1 - x * x - y * y)), d = [x, y, z];
+    var lay = god ? 'base' : 'all';
+    var m = eyeDecal(B, hd, d, th, eyeTexture(E, side, 'open', lay), 1.013, 0);
+    m.userData.open = m.material.map;
+    m.userData.closed = eyeTexture(E, side, 'closed', lay);
+    m.userData.happy = eyeTexture(E, side, 'happy', lay);
     m.userData.head = hd.head;
     m.userData.surf = new THREE.Vector3(x * R[0], y * R[1], z * R[2]);
+    if (god) {
+      var p = eyeDecal(B, hd, d, th, eyeTexture(E, side, 'open', 'pupil'), 1.0135, 1);
+      var sh = eyeDecal(B, hd, d, th, eyeTexture(E, side, 'open', 'shine'), 1.014, 2);
+      p.userData.dir = _V(d).normalize();
+      m.userData.layers = [p, sh];
+      m.userData.pupil = p;
+    }
     eyes.push(m);
   });
   return eyes;
@@ -694,8 +774,8 @@ var fabKimLong = fabBuilder(function(B) {
     var w = fWing(B, B.root, s, [s * 0.4, -0.38, -0.06], {mats:[m, m, m, m], a0:0.5, a1:1.75, len:0.52, w:0.22, rot:[0, 0.25, -0.2]});
     for (var k = 0; k < 4; k++) fBall(w, m, [s * (0.06 + k * 0.09), 0.05 + k * 0.035, 0.05], 0.08 - k * 0.006);
   });
-  var ring = fGroup(B.root, [0, -0.58, 0], [0.22, 0, 0.12]);
-  fRing(ring, fm('gold'), [0, 0, 0], 0.68, 0.028, [Math.PI / 2, 0, 0]);
+  var ring = fGroup(B.root, [0, -0.58, 0], [Math.PI / 2 - 0.22, 0, 0]);
+  fRing(ring, fm('gold'), [0, 0, 0], 0.68, 0.028);
   var tail = fGroup(B.root, [0.05, -0.85, -0.05]);
   var balls = fChain(tail, [[0.05, -0.05, 0], [-0.25, -0.28, 0.05], [-0.55, -0.45, 0.1], [-0.72, -0.72, 0.15], [-0.72, -1.0, 0.2]], 8, 0.2, 0.07,
     [fm('plaid', 0.4), fm('hearts', 0.4), fm('teal', 0.4), fm('stars', 0.4), fm('stars', 0.4), fm('ging', 0.4), fm('dots', 0.4), fm('dots', 0.4)]);
@@ -1000,8 +1080,8 @@ var fabChuTuoc = fabBuilder(function(B) {
   [-1, 1].forEach(function(s) {
     fBall(B.root, fm('teal', 0.3), [s * 0.17, -0.82, 0.22], 0.075);
   });
-  var ring = fGroup(B.root, [0, -0.47, 0], [0.25, 0, 0.1]);
-  fRing(ring, fm('gold', 0.4), [0, 0, 0], 0.55, 0.025, [Math.PI / 2, 0, 0]);
+  var ring = fGroup(B.root, [0, -0.47, 0], [Math.PI / 2 - 0.25, 0, 0]);
+  fRing(ring, fm('gold', 0.4), [0, 0, 0], 0.55, 0.025);
   return {hd:hd, yaw:0, bird:true, halo:ring};
 });
 
