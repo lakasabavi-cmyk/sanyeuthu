@@ -3,7 +3,7 @@
    ★★★ CSS RULE: KHÔNG tự ý đổi vị trí/kích thước icon, button ★★★
    ============================================================ */
 
-var APP_VERSION = '1.93';
+var APP_VERSION = '1.94';
 
 var VERSION_HISTORY = [
   {ver:'1.00',date:'2025-01-15',note:'Khởi tạo',changed:['index.html','css/style.css','js/*']},
@@ -68,6 +68,7 @@ var VERSION_HISTORY = [
 ,{ver:'1.91',date:'2026-12-09',note:'Reo quẻ: nút ☯ ở màn hình chính mở trang "Quẻ của <họ tên>". Hồ sơ thêm mục họ tên, giới tính, ngày sinh; chưa cài thì hiện hộp thoại nhắc cài đặt (Cài đặt ngay mở Hồ sơ, Để sau đóng lại). Quẻ ngày tính bằng thư viện lịch vạn niên 6tail/lunar-javascript (MIT) với gói tiếng Việt đầy đủ 803 khóa: cung mệnh Bát trạch theo năm sinh + giới tính, nhật chủ ngũ hành, can chi ngày, trực, sao, nghi kỵ, phương vị Hỷ/Phúc/Tài thần, xung sát, Bành Tổ; kết luận Cát/Bình/Hung kèm lý do và hệ may mắn để săn yêu. Có nút hôm trước, hôm nay, ngày hôm sau và chọn ngày.',changed:['js/vendor/lunar.js','js/que.js','index.html','css/style.css','js/config.js','js/ui.js','js/versions.js']}
 ,{ver:'1.92',date:'2026-12-09',note:'Bỏ biểu tượng quả cầu 🔮 trước tên game ở tiêu đề trang và màn hình đăng nhập.',changed:['index.html','js/versions.js']}
 ,{ver:'1.93',date:'2026-12-09',note:'Hồ sơ: đưa mục Thông tin reo quẻ lên trên cài đặt âm thanh. Thêm nút 🚪 cạnh nút Reo quẻ mở cửa sổ xác nhận đăng xuất. Sửa lỗi hộp thoại nhắc cài đặt reo quẻ không hiện (thiếu quy tắc hiển thị cho lớp show).',changed:['index.html','css/style.css','js/ui.js','js/versions.js']}
+,{ver:'1.94',date:'2026-12-09',note:'Đổi biểu tượng đăng xuất từ emoji cửa sang hình mũi tên ra khỏi cửa vẽ nét vàng, ở cả nút cạnh Reo quẻ và cửa sổ xác nhận.',changed:['index.html','css/style.css','js/versions.js']}
 ];
 
 console.log('🔮 PHỤC YÊU AI v' + APP_VERSION);

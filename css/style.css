@@ -2048,3 +2048,5 @@ body.toast-on .pet-ring.empty .pr-info{visibility:hidden}
 .birth-input{width:100%;box-sizing:border-box;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.25);border-radius:10px;color:#fff;padding:10px;font-size:15px;color-scheme:dark}
 .birth-save{width:100%;margin-top:14px;background:linear-gradient(135deg,#7c4dff,#4527a0);color:#fff;border:0;border-radius:12px;padding:12px;font-size:15px;font-weight:700;cursor:pointer}
 .compass-prompt.show{display:flex}
+.logout-ico{width:28px;height:28px;display:block}
+.logout-ico-lg{width:54px;height:54px;display:block;margin:0 auto}
