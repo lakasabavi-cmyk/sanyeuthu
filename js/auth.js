@@ -21,6 +21,7 @@ function applyAuthUser(user, showWelcome) {
   /* ★ v1.56: Nạp đúng dữ liệu của tài khoản này, không dùng lại đồ của người trước ★ */
   var switched = switchStateToUser(user.id);
   if (switched) {
+    if (typeof leaveRealm === 'function') leaveRealm();
     if (typeof cleanupAfterResult === 'function') cleanupAfterResult();
     _fledCreature = null;
   }
@@ -74,6 +75,7 @@ function initAuth() {
       applyAuthUser(session.user, isNewLogin);
     } else if (event === 'SIGNED_OUT') {
       _authUserId = null;
+      if (typeof leaveRealm === 'function') leaveRealm();
       if (typeof cleanupAfterResult === 'function') cleanupAfterResult();
       clearStateForLogout();
       if (!document.getElementById('screen-login').classList.contains('active')) {

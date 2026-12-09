@@ -84,6 +84,7 @@ function closeResult(){
   document.getElementById('ar-distance').style.display='none';
   if(typeof removeCreatureOnAR==='function') removeCreatureOnAR();
   if(typeof respawnFledCreature==='function') respawnFledCreature();
+  if(typeof baguaAutoContinue==='function') baguaAutoContinue();
 }
 
 function checkLevelUp(){

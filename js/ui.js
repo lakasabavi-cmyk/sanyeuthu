@@ -29,7 +29,7 @@ function showToast(m,d){
 }
 
 function showCompassPrompt(){
-  if(displayModeActive!=='camera'||_compassOn) return;
+  if(displayModeActive!=='camera'||_oriPermissionGranted) return;
   var prompt=document.getElementById('compass-prompt');
   if(prompt) prompt.classList.add('active');
 }
@@ -41,7 +41,7 @@ function closeCompassPrompt(){
 
 function enableCompassFromPrompt(){
   closeCompassPrompt();
-  if(!_compassOn) activateCompass();
+  activateCompass();
 }
 
 /* ===== HUD ===== */
@@ -86,6 +86,7 @@ function doLogout(){
         showAuthError('Đăng xuất thất bại',result.error);
         return;
       }
+      if(typeof leaveRealm==='function') leaveRealm();
       if(typeof cleanupAfterResult==='function') cleanupAfterResult();
       clearStateForLogout();
       showScreen('screen-login');
@@ -211,7 +212,7 @@ function updateCollection(){
   countEl.textContent=creatures.length+' con';
 
   if(!creatures.length){
-    grid.innerHTML='<div class="coll-empty"><div class="coll-empty-icon">🐾</div><div class="coll-empty-text">Chưa có yêu thú nào!</div><div class="coll-empty-hint">Bấm 🔍 để tìm và bắt</div></div>';
+    grid.innerHTML='<div class="coll-empty"><div class="coll-empty-icon">🐾</div><div class="coll-empty-text">Chưa có yêu thú nào!</div><div class="coll-empty-hint">Chạm gương bát quái ☯ để vào bí cảnh tìm yêu</div></div>';
     return;
   }
 
@@ -352,4 +353,4 @@ renderAR();
   }
   ['touchend', 'click'].forEach(function(t) { document.addEventListener(t, enter, true); });
 })();
-console.log('🔮 PHỤC YÊU AI v1.62');
+console.log('🔮 PHỤC YÊU AI v1.63');

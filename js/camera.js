@@ -166,7 +166,7 @@ function renderAR(){
       ctx.strokeStyle='rgba(255,255,255,0.15)';ctx.lineWidth=1;ctx.setLineDash([5,5]);
       ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cX,cY);ctx.stroke();ctx.setLineDash([]);
     }
-    document.getElementById('ar-dist-hint').textContent=crosshairLocked?'✅ Nhấn 🎯 để bắt!':'🎯 Đưa dấu + vào yêu thú';
+    document.getElementById('ar-dist-hint').textContent=crosshairLocked?'✅ Nhấn 🎯 để bắt!':'☯ Đưa yêu thú vào vòng lưỡng nghi của gương';
   }
 
   /* Crosshair */

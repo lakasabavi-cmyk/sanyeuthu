@@ -112,33 +112,36 @@ function startAreaStatusTimer() {
    ================================================================ */
 var _compassOn = false;
 
-function toggleCompass() {
-  _compassOn = !_compassOn;
-  compassActive = _compassOn;
-  var btn = document.getElementById('btn-compass');
-  if (btn) { btn.classList.toggle('active', _compassOn); btn.textContent = _compassOn ? '🧭 Rời bí cảnh' : '🧭 Vào bí cảnh'; }
-  var cs = document.getElementById('compass-status');
-  if (cs) cs.textContent = _compassOn ? '🧭 Bật' : '🧭 Tắt';
-
-  if (_compassOn) {
-    /* ★ XIN QUYỀN DeviceOrientation (iOS cần) ★ */
-    requestDeviceOrientation();
-    requestDeviceMotion();
-
-    initArea();
-    startAreaStatusTimer();
-    if (isResetDue() || hasMovedEnough()) resetArea();
-    var rem = Math.max(0, FLOW.AREA_CREATURES - (GS.area.caught + GS.area.escaped));
-    var bRem = Math.max(0, GS.area.totalBalls - GS.area.ballsTaken);
-    showToast('🧭 La bàn bật! ' + rem + ' yêu thú + ' + bRem + ' bùa.', 4000);
-  } else {
-    showToast('🧭 La bàn tắt.', 2000);
-    var asEl = document.getElementById('area-status');
-    if (asEl) asEl.remove();
-    if (_areaTimer) { clearInterval(_areaTimer); _areaTimer = null; }
-    if (_state !== 'idle') cleanupAfterResult();
-  }
+/* ★ v1.63: không còn nút Vào/Rời bí cảnh — gương bát quái tự vào khi
+   dò yêu, tự rời khi khu vực đã hết yêu thú và bùa (hoặc đăng xuất). ★ */
+function enterRealm() {
+  if (_compassOn) return;
+  _compassOn = true;
+  requestDeviceOrientation();
+  requestDeviceMotion();
+  initArea();
+  startAreaStatusTimer();
+  if (isResetDue() || hasMovedEnough()) resetArea();
+  updateRealmUI();
   saveState();
+}
+
+function leaveRealm() {
+  if (!_compassOn) return;
+  _compassOn = false;
+  var asEl = document.getElementById('area-status');
+  if (asEl) asEl.remove();
+  if (_areaTimer) { clearInterval(_areaTimer); _areaTimer = null; }
+  if (_state !== 'idle') cleanupAfterResult();
+  _fledCreature = null;
+  updateRealmUI();
+  saveState();
+}
+
+function updateRealmUI() {
+  var cs = document.getElementById('compass-status');
+  if (cs) cs.textContent = _compassOn ? '☯ Trong bí cảnh' : '☯ Ngoài bí cảnh';
+  if (typeof baguaRefresh === 'function') baguaRefresh();
 }
 
 /* ★★★ Request DeviceOrientation Permission ★★★ */
@@ -237,7 +240,8 @@ function setupOrientationListener() {
   }, true);
 }
 
-function activateCompass() { toggleCompass(); }
+/* Bật cảm biến hướng (từ hộp gợi ý sau đăng nhập) — không tự vào bí cảnh */
+function activateCompass() { requestDeviceOrientation(); requestDeviceMotion(); }
 
 /* ================================================================
    ★★★ GAME STATE MACHINE ★★★
@@ -263,33 +267,36 @@ var _orientFn = null;
 var _detectTimer = null;
 
 /* ================================================================
-   ★★★ BẤM 🔍 — Search Start ★★★
+   ★★★ GƯƠNG BÁT QUÁI — Search Start ★★★
    ================================================================ */
 function setSearchSpinning(on) {
-  var b = document.getElementById('btn-search');
-  if (b) b.classList.toggle('searching', !!on);
+  if (typeof baguaRefresh === 'function') baguaRefresh();
 }
 
 function startSearchPhase() {
-  if (_state === 'searching') { showToast('🔍 Đang tìm kiếm...'); return; }
-  if (_state === 'detected' || _state === 'scanning') {
-    cleanupAfterResult();
-    showToast('🔍 Bỏ qua, tìm lại...', 1500);
-  }
-  if (!_compassOn) { showToast('🧭 Hãy vào bí cảnh trước!', 3000); return; }
+  if (_state === 'searching') return;
+  if (_state === 'detected' || _state === 'scanning') cleanupAfterResult();
+  var entering = !_compassOn;
+  if (entering) enterRealm();
 
   initArea();
-  if (isResetDue() || hasMovedEnough()) { resetArea(); showToast('🗺️ Khu vực mới! ' + FLOW.AREA_CREATURES + ' yêu thú + ' + FLOW.AREA_BALLS + ' bùa.', 4000); return; }
+  var fresh = false;
+  if (isResetDue() || hasMovedEnough()) { resetArea(); fresh = true; }
 
   var cr = FLOW.AREA_CREATURES - (GS.area.caught + GS.area.escaped);
   var bl = GS.area.totalBalls - GS.area.ballsTaken;
   if (cr <= 0 && bl <= 0) {
     showToast('🗺️ Đã hết yêu thú và bùa trong khu vực, vui lòng chờ reset map hoặc chuyển sang khu vực khác (cách tối thiểu 50m) để tiếp tục.', 6000);
+    leaveRealm();
     return;
+  }
+  if (entering || fresh) {
+    showToast('☯ ' + (fresh ? 'Khu vực mới! ' : 'Vào bí cảnh! ') + Math.max(0, cr) + ' yêu thú + ' + Math.max(0, bl) + ' bùa. Đi theo mũi đỏ của gương để tìm.', 4500);
   }
 
   requestDeviceMotion();
   _findType = (bl > 0 && cr <= 0) ? 'ball' : (cr > 0 && bl <= 0) ? 'creature' : (Math.random() < 0.4 ? 'ball' : 'creature');
+  _guideHeading = Math.random() * 360;
   _state = 'searching';
   _moveTime = 0;
   _triggerSec = 30 + Math.random() * 90;
@@ -300,6 +307,7 @@ function startSearchPhase() {
   startMovementDetection();
   startSearchRing();
   setSearchSpinning(true);
+  updateRealmUI();
 }
 
 /* ================================================================
@@ -311,7 +319,7 @@ function showSearchOverlay() {
   el.className = 'search-overlay';
   el.id = 'search-overlay';
   el.innerHTML =
-    '<div class="so-hint" id="so-hint">Chưa thấy di chuyển, hãy di chuyển để tìm xung quanh</div>';
+    '<div class="so-hint" id="so-hint">Hãy di chuyển theo hướng gương bát quái chỉ để tìm yêu</div>';
   document.getElementById('screen-ar').appendChild(el);
 }
 
@@ -364,12 +372,15 @@ function startMovementDetection() {
     }
 
     var moving = movingGyro || movingAcc;
-    if (moving && _lastMotionTs > 0) _moveTime += Math.min(0.5, (now - _lastMotionTs) / 1000);
+    if (moving && _lastMotionTs > 0) _moveTime += Math.min(0.5, (now - _lastMotionTs) / 1000) * (typeof baguaMoveFactor === 'function' ? baguaMoveFactor() : 1);
     _lastMotionTs = now;
 
     var hint = document.getElementById('so-hint');
     if (hint && !document.body.classList.contains('toast-on')) {
-      hint.textContent = moving ? 'Đang di chuyển, tiếp tục tìm xung quanh...' : 'Chưa thấy di chuyển, hãy di chuyển để tìm xung quanh';
+      var off = typeof baguaMoveFactor === 'function' && baguaMoveFactor() < 1;
+      hint.textContent = !moving ? 'Hãy di chuyển theo hướng gương bát quái chỉ để tìm yêu'
+        : off ? 'Yêu khí yếu dần… quay về hướng mũi đỏ của gương'
+        : 'Yêu khí đang mạnh lên, tiếp tục đi theo gương...';
     }
 
     if (_moveTime >= _triggerSec) triggerDetection();
@@ -437,13 +448,14 @@ function startScanning() {
 
   if (_findType === 'creature') spawnCreatureItem();
   else spawnBallItem();
+  updateRealmUI();
 
   startOrientationTracking();
   var txt = _findType === 'ball' ? 'bùa' : 'yêu thú';
-  if (displayModeActive === 'screen') showToast('Phát hiện ' + txt + '!', 4000);
+  if (displayModeActive === 'screen') showToast('☯ Gương rung lên — phát hiện ' + txt + '!', 4000);
   else {
     if (ring) ring.classList.add('detected');
-    showToast('Phát hiện ' + txt + ', di chuyển camera theo hướng mũi tên', 5000);
+    showToast('☯ Gương rung lên — ' + txt + ' ở rất gần, xoay camera theo mũi đỏ của gương', 5000);
   }
 }
 
@@ -470,8 +482,9 @@ function spawnCreatureItem(existingCreature) {
     + '<div class="ac-ground" aria-hidden="true"></div>';
 
   document.getElementById('screen-ar').appendChild(overlay);
-  _lockedHeading = getBearing(playerLat, playerLng, creature.lat, creature.lng);
-  if (existingCreature) _lockedHeading = (_lockedHeading + 90 + Math.random() * 180) % 360;
+  /* Yêu thú ở đúng hướng gương bát quái đã chỉ; trốn thì sang hướng khác */
+  _lockedHeading = existingCreature ? (_guideHeading + 90 + Math.random() * 180) % 360 : _guideHeading;
+  _guideHeading = _lockedHeading;
   _lockedPitch = randomItemPitch();
 
   /* ★ Không còn hàng advantage riêng — gộp vào ball buttons ★ */
@@ -529,7 +542,7 @@ function spawnBallItem() {
     + '<div class="bp-name" style="color:' + ball.color + '">' + ball.icon + ' ' + ball.name + '</div>'
     + '<div class="ac-ground" aria-hidden="true"></div>';
   document.getElementById('screen-ar').appendChild(overlay);
-  _lockedHeading = Math.random() * 360;
+  _lockedHeading = _guideHeading;
   _lockedPitch = randomItemPitch();
   showSearchOverlay();
   setBallHint(false);
@@ -598,11 +611,14 @@ function startOrientationTracking() {
       var centerX = ringRect ? ringRect.left + ringRect.width / 2 : screenWidth / 2;
       var centerY = ringRect ? ringRect.top + ringRect.height / 2 : screenHeight / 2;
       var screenOffset = Math.sqrt(Math.pow(targetX - centerX, 2) + Math.pow(targetY - centerY, 2));
+      /* ☯ Vùng khóa = vòng lưỡng nghi của gương bát quái */
+      var lockPx = ringRect && ringRect.width ? ringRect.width / 2 : CONFIG.CROSSHAIR_LOCK_PX;
       creatureOnScreen = visible;
-      crosshairLocked = visible && screenOffset <= CONFIG.CROSSHAIR_LOCK_PX;
+      crosshairLocked = visible && screenOffset <= lockPx;
       currentAccuracy = crosshairLocked
-        ? Math.max(0.5, 1 - screenOffset / (CONFIG.CROSSHAIR_LOCK_PX * 2))
-        : Math.max(0, 1 - screenOffset / (CONFIG.CROSSHAIR_LOCK_PX * 3));
+        ? Math.max(0.5, 1 - screenOffset / (lockPx * 2))
+        : Math.max(0, 1 - screenOffset / (lockPx * 3));
+      if (ringEl) ringEl.classList.toggle('locked', crosshairLocked);
       var capBtn = document.getElementById('capture-btn');
       if (capBtn) {
         if (crosshairLocked) capBtn.classList.remove('disabled');
@@ -648,6 +664,8 @@ function showItemAtScreenCenter() {
     creatureOnScreen = true;
     crosshairLocked = true;
     currentAccuracy = 1;
+    var ringC = document.getElementById('crosshair-ring');
+    if (ringC) ringC.classList.add('locked');
     var capBtn = document.getElementById('capture-btn');
     if (capBtn) capBtn.classList.remove('disabled');
   } else {
@@ -661,9 +679,9 @@ function setBallHint(found) {
   if (found) {
     var ball = BALLS[GS._pendingBall];
     var el = ball ? ball.name.replace(/^Bùa\s+/, '') : '';
-    hint.textContent = 'Phát hiện bùa hệ ' + el + ', nhấn vào bùa để nhặt';
+    hint.textContent = 'Phát hiện bùa hệ ' + el + ', chạm gương bát quái hoặc vào bùa để nhặt';
   } else {
-    hint.textContent = 'Chưa thấy di chuyển, hãy di chuyển để tìm xung quanh';
+    hint.textContent = 'Hãy di chuyển theo hướng gương bát quái chỉ để tìm yêu';
   }
 }
 
@@ -746,9 +764,10 @@ function cleanupAfterResult() {
   setSearchSpinning(false); stopOrientationTracking(); stopSearchRing();
   removeSearchOverlay(); removeRotationGuide(); removeItemFromAR();
   var ring = document.getElementById('crosshair-ring');
-  if (ring) { ring.style.borderColor = ''; ring.style.boxShadow = ''; }
+  if (ring) { ring.style.borderColor = ''; ring.style.boxShadow = ''; ring.classList.remove('locked'); }
   var pulse = document.getElementById('crosshair-pulse');
   if (pulse) pulse.style.borderColor = '';
+  updateRealmUI();
 }
 
 function removeItemFromAR() {
@@ -759,6 +778,8 @@ function removeItemFromAR() {
   var capBtn = document.getElementById('capture-btn');
   if (capBtn) capBtn.classList.add('disabled');
   creatureOnScreen = false; crosshairLocked = false;
+  var ringL = document.getElementById('crosshair-ring');
+  if (ringL) ringL.classList.remove('locked');
 }
 
 function removeCreatureOnAR() { removeItemFromAR(); }
@@ -793,7 +814,7 @@ function onCaptureFail(creature) {
   GS.area.escaped++;
   cleanupAfterResult();
   saveState(); updateAreaStatus();
-  showToast('💔 Yêu thú đã chạy thoát! Bấm 🔍 để tìm tiếp.', 4000);
+  showToast('💔 Yêu thú đã chạy thoát! Gương bát quái sẽ dò tiếp.', 4000);
   setTimeout(function() {
     if (isAreaExhausted() && isBallAreaExhausted()) setTimeout(showAreaExhausted, 1500);
   }, 2000);
@@ -810,6 +831,7 @@ function respawnFledCreature() {
   _state = 'scanning';
   spawnCreatureItem(creature);
   startOrientationTracking();
+  updateRealmUI();
   showToast('👀 Yêu thú xuất hiện ở hướng khác, hãy tìm lại!', 4000);
 }
 
@@ -817,6 +839,7 @@ function respawnFledCreature() {
    ★★★ HẾT KHU VỰC ★★★
    ================================================================ */
 function showAreaExhausted() {
+  leaveRealm();
   var m = document.getElementById('result-modal');
   if (!m) return;
   document.getElementById('result-icon').innerHTML = '🗺️';

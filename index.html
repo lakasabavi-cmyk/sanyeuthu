@@ -36,7 +36,7 @@
       <button class="btn btn-primary" onclick="handleRegister()">Tạo tài khoản</button>
       <div class="toggle-text">Đã có tài khoản? <a onclick="toggleRegister()">Đăng nhập</a></div>
     </div>
-    <div class="login-version">v1.62</div>
+    <div class="login-version">v1.63</div>
   </div>
 </div>
 
@@ -45,11 +45,14 @@
   <video id="camera-feed" autoplay playsinline muted></video>
   <canvas id="ar-canvas"></canvas>
 
+  <!-- ☯ Gương bát quái = tâm ngắm. Vòng lưỡng nghi (mặt gương trong cùng) là vùng khóa bắt yêu -->
   <div class="crosshair">
-    <div class="crosshair-ring" id="crosshair-ring">
-      <div class="crosshair-h"></div><div class="crosshair-v"></div><div class="crosshair-dot"></div>
-    </div>
-    <div class="crosshair-pulse" id="crosshair-pulse"></div>
+    <button class="bagua-btn" id="bagua-btn" onclick="baguaTap()" title="Gương bát quái — chạm để vào bí cảnh">
+      <div class="bagua-disc" id="bagua-disc"></div>
+      <div class="crosshair-ring" id="crosshair-ring"></div>
+      <div class="crosshair-pulse" id="crosshair-pulse"></div>
+    </button>
+    <div class="bagua-label" id="bagua-label">Vào bí cảnh</div>
   </div>
 
   <!-- ★ HUD MỚI ★ -->
@@ -62,11 +65,10 @@
       </div>
       <div class="hud-realm" id="hud-realm">@Luyện Khí</div>
       <div class="hud-xp-bar"><div class="hud-xp-fill" id="hud-xp-fill" style="width:0%"></div></div>
-      <div class="hud-compass" id="compass-status">🧭 Chưa bật</div>
+      <div class="hud-compass" id="compass-status">☯ Ngoài bí cảnh</div>
     </div>
     <div class="hud-tr">
       <button class="btn-display-mode" id="btn-display-mode" onclick="cycleDisplayMode()" title="Đổi chế độ hiển thị">📷 Tự động</button>
-      <button class="btn-compass" id="btn-compass" onclick="activateCompass()">🧭 Vào bí cảnh</button>
     </div>
   </div>
 
@@ -84,12 +86,11 @@
     <div class="ar-dist-hint" id="ar-dist-hint">Xoay camera</div>
   </div>
 
-  <!-- ★ NAV MỚI: Profile → Yêu thú → Đan dược → Search ★ -->
+  <!-- ★ NAV: Profile → Yêu thú → Đan dược ★ -->
   <div class="side-nav">
     <button class="sn-btn" onclick="showScreen('screen-profile')" title="Hồ sơ"><span>👤</span></button>
     <button class="sn-btn" onclick="showScreen('screen-collection')" title="Túi yêu thú"><span>🐾</span></button>
     <button class="sn-btn" onclick="showScreen('screen-pills')" title="Túi đan dược"><span>💊</span></button>
-    <button class="sn-btn sn-search" id="btn-search" onclick="startSearchPhase()" title="Kính chiếu yêu"><span>🔍</span></button>
   </div>
 
   <div class="ar-bottom">
@@ -241,6 +242,7 @@
 <script src="js/capture.js"></script>
 <script src="js/alchemy.js"></script>
 <script src="js/gameflow.js"></script>
+<script src="js/bagua.js"></script>
 <script src="js/creature-art.js"></script>
 <script src="js/vendor/three.min.js"></script>
 <script>if(!window.THREE)document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"><\/script>');</script>

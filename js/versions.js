@@ -3,7 +3,7 @@
    ★★★ CSS RULE: KHÔNG tự ý đổi vị trí/kích thước icon, button ★★★
    ============================================================ */
 
-var APP_VERSION = '1.62';
+var APP_VERSION = '1.63';
 
 var VERSION_HISTORY = [
   {ver:'1.00',date:'2025-01-15',note:'Khởi tạo',changed:['index.html','css/style.css','js/*']},
@@ -37,6 +37,7 @@ var VERSION_HISTORY = [
   ,{ver:'1.60',date:'2026-12-09',note:'Thử phong cách thú bông vải vụn cho Kim Ưng: đầu vải caro, thân và yếm nỉ, cánh chắp vá vải chấm bi, sọc, sao, cục bông kẻ ô, sừng satin vàng, chân đệm vải tim, đường chỉ khâu.',changed:['js/creature-3d.js','js/versions.js','index.html','js/ui.js']}
   ,{ver:'1.61',date:'2026-12-09',note:'15 linh thú thú bông vải vụn theo ảnh mẫu + mắt hộp mù 6 bậc Thường 45% / Khá 30% / Tốt 15% / Hiếm 7% / Huyền Thoại 2,5% / Thần 0,5% (bóc lại bằng đan dược, ngẫu nhiên; mắt Thần nhìn theo ngón tay)',changed:['js/creature-fabric.js','js/eyebox.js','js/creature-3d.js','js/creature-art.js','css/style.css','index.html']}
   ,{ver:'1.62',date:'2026-12-09',note:'Bỏ biến hình AI và luyện đan; đan dược rơi ngẫu nhiên khi thu phục yêu thú. Hộp mắt bí ẩn: không hiện tên bậc mắt hay tỉ lệ, mở hộp là mất mắt cũ, mắt mới có thể xấu hơn.',changed:['js/ai.js','js/alchemy.js','js/capture.js','js/creature-art.js','js/eyebox.js','js/ui.js','css/style.css','index.html','js/versions.js']}
+  ,{ver:'1.63',date:'2026-12-09',note:'Gương bát quái thay nút Vào/Rời bí cảnh và nút dò yêu: chạm một lần là vào bí cảnh và bắt đầu dò; gương xoay mũi đỏ chỉ hướng yêu khí, đi đúng hướng thì tìm nhanh gấp đôi; bắt xong tự dò tiếp, hết khu vực tự rời bí cảnh. Gương nằm giữa màn hình thay dấu cộng định tâm; vòng lưỡng nghi trong cùng là vùng khóa bắt yêu; chạm gương để nhặt bùa.',changed:['js/bagua.js','js/gameflow.js','js/capture.js','js/camera.js','js/config.js','js/auth.js','js/ui.js','css/style.css','index.html','js/versions.js']}
 ];
 
 console.log('🔮 PHỤC YÊU AI v' + APP_VERSION);
