@@ -151,7 +151,7 @@ function petRingSlotsHtml(pets) {
     var mood = typeof careMood === 'function' ? careMood(c) : '';
     html += '<div class="pr-slot" data-i="' + i + '" style="--el:' + (el.color || '#fff') + '">'
       + '<div class="pr-ava">' + renderCreatureArt(c, 46, mood) + '</div>'
-      + '<div class="pr-lv">' + c.level + '</div>'
+      + '<div class="pr-lv">Lv.' + c.level + '</div>'
       + '<div class="pr-en"><i></i></div>'
       + '</div>';
   }

@@ -1466,7 +1466,7 @@ body.toast-on .search-overlay{visibility:hidden}
 .pr-slot.tired{filter:grayscale(.7) brightness(.7)}
 .pr-ava{position:absolute;left:50%;top:50%;width:46px;height:46px;transform:translate(-50%,-50%);border-radius:50%;overflow:hidden;line-height:0;display:flex;align-items:center;justify-content:center}
 .pr-ava svg,.pr-ava .creature-3d-stage{width:46px!important;height:46px!important}
-.pr-lv{position:absolute;right:-4px;top:-4px;min-width:18px;height:18px;padding:0 3px;box-sizing:border-box;border-radius:9px;background:#ffd54f;color:#2a1c00;font-size:10px;font-weight:800;line-height:18px;text-align:center}
+.pr-lv{position:absolute;right:-10px;top:-6px;min-width:18px;height:16px;padding:0 4px;white-space:nowrap;box-sizing:border-box;border-radius:9px;background:#ffd54f;color:#2a1c00;font-size:9px;font-weight:800;line-height:16px;text-align:center}
 .pr-en{position:absolute;left:8px;right:8px;bottom:-7px;height:4px;border-radius:2px;background:rgba(0,0,0,.6);overflow:hidden}
 .pr-en i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#9ccc65,#d4e157)}
 .pr-slot.tired .pr-en i{background:#ef5350}
