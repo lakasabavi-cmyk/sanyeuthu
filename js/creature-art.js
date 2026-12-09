@@ -173,6 +173,7 @@ function renderCreatureCard(creature, idx) {
   html += '<div class="coll-card-el" style="background:' + el.bg + '">' + el.icon + ' ' + el.name + '</div>';
   html += '<div class="coll-card-lvl">Lv.' + creature.level + '</div>';
   if (typeof squadIndexOf === 'function' && squadIndexOf(creature) >= 0) html += '<div class="coll-card-squad" title="Trong vòng ra trận">⚔️</div>';
+  else if (typeof squadQuickAdd === 'function' && GS.squad && GS.squad.length < SQUAD_MAX) html += '<button class="coll-card-add" onclick="squadQuickAdd(event,' + idx + ')" title="Nạp vào vòng ra trận">➕</button>';
   html += '</div>';
   return html;
 }

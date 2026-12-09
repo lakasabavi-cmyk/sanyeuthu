@@ -210,6 +210,7 @@ function updateCollection(){
   var countEl=document.getElementById('coll-count');
   var creatures=GS.collection||[];
   countEl.textContent=creatures.length+' con';
+  if(typeof squadStripRefresh==='function')squadStripRefresh();
   if(typeof jadeRefresh==='function'){if(typeof jadeEnsure==='function')jadeEnsure();jadeRefresh();}
 
   if(!creatures.length){
@@ -354,4 +355,4 @@ renderAR();
   }
   ['touchend', 'click'].forEach(function(t) { document.addEventListener(t, enter, true); });
 })();
-console.log('🔮 PHỤC YÊU AI v1.67');
+console.log('🔮 PHỤC YÊU AI v1.68');

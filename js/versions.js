@@ -3,7 +3,7 @@
    ★★★ CSS RULE: KHÔNG tự ý đổi vị trí/kích thước icon, button ★★★
    ============================================================ */
 
-var APP_VERSION = '1.67';
+var APP_VERSION = '1.68';
 
 var VERSION_HISTORY = [
   {ver:'1.00',date:'2025-01-15',note:'Khởi tạo',changed:['index.html','css/style.css','js/*']},
@@ -42,6 +42,7 @@ var VERSION_HISTORY = [
   ,{ver:'1.65',date:'2026-12-09',note:'Gỡ hoàn toàn hệ thống bùa (túi bùa, bùa rơi trong khu vực, quà bùa hằng ngày). Thay bằng vòng bán cầu chọn thú cưng ra trận: nạp tối đa 8 thú từ menu thú cưng, vuốt xoay vòng để đưa thú vào giữa rồi nhấn 🎯; mỗi lần ra trận tốn 15 Thể lực; tỉ lệ bắt theo hệ khắc và cấp thú cưng; người chưa có thú được tặng 1 linh thú khởi đầu.',changed:['js/petring.js','js/nguhanh.js','js/balls.js','js/capture.js','js/gameflow.js','js/bagua.js','js/config.js','js/auth.js','js/ui.js','js/creature-art.js','js/sound.js','css/style.css','index.html','js/versions.js']}
   ,{ver:'1.66',date:'2026-12-09',note:'Ngũ Hành Bội: linh thú không bắt được mà gọi từ ngọc bội. Đầu game tặng 5 mảnh ngọc (1 mỗi hệ); đặt đủ 5 mảnh vào 5 lỗ rồi ghép ra 1 linh thú ngẫu nhiên (hệ chiếm nhiều mảnh dễ ra hệ đó, đủ 5 hệ dễ ra thú hiếm). Phục yêu thành công: yêu thú bị hút vào Bát Quái và tan biến, không thành thú cưng; rơi đồ ăn, đan dược và có cơ hội rơi mảnh ngọc cùng hệ. Bỏ quà linh thú khởi đầu. Vòng ra trận thành bánh xe 8 ô cách 45°: lộ ½-1-1-1-½ thú, 3 thú còn lại chìm dưới vòng.',changed:['js/jade.js','js/petring.js','js/capture.js','js/bagua.js','js/gameflow.js','js/ui.js','css/style.css','index.html','js/versions.js']}
   ,{ver:'1.67',date:'2026-12-09',note:'Trận pháp 64 quẻ thay tu luyện hiến thú: phục yêu thu Quẻ ấn (quẻ đơn theo hệ yêu thú); mỗi linh thú có quẻ bản mệnh làm hạ quái, chọn thượng quái thành 1 trong 8 trận pháp; thắp 6 hào (1 Quẻ ấn + 1 đan dược mỗi hào, +1 cấp) để thành trận (+2 cấp) và nhận hiệu quả Dưỡng/Tụ/Hợp/Công/Thủ/Tuyệt trận. Thông tin người chơi chuyển vào giữa vòng bán cầu; bỏ quả cầu 🎯, chạm thú ở đỉnh vòng để ra trận.',changed:['js/tranphap.js','js/alchemy.js','js/capture.js','js/nguhanh.js','js/jade.js','js/petring.js','js/creature-art.js','css/style.css','index.html','js/versions.js']}
+  ,{ver:'1.68',date:'2026-12-09',note:'Màn Linh Thú: thêm dải 8 ô vòng ra trận phía trên Ngũ Hành Bội (ảnh, tên, cấp, Thể lực; ✕ để gỡ). Vòng đủ 8 thì phải gỡ bớt mới nạp được; còn chỗ thì thẻ linh thú có nút ➕ nạp nhanh.',changed:['js/petring.js','js/creature-art.js','js/ui.js','css/style.css','index.html','js/versions.js']}
 ];
 
 console.log('🔮 PHỤC YÊU AI v' + APP_VERSION);

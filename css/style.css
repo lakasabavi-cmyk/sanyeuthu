@@ -1595,3 +1595,20 @@ body.toast-on .search-overlay{visibility:hidden}
 .pet-ring.armed .pr-slot.sel{animation:prArm 1s ease-in-out infinite}
 .pet-ring.armed .pr-mark{border-top-color:#69f0ae;filter:drop-shadow(0 0 6px #69f0ae)}
 @keyframes prArm{50%{filter:drop-shadow(0 0 12px #69f0ae) brightness(1.25)}}
+
+/* ★ v1.68: dải 8 ô vòng ra trận trong màn Linh Thú */
+.squad-strip{width:calc(100% - 24px);max-width:420px;margin:0 auto 12px;padding:12px;border-radius:18px;box-sizing:border-box;background:linear-gradient(150deg,rgba(255,213,79,.14),rgba(255,255,255,.04));border:1px solid rgba(255,213,79,.35);color:#fff}
+.sq-head{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:15px;margin-bottom:8px}
+.sq-head small{font-weight:700;color:#ffe08a}
+.sq-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.sq-cell{position:relative;display:flex;flex-direction:column;align-items:center;padding:6px 2px 5px;border-radius:12px;background:rgba(0,0,0,.32);border:1.5px solid var(--el);min-height:92px;box-sizing:border-box}
+.sq-cell.empty{border:1.5px dashed rgba(255,255,255,.25);justify-content:center;opacity:.6}
+.sq-cell.empty span{font-size:20px;line-height:1}
+.sq-cell.empty small{font-size:10px}
+.sq-ava{width:48px;height:48px;padding:0;border:none;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.sq-x{position:absolute;right:-5px;top:-5px;width:20px;height:20px;border-radius:50%;border:none;background:#e53935;color:#fff;font-size:10px;font-weight:900;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.6);padding:0}
+.sq-name{font-size:10px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+.sq-meta{font-size:9px;opacity:.85}
+.sq-meta .low{color:#ff8a80}
+.sq-hint{font-size:11px;opacity:.8;text-align:center;margin-top:8px}
+.coll-card-add{position:absolute;left:5px;bottom:5px;width:24px;height:24px;border-radius:50%;border:1.5px solid #ffd54f;background:rgba(0,0,0,.6);color:#fff;font-size:11px;padding:0;cursor:pointer;z-index:2}

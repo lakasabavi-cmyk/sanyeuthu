@@ -85,8 +85,44 @@ function squadToggle(idx) {
   saveState();
   var p = document.getElementById('squad-panel');
   if (p) p.innerHTML = squadPanelInner(idx);
+  squadStripRefresh();
   if (typeof updateCollection === 'function' && document.getElementById('screen-collection').classList.contains('active')) updateCollection();
   petRingRender(true);
+}
+
+/* ★ v1.68: Dải 8 ô vòng ra trận trong màn Linh Thú (trên Ngũ Hành Bội).
+   Ô có thú: chạm ảnh để xem chi tiết, ✕ để gỡ. Gỡ bớt mới có chỗ nạp thú khác. */
+function squadStripInner() {
+  squadEnsure();
+  var pets = squadPets(), n = pets.length, h = '';
+  for (var i = 0; i < SQUAD_MAX; i++) {
+    var c = pets[i];
+    if (!c) { h += '<div class="sq-cell empty"><span>＋</span><small>Trống</small></div>'; continue; }
+    var el = ELEMENTS[c.element] || ELEMENTS.KIM, idx = GS.collection.indexOf(c);
+    var e = typeof careGet === 'function' ? Math.round(careGet(c).energy) : 100;
+    h += '<div class="sq-cell" style="--el:' + (el.color || '#fff') + '">'
+      + '<button class="sq-ava" onclick="showCreatureDetail(' + idx + ')" title="' + c.name + '">' + renderCreatureArt(c, 44) + '</button>'
+      + '<button class="sq-x" onclick="squadToggle(' + idx + ')" title="Gỡ khỏi vòng">✕</button>'
+      + '<div class="sq-name">' + c.name + '</div>'
+      + '<div class="sq-meta">' + el.icon + ' Lv.' + c.level + ' <span class="' + (e < petEnergyCost(c) ? 'low' : '') + '">⚡' + e + '</span></div>'
+      + '</div>';
+  }
+  var hint = n >= SQUAD_MAX ? 'Vòng đã đủ ' + SQUAD_MAX + ' thú. Chạm ✕ để gỡ bớt rồi mới nạp được thú khác.'
+    : !(GS.collection || []).length ? 'Chưa có linh thú. Ghép Ngũ Hành Bội bên dưới để gọi linh thú.'
+    : 'Còn ' + (SQUAD_MAX - n) + ' chỗ trống. Chạm ➕ trên thẻ linh thú bên dưới để nạp.';
+  return '<div class="sq-head"><span>⚔️ Vòng ra trận</span><small>' + n + '/' + SQUAD_MAX + '</small></div>'
+    + '<div class="sq-grid">' + h + '</div><div class="sq-hint">' + hint + '</div>';
+}
+
+function squadStripRefresh() {
+  var p = document.getElementById('squad-strip');
+  if (p) p.innerHTML = squadStripInner();
+}
+
+/* Nạp nhanh từ thẻ linh thú (không mở chi tiết) */
+function squadQuickAdd(ev, idx) {
+  if (ev) ev.stopPropagation();
+  squadToggle(idx);
 }
 
 /* Ô nạp/gỡ trong bảng chi tiết thú cưng */
