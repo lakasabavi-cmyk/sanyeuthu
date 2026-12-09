@@ -62,6 +62,32 @@ var H={
 for(var k1 in YJ)VI[k1]=YJ[k1];
 for(var k2 in SN)VI[k2]=SN[k2];
 for(var k3 in H)VI[k3]=H[k3];
+/* Bảng dịch Trung→Việt cho nghi kỵ/thần sát: thư viện tra bảng bằng can chi tiếng Trung,
+   bật tiếng Việt thì getDayYi/getDayJiShen... trả rỗng — lấy kết quả gốc ở 'chs' rồi dịch. */
+var CN2VI={};
+(function(){for(var k in VI){if(k.indexOf('yj.')===0||k.indexOf('sn.')===0){var zh=I18n.getMessage(k);if(zh)CN2VI[zh]=VI[k];}}CN2VI['无']='Không';})();
+function zhCall(fn){I18n.setLanguage('chs');try{return fn();}finally{I18n.setLanguage('vi');}}
+function trList(list){var out=[];for(var i=0;i<list.length;i++)out.push(CN2VI[list[i]]||list[i]);return out;}
+function dayYi(lu){return trList(zhCall(function(){return lu.getDayYi();}));}
+function dayJi(lu){return trList(zhCall(function(){return lu.getDayJi();}));}
+function dayJiShen(lu){return trList(zhCall(function(){return lu.getDayJiShen();}));}
+function dayXiongSha(lu){return trList(zhCall(function(){return lu.getDayXiongSha();}));}
+function timeYi(t){return trList(zhCall(function(){return t.getYi();}));}
+function timeJi(t){return trList(zhCall(function(){return t.getJi();}));}
+function zhCollect(lu){ /* một lần chuyển ngôn ngữ lấy hết nghi kỵ ngày + giờ */
+  return zhCall(function(){
+    var out={yi:trList(lu.getDayYi()),ji:trList(lu.getDayJi()),jiShen:trList(lu.getDayJiShen()),xiongSha:trList(lu.getDayXiongSha()),times:[]};
+    var ts=lu.getTimes();
+    for(var i=0;i<ts.length;i++)out.times.push({yi:trList(ts[i].getYi()),ji:trList(ts[i].getJi())});
+    return out;
+  });
+}
+
+/* ===== NẠP ÂM NGŨ HÀNH (60 hoa giáp) ===== */
+var NAYIN=[['Hải Trung Kim','Kim'],['Lô Trung Hỏa','Hỏa'],['Đại Lâm Mộc','Mộc'],['Lộ Bàng Thổ','Thổ'],['Kiếm Phong Kim','Kim'],['Sơn Đầu Hỏa','Hỏa'],['Giản Hạ Thủy','Thủy'],['Thành Đầu Thổ','Thổ'],['Bạch Lạp Kim','Kim'],['Dương Liễu Mộc','Mộc'],['Tuyền Trung Thủy','Thủy'],['Ốc Thượng Thổ','Thổ'],['Tích Lịch Hỏa','Hỏa'],['Tùng Bách Mộc','Mộc'],['Trường Lưu Thủy','Thủy'],['Sa Trung Kim','Kim'],['Sơn Hạ Hỏa','Hỏa'],['Bình Địa Mộc','Mộc'],['Bích Thượng Thổ','Thổ'],['Kim Bạch Kim','Kim'],['Phúc Đăng Hỏa','Hỏa'],['Thiên Hà Thủy','Thủy'],['Đại Dịch Thổ','Thổ'],['Thoa Xuyến Kim','Kim'],['Tang Đố Mộc','Mộc'],['Đại Khê Thủy','Thủy'],['Sa Trung Thổ','Thổ'],['Thiên Thượng Hỏa','Hỏa'],['Thạch Lựu Mộc','Mộc'],['Đại Hải Thủy','Thủy']];
+function nayinOf(ganIdx,zhiIdx){var n=((ganIdx*6-zhiIdx*5)%60+60)%60;var p=NAYIN[Math.floor(n/2)];return{name:p[0],el:p[1]};}
+function bachKy(full){return full.split(',')[0].replace(' không ',' kỵ ');}
+
 I18n.setMessages('vi',VI);
 I18n.setLanguage('vi');
 
@@ -137,7 +163,7 @@ function queBirthInfo(b){
   var gua=cungMenh(lu.getYear(),b.gender);
   return{
     name:b.name||'',gender:b.gender,dob:b.dob,
-    lunarYear:lu.getYear(),lunarYearGZ:gz(ec.getYearGan(),ec.getYearZhi()),
+    lunarYear:lu.getYear(),lunarYearGZ:gz(ec.getYearGan(),ec.getYearZhi()),yearNayin:nayinOf(GAN_N.indexOf(ec.getYearGan()),yearZhiIdx),
     yearZhiIdx:yearZhiIdx,sx:SX_N[yearZhiIdx],
     dayGan:ec.getDayGan(),dayGanIdx:dayGanIdx,nhatChuEl:GAN_EL[dayGanIdx],
     pillars:gz(ec.getYearGan(),ec.getYearZhi())+' · '+gz(ec.getMonthGan(),ec.getMonthZhi())+' · '+gz(ec.getDayGan(),ec.getDayZhi()),
@@ -169,12 +195,9 @@ function queScore(bi,lu){
   var tsType=lu.getDayTianShenType();
   if(tsType==='Hoàng đạo'){score+=1;reasons.push('Ngày Hoàng đạo ('+lu.getDayTianShen()+') — cát thần trực ngày.');}
   else{score-=1;reasons.push('Ngày Hắc đạo ('+lu.getDayTianShen()+') — hung thần trực ngày, làm việc gì cũng nên chậm lại một nhịp.');}
-  var yi=lu.getDayYi(),ji=lu.getDayJi();
-  if(ji.indexOf('Mọi việc đều kỵ')>=0){score-=2;reasons.push('Hoàng lịch ghi "Mọi việc đều kỵ" — ngày này chỉ nên nghỉ ngơi.');}
-  else{
-    var good=['Xuất hành','Cầu tài','Giao dịch','Khai trương','Cầu phúc','Nhập trạch','Cưới gả'];
-    for(var i=0;i<good.length;i++){if(yi.indexOf(good[i])>=0){score+=1;reasons.push('Hoàng lịch nghi "'+good[i]+'" — hợp việc ra ngoài, cầu tài.');break;}}
-  }
+  var yi=dayYi(lu);
+  var good=['Xuất hành','Cầu tài','Giao dịch','Khai trương','Cầu phúc','Nhập trạch','Cưới gả'];
+  for(var i=0;i<good.length;i++){if(yi.indexOf(good[i])>=0){score+=1;reasons.push('Hoàng lịch nghi "'+good[i]+'" — hợp việc ra ngoài, cầu tài.');break;}}
   var verdict,cls;
   if(score>=4){verdict='ĐẠI CÁT';cls='cat';}
   else if(score>=2){verdict='CÁT';cls='cat';}
@@ -223,6 +246,19 @@ function quePickDate(v){
 }
 function queGoToday(){_queDate=queToday();queRender();}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function hourRating(t,yi,ji,bi){
+  var sc=0;
+  var hoang=t.getTianShenType()==='Hoàng đạo';
+  sc+=hoang?1:-1;
+  var diff=yi.length-ji.length;
+  if(diff>=3)sc+=1;else if(diff<0)sc-=1;
+  if(ji.indexOf('Mọi việc đều kỵ')>=0)sc-=2;
+  if(yi.length===0)sc-=1;
+  var zhiIdx=ZHI_N.indexOf(t.getZhi());
+  if(((zhiIdx-bi.yearZhiIdx)%12+12)%12===6)sc-=1;
+  var label=sc>=2?'Tốt':(sc<=-2?'Xấu':'Bình thường');
+  return{hoang:hoang,label:label,cls:label==='Tốt'?'tot':(label==='Xấu'?'xau':'binh')};
+}
 function queRender(){
   var b=queProfile();if(!b)return;
   var bi=queBirthInfo(b);
@@ -234,26 +270,57 @@ function queRender(){
   var title=document.getElementById('que-title');
   if(title)title.textContent='Quẻ của '+(bi.name||'bạn');
   var sub=document.getElementById('que-subtitle');
-  if(sub)sub.textContent='Cung '+bi.guaInfo.name+' ('+bi.guaInfo.el+') · '+bi.guaInfo.nhom+' · Tuổi '+bi.sx+' · Nhật chủ '+bi.dayGan+' '+bi.nhatChuEl;
-  var yi=lu.getDayYi().filter(function(s){return s&&s!=='Không';}).slice(0,8),ji=lu.getDayJi().filter(function(s){return s&&s!=='Không';}).slice(0,8);
-  var chong='Xung '+lu.getDayChongShengXiao()+' ('+lu.getDayChong()+')';
-  var catDirs=bi.guaInfo.cat.map(function(x){return '<span class="que-dir cat">'+x[0]+': <b>'+x[1]+'</b></span>';}).join('');
-  var hungDirs=bi.guaInfo.hung.map(function(x){return '<span class="que-dir hung">'+x[0]+': <b>'+x[1]+'</b></span>';}).join('');
+  if(sub)sub.textContent='Cung '+bi.guaInfo.name+' ('+bi.guaInfo.el+') · '+bi.lunarYearGZ+' · '+bi.guaInfo.nhom+' · '+bi.yearNayin.name+' · Nhật chủ '+bi.dayGan+' '+bi.nhatChuEl;
+  var zc=zhCollect(lu);
+  var yi=zc.yi.filter(function(x){return x&&x!=='Không';});
+  var ji=zc.ji.filter(function(x){return x&&x!=='Không';});
+  var catThan=zc.jiShen.filter(function(x){return x&&x!=='Không';});
+  var hungSat=zc.xiongSha.filter(function(x){return x&&x!=='Không';});
+  var dayNayin=nayinOf(sc.dGanIdx,sc.dZhiIdx);
+  var scoreTxt=(sc.score>0?'+':'')+sc.score;
   var reasons=sc.reasons.map(function(r){return '<li>'+esc(r)+'</li>';}).join('');
-  var huntTip=sc.dungThan?('<div class="que-tip">'+EL_ICON[sc.dungThan]+' Ngũ hành nâng đỡ: <b style="color:'+EL_COLOR[sc.dungThan]+'">'+sc.dungThan+'</b> — hôm nay nên dùng màu sắc và vật phẩm thuộc hành '+sc.dungThan+' để tăng cát khí.</div>'):'';
+  if(sc.dungThan)reasons+='<li>Ngũ hành nâng đỡ: <b style="color:'+EL_COLOR[sc.dungThan]+'">'+sc.dungThan+'</b></li>';
+  var xungLine='Tuổi xung: '+esc(lu.getDayChong())+' - Hướng sát: '+esc(lu.getDaySha())+' - Bách kỵ: '+esc(bachKy(PENGZU_GAN[sc.dGanIdx]))+', '+esc(bachKy(PENGZU_ZHI[sc.dZhiIdx]))+'.';
+  var nowHour=new Date().getHours();
+  var times=lu.getTimes();
+  var hoursHtml='';
+  for(var i=0;i<times.length;i++){
+    var t=times[i];
+    var tyi=zc.times[i].yi.filter(function(x){return x&&x!=='Không';});
+    var tji=zc.times[i].ji.filter(function(x){return x&&x!=='Không';});
+    var rt=hourRating(t,tyi,tji,bi);
+    var zhiName=t.getZhi();
+    var isNight=(i===times.length-1&&zhiName==='Tý');
+    var range=t.getMinHm().slice(0,2)+'–'+t.getMaxHm().slice(0,2)+'h';
+    var isNow=false;
+    if(isToday){
+      var h0=+t.getMinHm().slice(0,2);
+      isNow=isNight?(nowHour===23||nowHour===0):(nowHour>=h0&&nowHour<h0+2);
+      if(i===0)isNow=(nowHour===23||nowHour===0);
+    }
+    var tags='';
+    if(rt.hoang)tags+='<span class="que-htag hoang">Hoàng đạo</span>';
+    else if(rt.label==='Xấu')tags+='<span class="que-htag hac">Hắc đạo</span>';
+    tags+='<span class="que-htag '+rt.cls+'">'+rt.label+'</span>';
+    var yiLabel=rt.hoang?'Nên làm':'Cân nhắc';
+    hoursHtml+='<div class="que-hour'+(isNow?' now':'')+'">'
+      +'<div class="que-hour-h"><b>'+esc(zhiName)+(isNight?' đêm':'')+'</b> <span class="que-hour-r">'+range+'</span> '+esc(gz(t.getGan(),t.getZhi()))+' · '+esc(t.getTianShen())+' '+tags+'</div>'
+      +'<div class="que-hour-b">'+yiLabel+': '+esc(tyi.join(', ')||'Không')+'</div>'
+      +'<div class="que-hour-b">Kỵ (Không nên): '+esc(tji.join(', ')||'Không')+' · Xung tuổi '+esc(t.getChongShengXiao())+'</div>'
+      +'</div>';
+  }
   var html=''
-  +'<div class="que-date-line">'+(isToday?'Hôm nay · ':'')+WEEK[d.getDay()]+' '+queFmt(d)+'</div>'
-  +'<div class="que-lunar-line">Âm lịch: '+esc(lu.getDayInChinese())+' tháng '+esc(lu.getMonthInChinese())+' năm '+esc(gz(lu.getYearGan(),lu.getYearZhi()))+'</div>'
-  +'<div class="que-verdict '+sc.cls+'"><div class="que-verdict-word">'+sc.verdict+'</div><div class="que-verdict-sub">Ngày '+esc(gz(lu.getDayGan(),lu.getDayZhi()))+' · hành '+sc.dayEl+' · Trực '+esc(lu.getZhiXing())+' · Sao '+esc(lu.getXiu())+'</div></div>'
-  +'<ul class="que-reasons">'+reasons+'</ul>'
-  +huntTip
+  +'<div class="que-date-line">'+(isToday?'Hôm nay · ':'')+WEEK[d.getDay()]+' '+queFmt(d)+' — '+esc(lu.getDayInChinese())+' tháng '+esc(lu.getMonthInChinese())+' năm '+esc(gz(lu.getYearGan(),lu.getYearZhi()))+' · Ngày '+esc(gz(lu.getDayGan(),lu.getDayZhi()))+' · Trực '+esc(lu.getZhiXing())+' · Sao '+esc(lu.getXiu())+' ('+esc(lu.getXiuLuck().toLowerCase())+') · Nạp âm '+esc(dayNayin.name)+'</div>'
+  +'<div class="que-verdict '+sc.cls+'"><div class="que-verdict-word">'+sc.verdict+' <span class="que-verdict-score">('+scoreTxt+')</span></div><ul class="que-reasons">'+reasons+'</ul></div>'
   +'<div class="que-grid">'
-  +'<div class="que-card"><div class="que-card-t">✅ Nên làm</div><div class="que-card-b">'+esc(yi.join(' · ')||'—')+'</div></div>'
-  +'<div class="que-card"><div class="que-card-t">⛔ Nên tránh</div><div class="que-card-b">'+esc(ji.join(' · ')||'—')+'</div></div>'
-  +'<div class="que-card"><div class="que-card-t">🧭 Phương vị cát thần</div><div class="que-card-b">Hỷ thần: <b>'+esc(posDir(lu.getDayPositionXi()))+'</b><br>Phúc thần: <b>'+esc(posDir(lu.getDayPositionFu()))+'</b><br>Tài thần: <b>'+esc(posDir(lu.getDayPositionCai()))+'</b></div></div>'
-  +'<div class="que-card"><div class="que-card-t">⚠️ Xung sát</div><div class="que-card-b">'+esc(chong)+'<br>Sát: '+esc(lu.getDaySha())+'<br>'+esc(PENGZU_GAN[sc.dGanIdx])+'<br>'+esc(PENGZU_ZHI[sc.dZhiIdx])+'</div></div>'
+  +'<div class="que-card"><div class="que-card-t">✅ Việc nên làm</div><div class="que-card-b">'+esc(yi.join(' · ')||'—')+'</div></div>'
+  +'<div class="que-card"><div class="que-card-t">⛔ Việc nên tránh</div><div class="que-card-b">'+esc(ji.join(' · ')||'—')+'</div></div>'
+  +'<div class="que-card"><div class="que-card-t">✨ Sao tốt</div><div class="que-card-b">'+esc(catThan.join(' · ')||'—')+'</div></div>'
+  +'<div class="que-card"><div class="que-card-t">⚠️ Sao xấu</div><div class="que-card-b">'+esc(hungSat.join(' · ')||'—')+'</div></div>'
+  +'<div class="que-card"><div class="que-card-t">🧭 Hướng xuất hành</div><div class="que-card-b">Hỷ thần: <b>'+esc(posDir(lu.getDayPositionXi()))+'</b><br>Phúc thần: <b>'+esc(posDir(lu.getDayPositionFu()))+'</b><br>Tài thần: <b>'+esc(posDir(lu.getDayPositionCai()))+'</b><br>Dương quý: <b>'+esc(posDir(lu.getDayPositionYangGui()))+'</b><br>Âm quý: <b>'+esc(posDir(lu.getDayPositionYinGui()))+'</b></div></div>'
+  +'<div class="que-card"><div class="que-card-t">⚠️ Xung sát</div><div class="que-card-b">'+xungLine+'</div></div>'
   +'</div>'
-  +'<div class="que-card que-wide"><div class="que-card-t">🏠 Hướng hợp mệnh (Bát trạch · cung '+bi.guaInfo.name+')</div><div class="que-dirs">'+catDirs+'</div><div class="que-dirs">'+hungDirs+'</div></div>'
+  +'<div class="que-card que-wide"><div class="que-card-t">🕐 Tốt xấu theo giờ</div>'+hoursHtml+'</div>'
   +'<div class="que-note">Quẻ tính theo lịch vạn niên Trung Hoa (thư viện 6tail) đối chiếu bản mệnh của bạn — để tham khảo vui khi chơi, không thay quyết định thật ngoài đời.</div>';
   var body=document.getElementById('que-body');
   if(body)body.innerHTML=html;
@@ -289,5 +356,5 @@ function queSaveBirth(){
 window.queOpen=queOpen;window.quePromptYes=quePromptYes;window.quePromptNo=quePromptNo;
 window.queNav=queNav;window.quePickDate=quePickDate;window.queGoToday=queGoToday;
 window.queSaveBirth=queSaveBirth;window.queFillProfile=queFillProfile;window.queRender=queRender;
-window.QueCore={cungMenh:cungMenh,queBirthInfo:queBirthInfo,queScore:queScore};
+window.QueCore={cungMenh:cungMenh,queBirthInfo:queBirthInfo,queScore:queScore,dayYi:dayYi,dayJi:dayJi,dayJiShen:dayJiShen,dayXiongSha:dayXiongSha,timeYi:timeYi,timeJi:timeJi,hourRating:hourRating,nayinOf:nayinOf,bachKy:bachKy};
 })();

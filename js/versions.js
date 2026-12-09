@@ -3,7 +3,7 @@
    ★★★ CSS RULE: KHÔNG tự ý đổi vị trí/kích thước icon, button ★★★
    ============================================================ */
 
-var APP_VERSION = '1.95';
+var APP_VERSION = '1.96';
 
 var VERSION_HISTORY = [
   {ver:'1.00',date:'2025-01-15',note:'Khởi tạo',changed:['index.html','css/style.css','js/*']},
@@ -69,7 +69,7 @@ var VERSION_HISTORY = [
 ,{ver:'1.92',date:'2026-12-09',note:'Bỏ biểu tượng quả cầu 🔮 trước tên game ở tiêu đề trang và màn hình đăng nhập.',changed:['index.html','js/versions.js']}
 ,{ver:'1.93',date:'2026-12-09',note:'Hồ sơ: đưa mục Thông tin reo quẻ lên trên cài đặt âm thanh. Thêm nút 🚪 cạnh nút Reo quẻ mở cửa sổ xác nhận đăng xuất. Sửa lỗi hộp thoại nhắc cài đặt reo quẻ không hiện (thiếu quy tắc hiển thị cho lớp show).',changed:['index.html','css/style.css','js/ui.js','js/versions.js']}
 ,{ver:'1.94',date:'2026-12-09',note:'Đổi biểu tượng đăng xuất từ emoji cửa sang hình mũi tên ra khỏi cửa vẽ nét vàng, ở cả nút cạnh Reo quẻ và cửa sổ xác nhận.',changed:['index.html','css/style.css','js/versions.js']}
-,{ver:'1.95',date:'2026-12-09',note:'Trang quẻ gọn lại đúng chất phong thủy: bỏ nút Hôm trước (không ai xem quẻ ngày đã qua), bỏ gợi ý săn yêu theo hệ, chỉ giữ ngũ hành nâng đỡ. Giữ Hôm nay, Ngày hôm sau và chọn ngày.',changed:['index.html','js/que.js','js/versions.js']}
+,{ver:'1.96',date:'2026-12-09',note:'Trang quẻ theo demo đã duyệt: phụ đề thêm can chi + nạp âm năm sinh; sửa lỗi gói tiếng Việt làm nghi kỵ/sao tốt/sao xấu trả rỗng; thêm thẻ Sao tốt/Sao xấu, Hướng xuất hành, Xung sát một dòng, mục Tốt xấu theo giờ đủ 13 giờ (Nên làm/Cân nhắc/Kỵ (Không nên), nhãn Hắc đạo chỉ khi giờ xấu thật, đánh dấu giờ hiện tại); bỏ thẻ Bát trạch hướng nhà.',changed:['js/que.js','css/style.css','js/versions.js']},{ver:'1.95',date:'2026-12-09',note:'Trang quẻ gọn lại đúng chất phong thủy: bỏ nút Hôm trước (không ai xem quẻ ngày đã qua), bỏ gợi ý săn yêu theo hệ, chỉ giữ ngũ hành nâng đỡ. Giữ Hôm nay, Ngày hôm sau và chọn ngày.',changed:['index.html','js/que.js','js/versions.js']}
 ];
 
 console.log('🔮 PHỤC YÊU AI v' + APP_VERSION);
