@@ -1408,7 +1408,7 @@ function buildCreature3DModel(creature, opts) {
   var root = new THREE.Group();
   scene.add(root);
 
-  var B = {root:root, M:M, OL:OL, pal:pal, flames:[], tails:[], legs:[], wings:[], ears:[], extraEyes:[],
+  var B = {root:root, M:M, OL:OL, pal:pal, flames:[], tails:[], legs:[], wings:[], ears:[], extraEyes:[], spins:[], rarity:rarity,
     element:element, eye:opts && opts.eye || null, yeuN:isYeu ? id - 100 : 0, lines:isYeu ? creature.lines : null};
   B.eyeStage = B.eye ? B.eye.t : 2;
   B.track = function(g, amp, speed, phase) {
@@ -1439,8 +1439,10 @@ function buildCreature3DModel(creature, opts) {
 
   /* Tư thế 3/4 rồi căn khung camera theo kích thước thật */
   root.rotation.y = built.yaw === undefined ? -0.32 : built.yaw;
+  if (built.fx) root.remove(built.fx);
   root.updateMatrixWorld(true);
   var box = new THREE.Box3().setFromObject(root);
+  if (built.fx) root.add(built.fx);
   var size = box.getSize(new THREE.Vector3());
   var center = box.getCenter(new THREE.Vector3());
   var fitH = Math.max(size.y, size.x * 1.05) * 1.12 + 0.35;
@@ -1507,7 +1509,7 @@ function buildCreature3DModel(creature, opts) {
   return {
     scene:scene, camera:camera, root:root, body:body, head:hd.head, eyes:hd.eyes.concat(B.extraEyes),
     ears:B.ears, wings:wings, tails:tails, legs:legs, flames:flames,
-    halo:halo, circle:circle, aura:aura, particles:parts, baseY:root.position.y,
+    halo:halo, circle:circle, aura:aura, particles:parts, baseY:root.position.y, spins:B.spins,
     baseYaw:root.rotation.y, topY:box.max.y, yeu:isYeu, float:!!built.float, centerX:center.x, centerZ:center.z, fitH:fitH, bird:!!built.bird, headAmp:built.headAmp || 1, element:element
   };
 }
@@ -1690,6 +1692,8 @@ function updateInstance(inst, now) {
       var f = 1 + Math.sin(t * 11 + i * 1.9) * 0.1 + Math.sin(t * 23 + i) * 0.06;
       o.scale.set(o.userData.base.x * (1 - (f - 1) * 0.5), o.userData.base.y * f, o.userData.base.z);
     }
+    /* ★ v1.89: vòng xoay (vòng bát quái, quả cầu quỹ đạo của yêu hiếm/huyền thoại) */
+    if (m.spins) for (i = 0; i < m.spins.length; i++) { o = m.spins[i]; o.rotation[o.userData.axis || 'y'] = (o.userData.r0 || 0) + t * o.userData.spin; }
     if (m.halo) {
       if (m.halo.userData.y0 === undefined) m.halo.userData.y0 = m.halo.position.y;
       m.halo.rotation.z = t * 0.8;

@@ -462,9 +462,82 @@ var YEU_BUILD = {
   part(R, gg, B.M.body, [0, 0.35, 0], [1, 1, 1]); var hd = yHead(B, R, [0, 1.55, 0], 0.45, {mouth:'slit', mouthW:0.5}); yWisps(B, 5, 0.85, 0.3, true); return {hd:hd, float:true}; }
 };
 
+/* ================================================================
+   ★ v1.89: dấu hiệu độ hiếm — nhìn là biết ngay
+   Hiếm: vòng linh khí xoay quanh thân + 4 quả cầu bay quỹ đạo.
+   Huyền thoại: thêm 2 đầu phụ (3 đầu), xòe 9 đuôi, vòng bát quái
+   khổng lồ xoay sau lưng và vương miện lửa trên đầu.
+   ================================================================ */
+var YEU_NINE_TAILED = {2:1, 29:1};          /* vốn đã có 9 đuôi */
+var YEU_NO_EXTRA_HEAD = {18:1, 21:1, 24:1}; /* đầu là cả thân / bức tường */
+var YEU_TRIGRAM_LINES = ['111', '110', '101', '100', '011', '010', '001', '000'];
+function yRingGeo(t) { return sharedGeo('yRing' + t, function() { return new THREE.TorusGeometry(1, t, 8, 72); }); }
+function ySpin(B, g, speed, axis) { g.userData.spin = speed; g.userData.axis = axis || 'y'; g.userData.r0 = g.rotation[axis || 'y']; B.spins.push(g); return g; }
+function yeuRarityFx(B, built) {
+  var r = B.rarity;
+  if (r !== 'rare' && r !== 'legendary') return;
+  var R = B.root, M = B.M;
+  R.updateMatrixWorld(true);
+  var box = new THREE.Box3().setFromObject(R), size = box.getSize(new THREE.Vector3());
+  var H = size.y, W = Math.max(size.x, size.z), cy = box.min.y + H * 0.45;
+  var hd = built.hd, hp = new THREE.Vector3(0, H * 0.8, 0), hr = 0.35;
+  /* vòng, cầu, bát quái nằm trong nhóm fx: không tính vào khung camera */
+  var FX = new THREE.Group(); R.add(FX); built.fx = FX;
+  if (hd && hd.head) { hd.head.getWorldPosition(hp); hr = hd.h.r || hr; }
+
+  /* Vòng linh khí nghiêng + quả cầu quỹ đạo (cả Hiếm và Huyền thoại) */
+  var ringR = Math.max(0.65, W * 0.55);
+  var ring = new THREE.Group(); ring.position.set(0, cy, 0); ring.rotation.x = Math.PI / 2 - 0.28; FX.add(ring);
+  part(ring, yRingGeo(0.018), M.glow, [0, 0, 0], [ringR, ringR, ringR]);
+  part(ring, yRingGeo(0.05), M.glowSoft, [0, 0, 0], [ringR, ringR, ringR]);
+  ySpin(B, ring, 0.6, 'z');
+  var orbit = new THREE.Group(); orbit.position.set(0, cy + H * 0.12, 0); FX.add(orbit);
+  var nOrb = r === 'legendary' ? 6 : 4;
+  for (var i = 0; i < nOrb; i++) { var a = i / nOrb * Math.PI * 2; yOrb(B, orbit, [Math.cos(a) * ringR * 1.1, Math.sin(a * 2) * 0.12, Math.sin(a) * ringR * 1.1], 0.07); }
+  ySpin(B, orbit, -1.1, 'y');
+  if (r !== 'legendary') return;
+
+  /* 3 đầu: thêm 2 đầu phụ hai bên, cổ nối về vai */
+  if (hd && hd.head && !YEU_NO_EXTRA_HEAD[B.yeuN]) {
+    var r2 = hr * 0.78;
+    [-1, 1].forEach(function(sd) {
+      var p = [hp.x + sd * hr * 1.55, hp.y - hr * 0.3, hp.z - hr * 0.3];
+      yTube(R, [[hp.x + sd * hr * 0.4, hp.y - hr * 1.3, hp.z - hr * 0.2], [hp.x + sd * hr * 1.0, hp.y - hr * 0.9, hp.z - hr * 0.3], [p[0], p[1] - r2 * 0.5, p[2]]], r2 * 0.42, r2 * 0.32, M.body);
+      var h2 = yHead(B, R, p, r2, {mouth:'fangs', noMark:true});
+      h2.head.rotation.set(0.05, sd * 0.55, -sd * 0.22);
+      [-1, 1].forEach(function(s2) { yHorn(h2.head, [s2 * r2 * 0.4, r2 * 0.75, 0], [s2 * 0.35, 1], r2 * 0.7, r2 * 0.12, M.bone, 0.2); });
+      B.extraEyes = B.extraEyes.concat(h2.eyes);
+    });
+  }
+  /* 9 đuôi xòe sau lưng */
+  if (!YEU_NINE_TAILED[B.yeuN]) yNineTails(B, R, [0, Math.max(0.35, H * 0.3), -Math.max(0.3, size.z * 0.4)], Math.max(0.9, H * 0.55));
+  /* Vòng bát quái khổng lồ sau lưng: 8 quái phát sáng */
+  var bg = new THREE.Group(), BR = Math.max(0.85, H * 0.48);
+  bg.position.set(0, box.min.y + H * 0.6, -Math.max(0.55, size.z * 0.6)); FX.add(bg);
+  part(bg, yRingGeo(0.022), M.glow, [0, 0, 0], [BR, BR, BR]); part(bg, yRingGeo(0.06), M.glowSoft, [0, 0, 0], [BR, BR, BR]);
+  part(bg, yRingGeo(0.025), M.glow, [0, 0, 0], [BR * 0.62, BR * 0.62, BR * 0.62]);
+  YEU_TRIGRAM_LINES.forEach(function(L, k) {
+    var a = k / 8 * Math.PI * 2, gg = new THREE.Group();
+    gg.position.set(Math.cos(a) * BR * 0.81, Math.sin(a) * BR * 0.81, 0); gg.rotation.z = a - Math.PI / 2; bg.add(gg);
+    var w = BR * 0.26, lh = w * 0.13;
+    for (var j = 0; j < 3; j++) {
+      var yy = (j - 1) * lh * 2.4;
+      if (L.charAt(j) === '1') yBox(gg, [0, yy, 0], [w, lh, lh], M.glow);
+      else { yBox(gg, [-w * 0.3, yy, 0], [w * 0.4, lh, lh], M.glow); yBox(gg, [w * 0.3, yy, 0], [w * 0.4, lh, lh], M.glow); }
+    }
+  });
+  ySpin(B, bg, 0.35, 'z');
+  /* Vương miện lửa trên đầu chính */
+  if (hd && hd.head) for (var c = 0; c < 5; c++) {
+    var ca = (c - 2) * 0.38;
+    yFlame(B, hd.head, [Math.sin(ca) * hr * 0.75, hr * (1.05 + Math.cos(ca) * 0.1), -hr * 0.1], 0.1 + (c === 2 ? 0.05 : 0));
+  }
+}
+
 function yeuBuilder(B) {
   var f = YEU_BUILD[B.yeuN] || YEU_BUILD[1];
   var built = f(B) || {};
+  if (B.spins) yeuRarityFx(B, built);
   built.noHalo = true;
   if (!built.lightK) built.lightK = 0.6;
   if (built.yaw === undefined) built.yaw = -0.28;
