@@ -3,7 +3,7 @@
    ★★★ CSS RULE: KHÔNG tự ý đổi vị trí/kích thước icon, button ★★★
    ============================================================ */
 
-var APP_VERSION = '1.77';
+var APP_VERSION = '1.78';
 
 var VERSION_HISTORY = [
   {ver:'1.00',date:'2025-01-15',note:'Khởi tạo',changed:['index.html','css/style.css','js/*']},
@@ -52,6 +52,7 @@ var VERSION_HISTORY = [
   ,{ver:'1.75',date:'2026-12-09',note:'Yêu Nhãn cực hiếm: đổi 50 Yêu Đan = 1 Yêu Nhãn cùng phẩm trong Hồ Lô Bảo Vật; tỉ lệ rơi theo đúng tỉ giá (2% mỗi lần phong ấn, huyền thoại 4%). Người chơi phải đánh đổi giữa khỏe (thắp hào) và đẹp (đổi mắt).',changed:['js/loot.js','js/eyebox.js','css/style.css','js/versions.js','index.html','js/ui.js']}
   ,{ver:'1.76',date:'2026-12-09',note:'Màn đăng nhập: nền âm dương phong cách mực tàu (img/login-bg.jpg), âm dương ở nửa trên, khung đăng nhập tối trong suốt ở dưới.',changed:['img/login-bg.jpg','css/style.css','js/versions.js','index.html','js/ui.js']}
   ,{ver:'1.77',date:'2026-12-09',note:'Màn nạp sau đăng nhập dùng hình âm dương: nạp xong game (tối thiểu ~1,8 giây) hoặc tối đa 5 giây thì nứt từ tâm âm dương rồi vỡ tung thành mảnh, lộ màn home. Lời chào và hỏi bật cảm biến hiện sau khi vỡ.',changed:['js/splash.js','js/auth.js','css/style.css','index.html','js/versions.js','js/ui.js']}
+  ,{ver:'1.78',date:'2026-12-09',note:'Truyền thuyết mở đầu (11 trang) + hướng dẫn chơi (4 trang) có hình minh họa chuyển động, hiện ở lần đầu đăng nhập: Thái Cực sinh Bát Quái, Ngũ Hành sinh khắc, Thiên Cơ La Kinh vỡ, yêu thú ra đời và tàn phá làng, Nữ Oa vá trời tạo linh thú, Thăng Long tứ trấn, truyền nhân Phục Yêu môn. Xem lại trong Hồ sơ.',changed:['js/story.js','js/auth.js','js/jade.js','css/style.css','index.html','js/versions.js','js/ui.js']}
 ];
 
 console.log('🔮 PHỤC YÊU AI v' + APP_VERSION);

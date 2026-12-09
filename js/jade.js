@@ -386,6 +386,7 @@ function jadeIntroToast() {
 }
 
 function jadeIntroShow() {
+  if (document.getElementById('story')) { window._jadeIntroWait = true; return; }
   if (!(GS.collection || []).length) {
     showToast('🪬 Sư phụ trao bạn Ngũ Hành Bội cùng 5 mảnh ngọc. Vào 🐾 Linh Thú để ghép ngọc gọi linh thú đầu tiên!', 6500);
   } else {

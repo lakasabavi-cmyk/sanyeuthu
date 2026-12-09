@@ -59,10 +59,13 @@ function applyAuthUser(user, showWelcome) {
   }
 
   if (showWelcome) {
-    splashAfter(function() {
+    /* ★ v1.78: lần đầu đăng nhập xem truyền thuyết + hướng dẫn trước */
+    splashAfter(function() { storyMaybe(function() {
       showToast('Đăng nhập thành công! Chào ' + getAccountName() + '!', 3000);
       setTimeout(showCompassPrompt, 500);
-    });
+    }); });
+  } else {
+    splashAfter(function() { storyMaybe(); });
   }
 }
 

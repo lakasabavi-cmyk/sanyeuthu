@@ -36,7 +36,7 @@
       <button class="btn btn-primary" onclick="handleRegister()">Tạo tài khoản</button>
       <div class="toggle-text">Đã có tài khoản? <a onclick="toggleRegister()">Đăng nhập</a></div>
     </div>
-    <div class="login-version">v1.77</div>
+    <div class="login-version">v1.78</div>
   </div>
 </div>
 
@@ -94,7 +94,7 @@
       <div class="pr-dial" aria-hidden="true"></div>
       <div class="pr-slots" id="pr-slots"></div>
       <div class="pr-mark" aria-hidden="true"></div>
-      <!-- ★ v1.77: thông tin người chơi nằm giữa vòng bán cầu (thay quả cầu 🎯) -->
+      <!-- ★ v1.78: thông tin người chơi nằm giữa vòng bán cầu (thay quả cầu 🎯) -->
         <div class="pr-hub hud-info">
         <div class="hud-player-line">
           <span class="hud-name" id="hud-name">Người chơi</span>
@@ -154,6 +154,7 @@
     <div class="stat-card"><div class="stat-value" id="stat-rate" style="color:#4fc3f7">0%</div><div class="stat-label">Tỷ lệ</div></div>
     <div class="stat-card"><div class="stat-value" id="stat-total-xp" style="color:#ffd700">0</div><div class="stat-label">Tổng XP</div></div>
   </div>
+  <button class="story-replay" onclick="storyOpen()">📜 Truyền thuyết &amp; hướng dẫn chơi</button>
   <div class="profile-settings">
     <div class="setting-row">
       <span>🔊 Hiệu ứng âm thanh</span>
@@ -247,6 +248,7 @@
 <script src="js/sound.js"></script>
 <script src="js/config.js"></script>
 <script src="js/splash.js"></script>
+<script src="js/story.js"></script>
 <script src="js/auth.js"></script>
 <script src="js/arrows.js"></script>
 <script src="js/creatures.js"></script>
