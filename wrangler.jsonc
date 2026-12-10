@@ -13,11 +13,13 @@
   "durable_objects": {
     "bindings": [
       { "name": "ARENA_ROOM", "class_name": "ArenaRoom" },
-      { "name": "DEV_LEDGER", "class_name": "DevLedger" }
+      { "name": "DEV_LEDGER", "class_name": "DevLedger" },
+      { "name": "LOBBY", "class_name": "Lobby" }
     ]
   },
   "migrations": [
-    { "tag": "v1", "new_sqlite_classes": ["ArenaRoom", "DevLedger"] }
+    { "tag": "v1", "new_sqlite_classes": ["ArenaRoom", "DevLedger"] },
+    { "tag": "v2", "new_sqlite_classes": ["Lobby"] }
   ],
   "vars": {
     "SUPABASE_URL": "https://uowxoiuyviwhlsvrmbbp.supabase.co",

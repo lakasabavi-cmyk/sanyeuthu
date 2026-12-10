@@ -145,11 +145,12 @@ export default {
         if (!user) return json({error: 'Chưa đăng nhập'}, 401);
         return json(await store(env).pets(user.id));
       }
-      const m = path.match(/^\/api\/room\/(\d{6})$/);
-      if (m) {
+      const m = path.match(/^\/api\/room\/(m?\d{6})$/);
+      if (m || path === '/api/lobby') {
         if (req.headers.get('upgrade') !== 'websocket') return json({error: 'Cần WebSocket'}, 426);
         const o = req.headers.get('origin');
         if (o && ORIGINS.indexOf(o) < 0 && o !== url.origin) return json({error: 'Tên miền không được phép'}, 403);
+        if (!m) return env.LOBBY.get(env.LOBBY.idFromName('main')).fetch(req);
         return env.ARENA_ROOM.get(env.ARENA_ROOM.idFromName(m[1])).fetch(req);
       }
       return json({error: 'Không có'}, 404);
@@ -164,9 +165,20 @@ const PICK_MS = 14000;   /* quá giờ chọn chiêu (máy khách tự chọn sa
 export class ArenaRoom {
   constructor(ctx, env) { this.ctx = ctx; this.env = env; this.seats = [null, null]; this.mode = 'dd'; this.match = null; this.timer = 0; }
   async fetch(req) {
+    const url = new URL(req.url);
+    if (url.pathname === '/setup' && req.method === 'POST') {
+      /* sảnh ghép xong: giữ sẵn đội của 2 người, chỉ 2 người này được vào */
+      const b = await req.json();
+      this.pre = {mode: b.mode, players: b.players.map((p, i) => Object.assign({seat: i}, p))};
+      this.mode = b.mode;
+      await this.ctx.storage.put('pre', this.pre);
+      clearTimeout(this.noshow);
+      this.noshow = setTimeout(() => { if (!this.match && this.pre && !this.done) { this.each((p) => this.send(p.ws, {t: 'err', msg: 'Đối thủ không vào phòng đấu. Trận bị hủy.', end: true})); this.closeRoom(); } }, 120000);
+      return json({ok: true});
+    }
     const pair = new WebSocketPair(), client = pair[0], ws = pair[1];
     ws.accept();
-    const code = new URL(req.url).pathname.split('/').pop();
+    const code = url.pathname.split('/').pop();
     ws.addEventListener('message', (ev) => { this.onMsg(ws, ev.data, code).catch((e) => this.send(ws, {t: 'err', msg: String(e && e.message || e)})); });
     ws.addEventListener('close', () => this.onClose(ws));
     ws.addEventListener('error', () => this.onClose(ws));
@@ -187,10 +199,19 @@ export class ArenaRoom {
   }
   async onMsg(ws, data, code) {
     let m; try { m = JSON.parse(data); } catch (e) { return; }
-    let seat = this.seatOf(ws);
+    const seat = this.seatOf(ws);
     if (m.t === 'hello') {
       const user = await userOf(this.env, m.token);
       if (!user) return this.send(ws, {t: 'err', msg: 'Đăng nhập không hợp lệ'});
+      if (code.charAt(0) === 'm') {
+        if (!this.pre) this.pre = await this.ctx.storage.get('pre');
+        if (!this.pre || this.done) return this.send(ws, {t: 'err', msg: 'Phòng đấu đã kết thúc', end: true});
+        const pp = this.pre.players.find((p) => p.uid === user.id);
+        if (!pp) return this.send(ws, {t: 'err', msg: 'Bạn không ở trong trận này', end: true});
+        this.mode = this.pre.mode; this.code = code;
+        this.seats[pp.seat] = Object.assign(this.seats[pp.seat] || {}, {ws, uid: user.id, name: pp.name});
+        return this.room();
+      }
       let i = this.seats.findIndex((p) => p && p.uid === user.id);          /* vào lại phòng */
       if (i < 0) i = this.seats.findIndex((p) => !p);
       if (i < 0) return this.send(ws, {t: 'err', msg: 'Phòng đã đủ 2 người'});
@@ -202,27 +223,18 @@ export class ArenaRoom {
     if (seat < 0) return this.send(ws, {t: 'err', msg: 'Chưa chào phòng'});
     const me = this.seats[seat];
     if (m.t === 'mode') {
-      if (seat !== 0 || this.match) return;
+      if (seat !== 0 || this.match || this.pre) return;
       if (['dd', 'td', 'nh'].indexOf(m.mode) < 0) return;
       this.mode = m.mode; this.seats.forEach((p) => { if (p) p.ready = null; });
       return this.room();
     }
     if (m.t === 'ready') {
-      if (this.match) return this.send(ws, {t: 'err', msg: 'Trận đang diễn ra'});
+      if (this.match || this.done) return this.send(ws, {t: 'err', msg: 'Trận đang diễn ra'});
+      if (this.pre) { const pp = this.pre.players[seat]; m = {mode: this.pre.mode, pets: pp.pets, eye: pp.eye, manual: pp.manual}; }
       if (m.mode !== this.mode) return this.send(ws, {t: 'err', msg: 'Chủ phòng đã đổi chế độ, kiểm tra lại đội'});
-      const ledger = {};
-      (await store(this.env).pets(me.uid)).forEach((r) => { ledger[r.pet_uid] = r; });
-      const req = Array.isArray(m.pets) ? m.pets.slice(0, 5) : [];
-      const team = [];
-      for (const x of req) {
-        const r = ledger[x && x.uid];
-        if (!r) return this.send(ws, {t: 'err', msg: 'Linh thú "' + (x && x.uid) + '" chưa có trong sổ. Ghi sổ trước.'});
-        if (this.env.DEV_FAKE !== '1' && r.pet_uid.startsWith('sample-')) return this.send(ws, {t: 'err', msg: 'Linh thú mẫu không được đấu thật'});
-        if ((r.suspect || 0) >= 3) return this.send(ws, {t: 'err', msg: (r.name || r.pet_uid) + ' bị khóa đấu vì chỉ số bất thường'});
-        team.push({uid: r.pet_uid, name: r.name, el: r.el, lv: r.lv, st: r.stats, skills: cleanSkills(r.el, x.skills)});
-      }
-      const why = checkTeam(this.mode, team);
-      if (why) return this.send(ws, {t: 'err', msg: why});
+      const lt = await loadTeam(this.env, me.uid, this.mode, m.pets);
+      if (lt.err) return this.send(ws, {t: 'err', msg: lt.err});
+      const team = lt.team;
       const eye = Number.isInteger(m.eye) && m.eye >= 0 && m.eye < 5 ? m.eye : 0;
       me.ready = {name: me.name, team, eye, manual: this.mode === 'dd' && !!m.manual};
       this.room();
@@ -271,12 +283,203 @@ export class ArenaRoom {
     if (st.done) return this.finish(st.win);
     if (w) this.timer = setTimeout(() => { if (st.wait) { E.run(st); this.push(); } }, PICK_MS);
   }
+  closeRoom() {
+    this.done = true; clearTimeout(this.noshow);
+    this.ctx.storage.delete('pre').catch(() => {});
+  }
   finish(win) {
     const a = this.seats[0], b = this.seats[1], mt = this.match;
+    const wn = win === 0 ? a : b;
+    if (this.pre && wn) {
+      this.closeRoom();
+      this.env.LOBBY.get(this.env.LOBBY.idFromName('main')).fetch('https://lobby/news', {method: 'POST',
+        body: JSON.stringify({text: '🏆 Chúc mừng người chơi ' + wn.name + ' chiến thắng ở ' + MODE_NAME[mt.mode] + '!'})}).catch(() => {});
+    }
     store(this.env).match({mode: mt.mode, room: this.code || null, p1: a && a.uid, p2: b && b.uid, winner: (win === 0 ? a : b) && (win === 0 ? a : b).uid, seed: mt.seed,
       summary: {a: a && a.ready && a.ready.team.map((p) => p.uid), b: b && b.ready && b.ready.team.map((p) => p.uid)}}).catch(() => {});
     this.match = null;
     this.seats.forEach((p, i) => { if (p) { p.ready = null; if (!p.ws) this.seats[i] = null; } });
     this.room();
+  }
+}
+
+/* ---------- Đội: đọc sổ, kiểm luật (dùng chung cho sảnh và phòng đấu) ---------- */
+async function loadTeam(env, uid, mode, pets) {
+  const ledger = {};
+  (await store(env).pets(uid)).forEach((r) => { ledger[r.pet_uid] = r; });
+  const req = Array.isArray(pets) ? pets.slice(0, 5) : [];
+  const team = [];
+  for (const x of req) {
+    const r = ledger[x && x.uid];
+    if (!r) return {err: 'Linh thú chưa có trong sổ trọng tài. Vào lại Đấu trường từ game.'};
+    if (env.DEV_FAKE !== '1' && r.pet_uid.startsWith('sample-')) return {err: 'Linh thú mẫu không được đấu thật'};
+    if ((r.suspect || 0) >= 3) return {err: (r.name || r.pet_uid) + ' bị khóa đấu vì chỉ số bất thường'};
+    team.push({uid: r.pet_uid, name: r.name, el: r.el, lv: r.lv, st: r.stats, skills: cleanSkills(r.el, x.skills)});
+  }
+  const why = checkTeam(mode, team);
+  if (why) return {err: why};
+  return {team, lv: Math.round(team.reduce((s, p) => s + p.lv, 0) / team.length)};
+}
+
+/* ---------- Sảnh Đấu trường (1 Durable Object chung) ----------
+   - Danh sách phòng chờ công khai theo chế độ (dd / td / nh; Đơn Đấu tách đấu tay và tự động)
+   - Vào đấu luôn: ghép ngẫu nhiên với phòng chờ chênh ≤ 10 cấp, không có thì tự vào danh sách chờ
+   - Phòng riêng: mã 6 số, không hiện trong danh sách
+   - Khi có đối thủ: báo chủ phòng chờ xác nhận (dù đang ở màn săn yêu), xác nhận xong mới tạo phòng đấu
+   - Tin chạy: thắng trận, mắt đẹp, linh thú cao cấp */
+const MODE_NAME = {dd: 'đấu trường 1 vs 1', td: 'đấu trường Tam đấu', nh: 'đấu trường Ngũ hành 5 vs 5'};
+const CONFIRM_MS = 25000, LV_GAP = 10;
+const RAR_NAME = {rare: 'Hiếm', legendary: 'Huyền thoại'};
+const EYE_NAME = ['', '', '', 'Mắt Hiếm', 'Mắt Huyền Thoại', 'Mắt Thần'];
+const clean = (s, n) => String(s || '').replace(/[<>&"]/g, '').slice(0, n || 16);
+export class Lobby {
+  constructor(ctx, env) {
+    this.ctx = ctx; this.env = env;
+    this.socks = new Map();      /* ws → {uid, name} */
+    this.entries = new Map();    /* uid → phòng chờ */
+    this.pending = new Map();    /* mid → cặp đang chờ xác nhận */
+    this.news = []; this.newsAt = new Map();
+  }
+  async fetch(req) {
+    const url = new URL(req.url);
+    if (url.pathname === '/news' && req.method === 'POST') { this.addNews((await req.json()).text); return json({ok: true}); }
+    const pair = new WebSocketPair(), client = pair[0], ws = pair[1];
+    ws.accept();
+    ws.addEventListener('message', (ev) => { this.onMsg(ws, ev.data).catch((e) => this.send(ws, {t: 'err', msg: String(e && e.message || e)})); });
+    ws.addEventListener('close', () => this.onClose(ws));
+    ws.addEventListener('error', () => this.onClose(ws));
+    return new Response(null, {status: 101, webSocket: client});
+  }
+  send(ws, o) { try { ws.send(JSON.stringify(o)); } catch (e) {} }
+  toUser(uid, o) { let n = 0; for (const [ws, s] of this.socks) if (s.uid === uid) { this.send(ws, o); n++; } return n; }
+  online(uid) { for (const s of this.socks.values()) if (s.uid === uid) return true; return false; }
+  pub(e) { return {id: e.id, name: e.name, lv: e.lv, manual: e.manual, els: e.team.map((p) => p.el), at: e.at}; }
+  lists() {
+    const L = {dd: [], td: [], nh: []};
+    for (const e of this.entries.values()) if (!e.priv && !e.busy && this.online(e.uid)) L[e.mode].push(this.pub(e));
+    return L;
+  }
+  mine(uid) { const e = this.entries.get(uid); return e ? Object.assign(this.pub(e), {mode: e.mode, priv: e.priv, code: e.code, busy: !!e.busy}) : null; }
+  sync() {
+    const L = this.lists();
+    for (const [ws, s] of this.socks) if (s.uid) this.send(ws, {t: 'lists', lists: L, mine: this.mine(s.uid)});
+  }
+  addNews(text) {
+    text = String(text || '').slice(0, 160); if (!text) return;
+    const item = {text, at: Date.now()};
+    this.news.push(item); if (this.news.length > 30) this.news.shift();
+    for (const ws of this.socks.keys()) this.send(ws, {t: 'news', items: [item]});
+  }
+  onClose(ws) {
+    const s = this.socks.get(ws); this.socks.delete(ws);
+    if (s && s.uid && !this.online(s.uid)) {
+      /* rời hẳn (đóng game): bỏ phòng chờ sau 60 giây nếu không quay lại */
+      setTimeout(() => { if (!this.online(s.uid)) { const e = this.entries.get(s.uid); if (e && !e.busy) { this.entries.delete(s.uid); this.sync(); } } }, 60000);
+    }
+    this.sync();
+  }
+  async teamOf(s, m) {
+    const mode = m.mode;
+    if (!MODE_NAME[mode]) return {err: 'Chế độ không hợp lệ'};
+    const r = await loadTeam(this.env, s.uid, mode, m.pets);
+    if (r.err) return r;
+    return {mode, team: r.team, lv: r.lv, pets: m.pets, eye: Number.isInteger(m.eye) && m.eye >= 0 && m.eye < 5 ? m.eye : 0, manual: mode === 'dd' && !!m.manual};
+  }
+  async onMsg(ws, data) {
+    let m; try { m = JSON.parse(data); } catch (e) { return; }
+    let s = this.socks.get(ws);
+    if (m.t === 'hello') {
+      const user = await userOf(this.env, m.token);
+      if (!user) return this.send(ws, {t: 'err', msg: 'Đăng nhập không hợp lệ'});
+      s = {uid: user.id, name: clean(m.name) || 'Người chơi'};
+      this.socks.set(ws, s);
+      const e = this.entries.get(s.uid); if (e) e.name = s.name;
+      this.send(ws, {t: 'hi', news: this.news.slice(-6)});
+      for (const p of this.pending.values()) if (p.a.uid === s.uid && !p.ok) this.send(ws, this.foundMsg(p, true));
+      return this.sync();
+    }
+    if (!s) return;
+    if (m.t === 'news') {
+      const last = this.newsAt.get(s.uid) || 0; if (Date.now() - last < 20000) return;
+      this.newsAt.set(s.uid, Date.now());
+      const pet = clean(m.pet, 24);
+      if (m.kind === 'eye' && EYE_NAME[m.tier]) this.addNews('🎉 Chúc mừng người chơi ' + s.name + ' nhận được ' + EYE_NAME[m.tier] + (pet ? ' cho ' + pet : '') + '!');
+      if (m.kind === 'pet' && RAR_NAME[m.rarity]) this.addNews('🎉 Chúc mừng người chơi ' + s.name + ' mở được linh thú cao cấp ' + RAR_NAME[m.rarity] + (pet ? ' ' + pet : '') + '!');
+      return;
+    }
+    if (m.t === 'cancel') {
+      const e = this.entries.get(s.uid);
+      if (e && !e.busy) this.entries.delete(s.uid);
+      return this.sync();
+    }
+    if (m.t === 'post' || m.t === 'quick') {
+      if (this.busyUser(s.uid)) return this.send(ws, {t: 'err', msg: 'Bạn đang có trận chờ xác nhận'});
+      const t = await this.teamOf(s, m);
+      if (t.err) return this.send(ws, {t: 'err', msg: t.err});
+      this.entries.delete(s.uid);
+      if (m.t === 'quick') {
+        const cands = [...this.entries.values()].filter((e) => !e.priv && !e.busy && e.mode === t.mode && e.manual === t.manual && Math.abs(e.lv - t.lv) <= LV_GAP && this.online(e.uid));
+        if (cands.length) return this.match(cands[Math.floor(Math.random() * cands.length)], s, t);
+      }
+      const priv = m.t === 'post' && !!m.priv;
+      let code = null;
+      if (priv) do { code = String(100000 + Math.floor(Math.random() * 900000)); } while ([...this.entries.values()].some((e) => e.code === code));
+      this.entries.set(s.uid, Object.assign({id: crypto.randomUUID().slice(0, 8), uid: s.uid, name: s.name, priv, code, at: Date.now(), quick: m.t === 'quick'}, t));
+      if (m.t === 'quick') this.send(ws, {t: 'info', msg: 'Chưa có đối thủ hợp cấp (±' + LV_GAP + '). Bạn đã vào danh sách chờ.'});
+      return this.sync();
+    }
+    if (m.t === 'join' || m.t === 'code') {
+      if (this.busyUser(s.uid)) return this.send(ws, {t: 'err', msg: 'Bạn đang có trận chờ xác nhận'});
+      const e = [...this.entries.values()].find((x) => m.t === 'join' ? x.id === m.id && !x.priv : x.code && x.code === String(m.code || '').trim());
+      if (!e || e.busy) return this.send(ws, {t: 'err', msg: m.t === 'code' ? 'Không có phòng riêng mã này' : 'Phòng này không còn chờ'});
+      if (e.uid === s.uid) return this.send(ws, {t: 'err', msg: 'Đây là phòng của bạn'});
+      if (!this.online(e.uid)) return this.send(ws, {t: 'err', msg: 'Chủ phòng đang ngoại tuyến'});
+      const t = await this.teamOf(s, Object.assign({}, m, {mode: e.mode, manual: e.manual}));
+      if (t.err) return this.send(ws, {t: 'err', msg: t.err});
+      this.entries.delete(s.uid);
+      return this.match(e, s, t);
+    }
+    if (m.t === 'confirm') {
+      const p = this.pending.get(m.mid);
+      if (!p || p.a.uid !== s.uid) return;
+      if (!m.ok) return this.drop(p, 'declined');
+      p.ok = true;
+      return this.launch(p);
+    }
+  }
+  busyUser(uid) { for (const p of this.pending.values()) if (p.a.uid === uid || p.b.uid === uid) return true; return false; }
+  foundMsg(p, owner) {
+    const opp = owner ? p.b : p.a;
+    return {t: 'found', mid: p.mid, mode: p.mode, manual: p.a.manual, opp: {name: opp.name, lv: opp.lv}, confirm: owner, left: Math.max(0, p.deadline - Date.now())};
+  }
+  match(e, s, t) {
+    e.busy = true;
+    const p = {mid: crypto.randomUUID().slice(0, 8), mode: e.mode, deadline: Date.now() + CONFIRM_MS,
+      a: {uid: e.uid, name: e.name, lv: e.lv, pets: e.pets, eye: e.eye, manual: e.manual},
+      b: {uid: s.uid, name: s.name, lv: t.lv, pets: t.pets, eye: t.eye, manual: e.manual}};
+    this.pending.set(p.mid, p);
+    this.toUser(p.a.uid, this.foundMsg(p, true));
+    this.toUser(p.b.uid, this.foundMsg(p, false));
+    p.timer = setTimeout(() => this.drop(p, 'timeout'), CONFIRM_MS + 1500);
+    this.sync();
+  }
+  drop(p, why) {
+    if (!this.pending.has(p.mid)) return;
+    clearTimeout(p.timer); this.pending.delete(p.mid);
+    this.entries.delete(p.a.uid);
+    const msg = why === 'declined' ? p.a.name + ' từ chối trận.' : p.a.name + ' không xác nhận kịp.';
+    this.toUser(p.b.uid, {t: 'cancelled', msg: msg + ' Hãy chọn phòng khác hoặc Vào đấu luôn.'});
+    this.toUser(p.a.uid, {t: 'cancelled', msg: why === 'declined' ? 'Đã từ chối trận. Phòng chờ của bạn đã hủy.' : 'Quá giờ xác nhận. Phòng chờ của bạn đã hủy.'});
+    this.sync();
+  }
+  async launch(p) {
+    clearTimeout(p.timer); this.pending.delete(p.mid); this.entries.delete(p.a.uid);
+    let room;
+    do { room = String(100000 + Math.floor(Math.random() * 900000)); } while (false);
+    const stub = this.env.ARENA_ROOM.get(this.env.ARENA_ROOM.idFromName('m' + room));
+    await stub.fetch('https://room/setup', {method: 'POST', body: JSON.stringify({mode: p.mode, players: [p.a, p.b]})});
+    const go = (me, opp) => ({t: 'go', room: 'm' + room, mode: p.mode, opp: opp.name, manual: p.a.manual});
+    this.toUser(p.a.uid, go(p.a, p.b)); this.toUser(p.b.uid, go(p.b, p.a));
+    this.sync();
   }
 }

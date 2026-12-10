@@ -58,13 +58,86 @@ function arenaSyncSoon() {
   window.saveState = function() { var r = orig.apply(this, arguments); if (GS.user && GS.user.id) arenaSyncSoon(); return r; };
 })();
 
-/* Mở Đấu trường: ghi sổ trước để trận dùng đúng linh thú mới nhất */
+/* Mở Đấu trường: trọng tài phải công nhận toàn bộ linh thú, không thì báo gian lận và không cho vào */
 async function arenaOpen() {
   if (!GS.user || !GS.user.id) { showToast('Đăng nhập để vào Đấu trường.', 2500); return; }
   if (!(GS.collection || []).length) { showToast('Cần có linh thú mới vào được Đấu trường.', 2500); return; }
   arenaPets();
   saveState();
-  showToast('⚔️ Đang ghi sổ linh thú với trọng tài…', 2000);
-  await arenaSyncNow(false);
+  for (var w = 0; w < 25 && ARENA_SYNC.busy; w++) await new Promise(function(ok) { setTimeout(ok, 200); });
+  var r = await arenaSyncNow(true);
+  if (!r || r.error) { showToast('⚠️ Không kết nối được máy chủ Đấu trường. Thử lại sau.', 3500); return; }
+  if (r.rejected && r.rejected.length) { arenaCheatBox(r.rejected); return; }
+  try { sessionStorage.setItem('arenaOK', String(Date.now())); } catch (e) {}
   location.href = 'sim/arena-sim.html?game';
 }
+function arenaCheatBox(list) {
+  var names = {};
+  (GS.collection || []).forEach(function(c) { if (c.uid) names[c.uid] = c.name; });
+  var ov = document.createElement('div');
+  ov.className = 'ar-modal';
+  ov.innerHTML = '<div class="ar-box"><div class="ar-h">🚫 Phát hiện gian lận</div>'
+    + '<div class="ar-t">Trọng tài không công nhận dữ liệu linh thú của bạn nên không cho vào Đấu trường:</div>'
+    + '<ul class="ar-l">' + list.slice(0, 6).map(function(x) { return '<li><b>' + (names[x.uid] || 'Linh thú') + '</b>: ' + x.reason + '</li>'; }).join('') + '</ul>'
+    + '<button class="ar-b" onclick="this.closest(\'.ar-modal\').remove()">Đã hiểu</button></div>';
+  document.body.appendChild(ov);
+}
+
+/* ---------- Kết nối sảnh Đấu trường: tin chạy + báo có đối thủ khi đang chờ ---------- */
+var ARENA_LB = {ws: null, tries: 0, fTimer: 0, uid: null};
+function arenaLobbyTick() {
+  var uid = GS.user && GS.user.id;
+  if (ARENA_LB.ws && ARENA_LB.uid !== uid) { var w = ARENA_LB.ws; ARENA_LB.ws = null; try { w.close(); } catch (e) {} }
+  if (!uid || ARENA_LB.ws || document.hidden) return;
+  ARENA_LB.uid = uid;
+  var ws = new WebSocket(ARENA_API.replace(/^http/, 'ws') + '/api/lobby');
+  ARENA_LB.ws = ws;
+  ws.onopen = async function() {
+    var tok = await arenaToken();
+    if (!tok) { ws.close(); return; }
+    ARENA_LB.tries = 0;
+    ws.send(JSON.stringify({t: 'hello', token: tok, name: (typeof getAccountName === 'function' ? getAccountName() : '') || 'Người chơi'}));
+  };
+  ws.onclose = function() { if (ARENA_LB.ws === ws) { ARENA_LB.ws = null; ARENA_LB.tries++; } };
+  ws.onmessage = function(ev) {
+    var m = JSON.parse(ev.data);
+    if (m.t === 'hi') (m.news || []).forEach(function(n) { tickerPush(n.text, n.at); });
+    else if (m.t === 'news') m.items.forEach(function(n) { tickerPush(n.text, n.at); });
+    else if (m.t === 'found' && m.confirm) arenaFound(m);
+    else if (m.t === 'cancelled') { arenaFoundClose(); showToast(m.msg, 3500); }
+    else if (m.t === 'go') {
+      arenaFoundClose();
+      try { sessionStorage.setItem('arenaOK', String(Date.now())); } catch (e) {}
+      location.href = 'sim/arena-sim.html?game&room=' + m.room + '&opp=' + encodeURIComponent(m.opp || '');
+    }
+  };
+}
+setInterval(arenaLobbyTick, 4000);
+function arenaSend(o) { var ws = ARENA_LB.ws; if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
+/* Tin khoe (mắt đẹp, linh thú cao cấp) lên dòng chữ chạy của mọi người */
+function arenaNews(o) { arenaSend(Object.assign({t: 'news'}, o)); }
+var ARENA_MODE = {dd: 'Đơn đấu', td: 'Tam đấu', nh: 'Ngũ hành 5 vs 5'};
+function arenaFound(m) {
+  arenaFoundClose();
+  var left = Math.round((m.left || 25000) / 1000);
+  var ov = document.createElement('div');
+  ov.className = 'ar-modal'; ov.id = 'ar-found';
+  ov.innerHTML = '<div class="ar-box"><div class="ar-h">⚔️ Tìm được đối thủ!</div>'
+    + '<div class="ar-t"><b>' + m.opp.name + '</b> · Lv.' + m.opp.lv + ' · ' + ARENA_MODE[m.mode] + (m.manual ? ' · 🎮 đấu tay' : '') + '</div>'
+    + '<button class="ar-b" onclick="arenaSend({t:\'confirm\',mid:\'' + m.mid + '\',ok:true})">✅ Vào trận (<span id="ar-fl">' + left + '</span>)</button>'
+    + '<button class="ar-b ar-n" onclick="arenaSend({t:\'confirm\',mid:\'' + m.mid + '\',ok:false})">Từ chối</button></div>';
+  document.body.appendChild(ov);
+  if (typeof SFX !== 'undefined' && SFX.play) try { SFX.play('reveal'); } catch (e) {}
+  ARENA_LB.fTimer = setInterval(function() { var o = document.getElementById('ar-fl'); if (o && left > 0) o.textContent = --left; }, 1000);
+}
+function arenaFoundClose() { clearInterval(ARENA_LB.fTimer); var o = document.getElementById('ar-found'); if (o) o.remove(); }
+(function() {
+  var st = document.createElement('style');
+  st.textContent = '.ar-modal{position:fixed;inset:0;z-index:99980;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px}'
+    + '.ar-box{max-width:340px;width:100%;background:linear-gradient(160deg,#2a1d4a,#140d26);border:1.5px solid #ffd54f88;border-radius:18px;padding:18px;color:#eee;text-align:center;font-family:system-ui,sans-serif}'
+    + '.ar-h{font-size:19px;font-weight:800;color:#ffd54f;margin-bottom:8px}.ar-t{font-size:13.5px;margin-bottom:10px}'
+    + '.ar-l{text-align:left;font-size:12.5px;color:#ffab91;margin:0 0 12px 18px}'
+    + '.ar-b{display:block;width:100%;margin-top:8px;padding:11px;border:0;border-radius:12px;font-weight:800;font-size:14px;background:linear-gradient(135deg,#43e97b,#38f9d7);color:#06281a}'
+    + '.ar-b.ar-n{background:rgba(255,255,255,.12);color:#eee}';
+  document.head.appendChild(st);
+})();

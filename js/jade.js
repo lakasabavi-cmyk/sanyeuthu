@@ -514,6 +514,7 @@ function jadeReveal(pet, inRing) {
   if (typeof scanCreatures3D === 'function') scanCreatures3D(fx);
   if (typeof SFX !== 'undefined') SFX.play('reveal');
   /* ★ v1.98: linh thú Hiếm / Huyền thoại → pháo hoa chúc mừng */
+  if ((pet.rarity === 'rare' || pet.rarity === 'legendary') && typeof arenaNews === 'function') arenaNews({kind: 'pet', rarity: pet.rarity, pet: pet.name});
   if ((pet.rarity === 'rare' || pet.rarity === 'legendary') && typeof celebrate === 'function') {
     setTimeout(function() { celebrate('Chúc mừng bạn nhận được linh thú ' + rar + '!', {sub: pet.name + ' · ' + el.icon + ' ' + el.name, shots: pet.rarity === 'legendary' ? 14 : 9}); }, 400);
   }

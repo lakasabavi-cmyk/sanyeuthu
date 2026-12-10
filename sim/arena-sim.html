@@ -205,6 +205,7 @@ tr.me td{outline:2px solid #ffd54f;outline-offset:-2px}
 <script src="../js/skills.js"></script>
 <script src="arena-engine.js"></script>
 <script src="../js/vendor/supabase.js"></script>
+<script src="../js/ticker.js"></script>
 <script>
 var E = ARENA, I = E.EL_INFO;
 document.querySelectorAll('.tabs button').forEach(function(b) {
@@ -576,7 +577,7 @@ function nhPlay(res, done) {
   function finish() {
     NH.anim = 0; ctl.style.display = 'none';
     nhDraw();
-    log.innerHTML = '<div class="big ' + (res.win === 0 ? 'win' : 'lose') + '">' + (res.win === 0 ? '🏆 Bên xanh thắng' : '💀 Bên đỏ thắng') + '</div>' + log.innerHTML;
+    log.innerHTML = '<div class="big ' + (res.win === 0 ? 'win' : 'lose') + '">' + (res.names ? '🏆 ' + res.names[res.win] + ' thắng' : res.win === 0 ? '🏆 Bên xanh thắng' : '💀 Bên đỏ thắng') + '</div>' + log.innerHTML;
     if (done) done(res.win);
   }
   NH.badges = {};
@@ -857,7 +858,7 @@ function duelPlay(hostId, A, B, res, done, title) {
       if (res.final) res.final();
       pick.innerHTML = '';
       setTimeout(function() { st.alive = false; }, 1200);
-      log.innerHTML = '<div class="big ' + (res.win === 0 ? 'win' : 'lose') + '" style="font-size:18px">' + (res.win === 0 ? '🔵 Bên xanh thắng' : '🔴 Bên đỏ thắng') + '</div>' + log.innerHTML;
+      log.innerHTML = '<div class="big ' + (res.win === 0 ? 'win' : 'lose') + '" style="font-size:18px">' + (res.names ? '🏆 ' + res.names[res.win] + ' thắng' : res.win === 0 ? '🔵 Bên xanh thắng' : '🔴 Bên đỏ thắng') + '</div>' + log.innerHTML;
       if (done) done(res.win);
       return;
     }
@@ -1366,46 +1367,275 @@ function srvStart(m) {
   lvStatus('🛡️ ' + me.name + ' đấu ' + op.name + ' · trọng tài máy chủ');
   duelPlay('lv-arena', me.team[0], op.team[0], res, null, '🔵 ' + me.name + ' · 🔴 ' + op.name);
 }
-/* ================= CHẾ ĐỘ GAME (mở từ nút ⚔️ trong game: arena-sim.html?game) =================
-   Dùng linh thú thật của tài khoản, luôn có trọng tài, ẩn công cụ thử nghiệm. */
-var GAME = /[?&]game\b/.test(location.search) && ROSTER[0].some(function(p) { return p.real && p.uid; });
-var GPICK = {dd: [], td: []};
+/* ================= ĐẤU TRƯỜNG (mở từ nút ⚔️ trong game: arena-sim.html?game) =================
+   Chỉ có đấu live, luôn có trọng tài. 3 tab: Đơn đấu · Tam đấu · Ngũ hành 5 vs 5.
+   Mỗi tab: chọn đội + phòng chờ (Vào đấu luôn ±10 cấp · Tạo phòng chờ · Phòng riêng có mã).
+   Ghép xong → màn chiến đấu riêng (sẵn sàng → xem / đấu tay). */
+var QS = new URLSearchParams(location.search);
+var GAME = QS.has('game') && ROSTER[0].some(function(p) { return p.real && p.uid; });
+var GM = {mode: 'dd', pick: {dd: [], td: []}, manual: false, ws: null, lists: {dd: [], td: [], nh: []}, mine: null, tries: 0, fTimer: 0};
+var GMODE = {dd: '⚔️ Đơn đấu', td: '🗡️ Tam đấu', nh: '☯ Ngũ hành 5 vs 5'};
 function gameReal() { return ROSTER[0].filter(function(p) { return p.real && p.uid; }); }
 function gameById(id) { return ROSTER[0].filter(function(p) { return p.id === id; })[0]; }
-function gamePicked(mode) { return (GPICK[mode] || []).map(gameById).filter(Boolean); }
+function gamePicked(mode) { return (GM.pick[mode] || []).map(gameById).filter(Boolean); }
 function gameTap(id) {
-  var m = LV.mode, a = GPICK[m], p = gameById(id), i = a.indexOf(id);
+  var m = GM.mode, a = GM.pick[m], p = gameById(id), i = a.indexOf(id);
   if (i >= 0) a.splice(i, 1);
-  else if (m === 'dd') GPICK.dd = [id];
+  else if (m === 'dd') GM.pick.dd = [id];
   else {
     var same = a.filter(function(x) { return gameById(x).el === p.el; })[0];
     if (same) a.splice(a.indexOf(same), 1);
     a.push(id); if (a.length > 3) a.shift();
   }
-  lvRender(true);
+  gRender();
 }
-function gamePickerHtml() {
-  var m = LV.mode, a = GPICK[m] || [];
+function gName() { return lvName(); }
+function gMsg(h) { var o = document.getElementById('g-msg'); if (o) o.innerHTML = h || ''; }
+/* Đội đang chọn → gói gửi máy chủ (chỉ mã linh thú + chiêu + mắt trận) */
+function gTeam() {
+  var m = GM.mode;
+  if (m === 'nh') {
+    nhSync();
+    if (!nhValid(0)) return {err: 'Xếp đủ 5 linh thú 5 hệ trên trận trước.'};
+    return {pets: NH.team[0].map(function(p) { return {uid: p.uid, skills: petSkillIds(p)}; }), eye: NH.eye[0], manual: false};
+  }
+  var ps = gamePicked(m), need = m === 'dd' ? 1 : 3;
+  if (ps.length !== need) return {err: m === 'dd' ? 'Chọn 1 linh thú trước.' : 'Chọn 3 linh thú khác hệ trước.'};
+  return {pets: ps.map(function(p) { return {uid: p.uid, skills: skIds('me', p.el)}; }), eye: 0, manual: m === 'dd' && GM.manual};
+}
+function gPickHtml() {
+  var m = GM.mode;
+  if (m === 'nh') return '<h3>Trận của bạn</h3><div class="hint">Chạm đỉnh ngoài bên xanh (dưới) để cử linh thú, chạm ◆ để đặt ⭐ mắt trận. Đối thủ không thấy trận của bạn trước khi đánh.</div>';
+  var a = GM.pick[m];
   var list = gameReal().slice().sort(function(x, y) { return (y.lv - x.lv) || (petPower(y) - petPower(x)); });
-  var h = '<div class="hint">' + (m === 'dd' ? 'Chọn 1 linh thú:' : 'Chọn 3 linh thú khác hệ, theo thứ tự ra trận:') + '</div><div class="chips" style="max-height:180px;overflow:auto">';
+  var h = '<h3>' + (m === 'dd' ? 'Chọn 1 linh thú' : 'Chọn 3 linh thú khác hệ (theo thứ tự ra trận)') + '</h3><div class="chips" style="max-height:170px;overflow:auto">';
   list.forEach(function(p) {
     var k = a.indexOf(p.id);
-    h += '<button class="chip' + (k >= 0 ? ' on' : '') + '" onclick="gameTap(\'' + p.id + '\')">' + (k >= 0 && m === 'td' ? (k + 1) + '. ' : '') + I[p.el].icon + ' ' + p.name + ' Lv.' + p.lv + '</button>';
+    h += '<button class="chip' + (k >= 0 ? ' on' : '') + '" style="--c:' + I[p.el].color + '" onclick="gameTap(\'' + p.id + '\')">' + (k >= 0 && m === 'td' ? (k + 1) + '. ' : '') + I[p.el].icon + ' ' + p.name + ' Lv.' + p.lv + '</button>';
   });
   h += '</div>';
   gamePicked(m).forEach(function(p) {
-    h += '<div class="row" style="margin-top:4px">' + I[p.el].icon + ' ' + p.name + ' · ' + skLine('me', p.el) + ' <button class="btn" onclick="skOpen(\'me\',\'' + p.el + '\',function(){lvRender(true)})">✨ Chiêu</button></div>';
+    h += '<div class="row" style="margin-top:6px">' + I[p.el].icon + ' <b>' + p.name + '</b> · ' + skLine('me', p.el) + ' <button class="btn" onclick="skOpen(\'me\',\'' + p.el + '\',gRender)">✨ Chiêu</button></div>';
+  });
+  if (m === 'dd') h += '<label class="row" style="margin-top:8px"><input type="checkbox" ' + (GM.manual ? 'checked ' : '') + 'onchange="GM.manual=this.checked;gRender()"> 🎮 Đấu tay đối kháng</label>'
+    + '<div class="hint">Không chọn thì linh thú tự đánh. Phòng đấu tay chỉ ghép với người cũng chọn đấu tay.</div>';
+  return h;
+}
+function gLobbyHtml() {
+  var m = GM.mode, mine = GM.mine, h = '<h3>🏟️ Phòng chờ · ' + GMODE[m] + '</h3>';
+  if (!GM.ws || GM.ws.readyState !== 1) h += '<div class="hint">⏳ Đang kết nối máy chủ…</div>';
+  if (mine) {
+    h += '<div class="card" style="background:rgba(255,213,79,.08);margin:6px 0">⏳ Bạn đang chờ ở <b>' + GMODE[mine.mode] + '</b> · Lv.' + mine.lv + (mine.manual ? ' · 🎮 đấu tay' : '')
+      + (mine.priv ? '<br>🔒 Phòng riêng, mã: <b style="font-size:18px;letter-spacing:3px;color:#ffe082">' + mine.code + '</b> — gửi mã cho bạn bè' : '')
+      + '<div class="hint">Bạn có thể về game đi săn yêu. Khi có đối thủ, game sẽ báo để bạn xác nhận vào trận.</div>'
+      + '<div class="row" style="margin-top:6px"><button class="btn" onclick="gSend({t:\'cancel\'})">✖ Hủy chờ</button><a class="btn" href="../index.html" style="text-decoration:none">🏹 Về game săn yêu</a></div></div>';
+  } else {
+    h += '<div class="row" style="flex-wrap:wrap"><button class="btn main" onclick="gPost(\'quick\')">⚡ Vào đấu luôn</button><button class="btn gold" onclick="gPost(\'post\')">➕ Tạo phòng chờ</button><button class="btn" onclick="gPost(\'post\',true)">🔒 Phòng riêng</button></div>'
+      + '<div class="hint" style="margin-top:4px">Vào đấu luôn: máy chủ ghép ngẫu nhiên với người chênh không quá 10 cấp.</div>';
+  }
+  h += '<div class="row" style="margin-top:8px"><input id="g-code" inputmode="numeric" maxlength="6" placeholder="Mã phòng riêng" style="flex:1;padding:8px;border-radius:8px;border:1px solid #ffffff33;background:#0003;color:#fff;letter-spacing:3px"><button class="btn" onclick="gCode()">🚪 Vào</button></div>';
+  h += '<div id="g-msg" class="hint" style="margin:6px 0;color:#ffcc80"></div>';
+  var L = (GM.lists[m] || []).filter(function(e) { return !mine || e.id !== mine.id; });
+  if (!L.length) h += '<div class="hint" style="text-align:center;padding:10px">Chưa có ai chờ. Bấm ⚡ Vào đấu luôn hoặc ➕ Tạo phòng chờ.</div>';
+  L.forEach(function(e) {
+    h += '<div class="row" style="justify-content:space-between;border-top:1px solid #ffffff14;padding:7px 0"><span>👤 <b>' + e.name + '</b> · Lv.' + e.lv + ' · ' + e.els.map(function(x) { return I[x].icon; }).join('')
+      + (m === 'dd' ? (e.manual ? ' · 🎮 đấu tay' : ' · 🤖 tự động') : '') + '</span><button class="btn main" ' + (mine ? 'disabled ' : '') + 'onclick="gJoin(\'' + e.id + '\')">Vào đấu</button></div>';
   });
   return h;
 }
-(function() {
+var NHCARD = null;
+function gRender() {
   if (!GAME) return;
+  document.querySelectorAll('#g-tabs button').forEach(function(b) { b.classList.toggle('on', b.getAttribute('data-g') === GM.mode); });
+  document.getElementById('g-pick').innerHTML = gPickHtml();
+  var bd = document.getElementById('g-board');
+  bd.style.display = GM.mode === 'nh' ? '' : 'none';
+  if (GM.mode === 'nh' && NHCARD.parentNode !== bd) { bd.insertBefore(NHCARD, bd.firstChild); nhDraw(); }
+  gRenderLobby();
+}
+function gRenderLobby() { var keep = document.getElementById('g-msg'), t = keep ? keep.innerHTML : ''; document.getElementById('g-lobby').innerHTML = gLobbyHtml(); gMsg(t); }
+function gSend(o) { if (GM.ws && GM.ws.readyState === 1) { GM.ws.send(JSON.stringify(o)); return true; } gMsg('⚠️ Chưa kết nối được máy chủ.'); return false; }
+function gPost(kind, priv) {
+  var t = gTeam(); if (t.err) { gMsg('⚠️ ' + t.err); return; }
+  gMsg(kind === 'quick' ? '⏳ Đang tìm đối thủ…' : '⏳ Đang tạo phòng…');
+  gSend({t: kind, mode: GM.mode, pets: t.pets, eye: t.eye, manual: t.manual, priv: !!priv});
+}
+function gJoin(id) {
+  var t = gTeam(); if (t.err) { gMsg('⚠️ ' + t.err); return; }
+  gMsg('⏳ Đang vào phòng…');
+  gSend({t: 'join', id: id, pets: t.pets, eye: t.eye});
+}
+function gCode() {
+  var c = (document.getElementById('g-code').value || '').replace(/\D/g, '');
+  if (c.length !== 6) { gMsg('⚠️ Mã phòng gồm 6 chữ số.'); return; }
+  var t = gTeam(); if (t.err) { gMsg('⚠️ ' + t.err + ' (chọn đội ở tab đúng chế độ của phòng)'); return; }
+  gSend({t: 'code', code: c, pets: t.pets, eye: t.eye});
+}
+function gConnect() {
+  var ws = new WebSocket(ARENA_API.replace(/^http/, 'ws') + '/api/lobby');
+  GM.ws = ws;
+  ws.onopen = async function() { GM.tries = 0; ws.send(JSON.stringify({t: 'hello', token: await srvToken(), name: gName()})); gRenderLobby(); };
+  ws.onclose = function() { if (GM.ws !== ws) return; GM.ws = null; gRenderLobby(); setTimeout(gConnect, Math.min(15000, 1500 * (++GM.tries))); };
+  ws.onmessage = function(ev) { gOnMsg(JSON.parse(ev.data)); };
+}
+function gOnMsg(m) {
+  if (m.t === 'hi') (m.news || []).forEach(function(n) { tickerPush(n.text, n.at); });
+  else if (m.t === 'news') m.items.forEach(function(n) { tickerPush(n.text, n.at); });
+  else if (m.t === 'lists') {
+    GM.lists = m.lists; GM.mine = m.mine; gRenderLobby();
+    var o = document.getElementById('g-msg'); if (o && m.mine && /Đang (tạo|tìm)/.test(o.textContent)) gMsg('');
+  }
+  else if (m.t === 'err') gMsg('⚠️ ' + m.msg);
+  else if (m.t === 'info') gMsg('ℹ️ ' + m.msg);
+  else if (m.t === 'found') { if (m.confirm) gFound(m); else gMsg('⏳ Đã tìm thấy <b>' + m.opp.name + '</b> (Lv.' + m.opp.lv + '). Chờ đối thủ xác nhận…'); }
+  else if (m.t === 'cancelled') { gFoundClose(); gMsg('ℹ️ ' + m.msg); }
+  else if (m.t === 'go') { gFoundClose(); gMsg(''); btOpen(m.room, m.opp); }
+}
+function gFound(m) {
+  gFoundClose();
+  var ov = document.createElement('div'); ov.id = 'g-found'; ov.className = 'g-ov';
+  var left = Math.round((m.left || 25000) / 1000);
+  ov.innerHTML = '<div class="card" style="max-width:340px;margin:30vh auto 0;text-align:center"><div class="big" style="font-size:20px">⚔️ Tìm được đối thủ!</div>'
+    + '<div style="margin:8px 0"><b>' + m.opp.name + '</b> · Lv.' + m.opp.lv + ' · ' + GMODE[m.mode] + (m.manual ? ' · 🎮 đấu tay' : '') + '</div>'
+    + '<div class="row" style="justify-content:center"><button class="btn main" onclick="gSend({t:\'confirm\',mid:\'' + m.mid + '\',ok:true})">✅ Vào trận (<span id="g-fl">' + left + '</span>)</button><button class="btn" onclick="gSend({t:\'confirm\',mid:\'' + m.mid + '\',ok:false})">Từ chối</button></div></div>';
+  document.body.appendChild(ov);
+  GM.fTimer = setInterval(function() { var o = document.getElementById('g-fl'); if (o && left > 0) o.textContent = --left; }, 1000);
+}
+function gFoundClose() { clearInterval(GM.fTimer); var o = document.getElementById('g-found'); if (o) o.remove(); }
+
+/* ---------- Màn chiến đấu riêng ---------- */
+var BT = {ws: null, room: '', seat: 0, done: false, names: ['', '']};
+function btStatus(h) { document.getElementById('bt-status').innerHTML = h; }
+function btOpen(room, opp) {
+  var ov = document.getElementById('g-battle');
+  ov.style.display = 'block'; document.body.style.overflow = 'hidden';
+  document.getElementById('bt-arena').innerHTML = ''; document.getElementById('bt-out').innerHTML = '';
+  document.getElementById('bt-ready').style.display = ''; document.getElementById('bt-ready').disabled = false;
+  document.getElementById('bt-close').style.display = 'none';
+  document.getElementById('bt-title').textContent = '⚔️ ' + gName() + ' đấu ' + (opp || '…');
+  btStatus('⏳ Đang vào phòng đấu…');
+  BT.room = room; BT.done = false;
+  if (BT.ws) { try { BT.ws.close(); } catch (e) {} }
+  var ws = new WebSocket(ARENA_API.replace(/^http/, 'ws') + '/api/room/' + room);
+  BT.ws = ws;
+  ws.onopen = async function() { ws.send(JSON.stringify({t: 'hello', token: await srvToken(), name: gName()})); };
+  ws.onclose = function() { if (BT.ws === ws && !BT.done) { btStatus('🔌 Mất kết nối phòng đấu.'); document.getElementById('bt-close').style.display = ''; } };
+  ws.onmessage = function(ev) {
+    var m = JSON.parse(ev.data);
+    if (m.t === 'err') { btStatus('⚠️ ' + m.msg); if (m.end) { BT.done = true; document.getElementById('bt-ready').style.display = 'none'; document.getElementById('bt-close').style.display = ''; } }
+    else if (m.t === 'room') {
+      BT.seat = m.seat;
+      var me = m.players[m.seat], op = m.players[1 - m.seat];
+      document.getElementById('bt-title').textContent = '⚔️ ' + (me ? me.name : gName()) + ' đấu ' + (op ? op.name : (opp || '…'));
+      if (!m.playing && !BT.done) btStatus(!op || !op.online ? '⏳ Chờ đối thủ vào phòng…' : me && me.ready ? (op.ready ? '' : '✅ Bạn đã sẵn sàng. Chờ ' + op.name + '…') : (op.ready ? '✅ ' + op.name + ' đã sẵn sàng. Bấm Sẵn sàng!' : '👍 Đủ 2 người. Bấm Sẵn sàng để bắt đầu.'));
+    }
+    else if (m.t === 'start') btStart(m);
+    else if (m.t === 'chunk') lvGuestChunk(m);
+  };
+}
+function btReady() { if (BT.ws && BT.ws.readyState === 1) { BT.ws.send(JSON.stringify({t: 'ready'})); document.getElementById('bt-ready').disabled = true; } }
+function btWin(name) { return '<div class="big win">🏆 ' + name + ' thắng!</div>'; }
+function btEnd(html) {
+  BT.done = true;
+  document.getElementById('bt-out').innerHTML = html;
+  document.getElementById('bt-close').style.display = '';
+  btStatus('🏁 Trận đã kết thúc.');
+}
+function btClose() {
+  BT.done = true;
+  if (BT.ws) { try { BT.ws.close(); } catch (e) {} BT.ws = null; }
+  if (NH.anim) { FX.skip = true; }
+  gBoardBack();
+  document.getElementById('g-battle').style.display = 'none'; document.body.style.overflow = '';
+  if (QS.get('room')) history.replaceState(null, '', location.pathname + '?game');
+  gRender();
+}
+var NH_SAVE = null;
+function gBoardBack() {
+  if (NH_SAVE) { NH.team[0] = NH_SAVE.team; NH.eye[0] = NH_SAVE.eye; NH.team[1] = [null, null, null, null, null]; NH.hp = null; NH_SAVE = null; nhSync(); }
+  var bd = document.getElementById('g-board');
+  if (NHCARD.parentNode !== bd) bd.insertBefore(NHCARD, bd.firstChild);
+  ['nh-ctl', 'nh-log'].forEach(function(id) { bd.appendChild(document.getElementById(id)); });
+  document.getElementById('nh-log').innerHTML = '';
+  nhDraw();
+}
+function btStart(m) {
+  document.getElementById('bt-ready').style.display = 'none';
+  var seat = m.seat, me = seat === 0 ? m.a : m.b, op = seat === 0 ? m.b : m.a, flip = seat === 1;
+  LV.flip = flip; DUEL.skip = false;
+  document.getElementById('bt-title').textContent = '⚔️ ' + me.name + ' đấu ' + op.name;
+  btStatus(GMODE[m.mode] + ' · trọng tài máy chủ');
+  if (m.mode === 'td') {
+    var k = 0, wins = [0, 0];
+    var next = function() {
+      if (k >= m.duels.length) { btEnd(btWin(wins[0] > wins[1] ? me.name : op.name) + '<div class="hint" style="text-align:center">Tỉ số ' + me.name + ' ' + wins[0] + '–' + wins[1] + ' ' + op.name + '</div>'); return; }
+      var d = m.duels[k], log = flip ? d.log.map(lvFlip) : d.log, win = flip ? 1 - d.win : d.win;
+      var res = {log: log, win: win, names: [me.name, op.name], teams: flip ? [[{maxHp: d.max[1]}], [{maxHp: d.max[0]}]] : [[{maxHp: d.max[0]}], [{maxHp: d.max[1]}]]};
+      duelPlay('bt-arena', me.team[k], op.team[k], res, function(w) { wins[w]++; k++; setTimeout(next, 1400 / DUEL.speed); }, 'Cặp ' + (k + 1) + '/3 · ' + me.name + ' ' + wins[0] + '–' + wins[1] + ' ' + op.name);
+    };
+    next(); return;
+  }
+  if (m.mode === 'nh') {
+    var bt = document.getElementById('bt-board');
+    bt.appendChild(NHCARD); ['nh-ctl', 'nh-log'].forEach(function(id) { bt.appendChild(document.getElementById(id)); });
+    if (NH.anim) { clearTimeout(FX.timer); NH.anim = 0; }
+    NH_SAVE = {team: NH.team[0], eye: NH.eye[0]};
+    NH.team = [me.team.map(function(p) { return Object.assign({}, p); }), op.team.map(function(p) { return Object.assign({}, p); })];
+    NH.eye = [me.eye, op.eye]; NH.hp = null; nhSync();
+    var win = flip ? 1 - m.win : m.win;
+    nhPlay({log: flip ? m.log.map(lvFlip) : m.log, win: win, names: [me.name, op.name]}, function(w) { btEnd(btWin(w === 0 ? me.name : op.name)); });
+    return;
+  }
+  var g = {log: [], wait: null, done: false, win: null, seq: 0};
+  LV.res = g;
+  var mx = flip ? [m.max[1], m.max[0]] : m.max;
+  var res = {log: g.log, teams: [[{maxHp: mx[0]}], [{maxHp: mx[1]}]], names: [me.name, op.name],
+    more: function() { return !g.done; },
+    waitFor: function() { return g.wait && g.wait.side === seat ? {u: {el: g.wait.el}, choices: g.wait.choices} : null; },
+    waitMsg: function() { return g.wait && g.wait.side !== seat ? '<div class="hint" style="text-align:center;padding:8px">⏳ ' + op.name + ' đang chọn chiêu…</div>' : ''; },
+    choose: function(id) { g.wait = null; if (BT.ws) BT.ws.send(JSON.stringify({t: 'choice', id: id || ''})); },
+    final: function() { res.win = g.win === seat ? 0 : 1; }};
+  duelPlay('bt-arena', me.team[0], op.team[0], res, function(w) { btEnd(btWin(w === 0 ? me.name : op.name)); }, '🔵 ' + me.name + ' · 🔴 ' + op.name);
+}
+
+/* ---------- Dựng giao diện Đấu trường ---------- */
+(function() {
+  if (!QS.has('game')) return;
   document.querySelector('h1').innerHTML = '⚔️ Đấu trường';
-  document.querySelector('.sub').innerHTML = '<a href="../index.html" style="color:#ffe082">← Về game</a> · linh thú thật của bạn · trọng tài máy chủ chống gian lận';
-  document.querySelector('[data-t=cb]').style.display = 'none';
-  document.getElementById('lv-srv').checked = true;
-  document.getElementById('lv-srv').parentNode.style.display = 'none';
-  document.getElementById('lv-cheat').style.display = 'none';
+  document.title = 'Đấu trường — Thiên Sư Phục Yêu';
+  document.querySelector('.sub').innerHTML = '<a href="../index.html" style="color:#ffe082">← Về game</a> · đấu trực tiếp · trọng tài máy chủ';
+  document.querySelector('.tabs').style.display = 'none';
+  document.querySelectorAll('.pane').forEach(function(p) { p.classList.remove('on'); });
+  var root = document.createElement('div');
+  root.className = 'pane on'; root.id = 'p-game';
+  if (!GAME) {
+    root.innerHTML = '<div class="card" style="text-align:center">Bạn cần có linh thú mới vào được Đấu trường.<br><br><a class="btn main" href="../index.html" style="text-decoration:none">← Về game</a></div>';
+    document.querySelector('.sub').after(root); return;
+  }
+  var ok = +(sessionStorage.getItem('arenaOK') || 0);
+  if (!QS.get('room') && Date.now() - ok > 6 * 3600000) {
+    root.innerHTML = '<div class="card" style="text-align:center">Vào Đấu trường bằng nút ⚔️ trong game để trọng tài kiểm linh thú trước.<br><br><a class="btn main" href="../index.html" style="text-decoration:none">← Về game</a></div>';
+    document.querySelector('.sub').after(root); return;
+  }
+  root.innerHTML = '<div class="tabs" id="g-tabs"><button data-g="dd">⚔️ Đơn đấu</button><button data-g="td">🗡️ Tam đấu</button><button data-g="nh">☯ Ngũ hành 5 vs 5</button></div>'
+    + '<div class="card"><div id="g-pick"></div><div id="g-board"><div class="row" style="justify-content:center;margin-top:6px"><button class="btn main" onclick="nhAuto(0);gRender()">⚡ Cử tự động</button><button class="btn" onclick="nhRotate(0)">↻ Xoay trận</button></div></div></div>'
+    + '<div class="card" id="g-lobby"></div>';
+  document.querySelector('.sub').after(root);
+  var ov = document.createElement('div');
+  ov.id = 'g-battle'; ov.className = 'g-ov'; ov.style.display = 'none';
+  ov.innerHTML = '<div style="max-width:520px;margin:0 auto;padding:30px 10px 40px"><h1 id="bt-title" style="margin-bottom:6px">⚔️</h1><div id="bt-status" class="hint" style="text-align:center;margin-bottom:8px"></div>'
+    + '<div style="text-align:center"><button class="btn main" id="bt-ready" onclick="btReady()" style="font-size:16px;padding:12px 26px">✅ Sẵn sàng</button></div>'
+    + '<div id="bt-arena"></div><div id="bt-board"></div><div id="bt-out"></div>'
+    + '<div style="text-align:center;margin-top:10px"><button class="btn gold" id="bt-close" onclick="btClose()" style="display:none">↩ Về Đấu trường</button></div></div>';
+  document.body.appendChild(ov);
+  var css = document.createElement('style');
+  css.textContent = '.g-ov{position:fixed;inset:0;z-index:9000;overflow:auto;background:radial-gradient(circle at 50% 0,#2a1d4a,#0b0818 75%)}#g-found{z-index:9500;background:rgba(0,0,0,.6)}body{padding-top:30px}';
+  document.head.appendChild(css);
+  NHCARD = document.getElementById('nh-svg').parentNode;
+  var bd = document.getElementById('g-board');
+  bd.insertBefore(NHCARD, bd.firstChild);
+  ['nh-ctl', 'nh-log'].forEach(function(id) { bd.appendChild(document.getElementById(id)); });
+  document.querySelectorAll('#g-tabs button').forEach(function(b) { b.onclick = function() { GM.mode = b.getAttribute('data-g'); gMsg(''); gRender(); }; });
   try {
     var uid = localStorage.getItem('yeuthu_last_uid'), sv = JSON.parse(localStorage.getItem('yeuthu_v2:' + uid) || 'null');
     var nm = sv && sv.user && (sv.user.accountName || sv.user.name);
@@ -1414,10 +1644,17 @@ function gamePickerHtml() {
   var best = {};
   gameReal().forEach(function(p) { if (!best[p.el] || petPower(p) > petPower(best[p.el])) best[p.el] = p; });
   var top = gameReal().slice().sort(function(x, y) { return y.lv - x.lv; });
-  if (top[0]) GPICK.dd = [top[0].id];
-  GPICK.td = E.RING.filter(function(el) { return best[el]; }).sort(function(x, y) { return best[y].lv - best[x].lv; }).slice(0, 3).map(function(el) { return best[el].id; });
-  document.querySelector('[data-t=lv]').click();
-  srvSync();
+  if (top[0]) GM.pick.dd = [top[0].id];
+  GM.pick.td = E.RING.filter(function(el) { return best[el]; }).sort(function(x, y) { return best[y].lv - best[x].lv; }).slice(0, 3).map(function(el) { return best[el].id; });
+  if (E.RING.every(function(el) { return best[el]; })) nhAuto(0);
+  var _tap = nhTap, _open = typeof nhOpen === 'function' ? nhOpen : null, _eye = nhEye;
+  nhTap = function(s, k) { if (s === 1 || NH_SAVE) return; _tap(s, k); };
+  if (_open) nhOpen = function(s, k) { if (s === 1 || NH_SAVE) return; _open(s, k); };
+  nhEye = function(s, j) { if (s === 1 || NH_SAVE) return; _eye(s, j); };
+  NH.team[1] = [null, null, null, null, null]; nhSync();
+  gRender();
+  gConnect();
+  if (QS.get('room')) btOpen(QS.get('room'), QS.get('opp') || '');
 })();
 </script>
 </body>
