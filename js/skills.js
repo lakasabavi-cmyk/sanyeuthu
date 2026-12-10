@@ -574,3 +574,6 @@ function statsEffective(c) {
   STAT_KEYS.forEach(function(k) { o[k] = statEffective(c, k); });
   return o;
 }
+
+/* Cho máy chủ trọng tài (Cloudflare Worker) dùng chung dữ liệu chiêu và trần chỉ số */
+if (typeof module !== 'undefined' && module.exports) module.exports = {SKILL_CATEGORIES: SKILL_CATEGORIES, STAT_KEYS: STAT_KEYS, STAT_OF_EL: STAT_OF_EL, STAT_CAP: STAT_CAP, STAT_RARITY_CAP: STAT_RARITY_CAP, STAT_PILL_BONUS: STAT_PILL_BONUS};

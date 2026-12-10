@@ -2,9 +2,29 @@
   "name": "sanyeuthu",
   "compatibility_date": "2026-10-06",
   "observability": { "enabled": true },
-  /* ★ v1.83: bỏ worker tạo ảnh AI (FLUX) cũ — không còn chỗ nào gọi /api/.
-     Chỉ phục vụ file tĩnh của game. */
+  /* ★ v1.99: máy chủ trọng tài Đấu trường (worker/index.js) chỉ xử lý /api/*,
+     mọi đường dẫn khác vẫn phục vụ file tĩnh của game như cũ. */
+  "main": "worker/index.js",
   "assets": {
-    "directory": "."
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "durable_objects": {
+    "bindings": [
+      { "name": "ARENA_ROOM", "class_name": "ArenaRoom" },
+      { "name": "DEV_LEDGER", "class_name": "DevLedger" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["ArenaRoom", "DevLedger"] }
+  ],
+  "vars": {
+    "SUPABASE_URL": "https://uowxoiuyviwhlsvrmbbp.supabase.co",
+    "SUPABASE_ANON_KEY": "sb_publishable_jQeeEO35my8R_9-Tkq9qdg_WUwDme3M",
+    /* "1" chỉ dùng khi thử ở máy (wrangler dev --var DEV_FAKE:1). Bản thật phải là "0". */
+    "DEV_FAKE": "0"
   }
+  /* Bí mật: SUPABASE_SERVICE_KEY — đặt trong Cloudflare → Workers → sanyeuthu → Settings → Variables (Secret),
+     hoặc: npx wrangler secret put SUPABASE_SERVICE_KEY */
 }

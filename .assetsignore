@@ -16,3 +16,5 @@ package-lock.json
 capacitor.config.json
 huongdan_build_app.md
 yeuthu.html
+worker
+supabase
