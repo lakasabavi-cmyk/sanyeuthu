@@ -31,7 +31,7 @@ function zoneOpen(cell) {
   };
   ws.onclose = function() { if (ZONE.ws === ws) { ZONE.ws = null; ZONE.cell = ''; ZONE.tries++; } };
   ws.onmessage = function(ev) {
-    var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+    var m; try { m = cleanIn(JSON.parse(ev.data)); } catch (e) { return; }
     if (m.t === 'zone') { ZONE.n = m.n; ZONE.min = m.min; ZONE.boss = m.boss; ZONE.me = m.me; if (m.boss) ZONE.boss.recv = Date.now(); zoneRender(); bcRender(); }
     else if (m.t === 'awake') {
       ZONE.boss = m.boss; ZONE.boss.recv = Date.now(); zoneRender();

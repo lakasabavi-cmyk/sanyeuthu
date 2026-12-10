@@ -244,6 +244,15 @@ var ROSTER = [[], []];
 })();
 /* ★ v1.99: ảnh linh thú thật (game chụp sẵn khi vào Đấu trường; ảnh đối thủ nhận qua phòng đấu) */
 var LOOK = {};
+/* ★ v2.00: lọc mọi dữ liệu nhận từ máy chủ / người chơi khác: bỏ < > & " ' ` ở mọi chuỗi (chống chèn mã qua tên) */
+function cleanIn(o, d) {
+  d = d || 0;
+  if (typeof o === 'string') return o.replace(/[<>&"'`]/g, '');
+  if (!o || typeof o !== 'object' || d > 8) return o;
+  if (Array.isArray(o)) { for (var i = 0; i < o.length; i++) o[i] = cleanIn(o[i], d + 1); return o; }
+  for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) o[k] = cleanIn(o[k], d + 1);
+  return o;
+}
 (function() {
   try {
     var uid = localStorage.getItem('yeuthu_last_uid'), m = JSON.parse(localStorage.getItem('yt_thumbs:' + uid) || '{}') || {};
@@ -1164,7 +1173,10 @@ function lvJoin(code, host) {
   lvStatus('⏳ Đang kết nối phòng ' + code + '…');
   var ch = sb.channel('arena-' + code, {config: {broadcast: {self: false}, presence: {key: LV.me}}});
   LV.ch = ch;
-  ch.on('presence', {event: 'sync'}, function() { LV.peers = ch.presenceState(); if (LV.host) lvSend('mode', {mode: LV.mode}); lvRender(); })
+  /* ★ v2.00: dữ liệu người chơi khác gửi thẳng qua kênh (không qua máy chủ) cũng phải lọc */
+  var on0 = ch.on.bind(ch);
+  ch.on = function(t, f, cb) { return on0(t, f, function(m) { return cb(cleanIn(m)); }); };
+  ch.on('presence', {event: 'sync'}, function() { LV.peers = cleanIn(ch.presenceState()); if (LV.host) lvSend('mode', {mode: LV.mode}); lvRender(); })
     .on('broadcast', {event: 'setup'}, function(m) {
       if (!LV.host) return;
       if (m.payload.mode !== LV.mode) { lvSend('mode', {mode: LV.mode, again: true}); return; }  /* gửi sai chế độ: báo khách chọn lại */
@@ -1328,7 +1340,7 @@ async function srvToken() {
 }
 async function srvFetch(path, opt) {
   opt = opt || {}; opt.headers = Object.assign({'content-type': 'application/json', Authorization: 'Bearer ' + await srvToken()}, opt.headers || {});
-  var r = await fetch(ARENA_API + path, opt), j = null; try { j = await r.json(); } catch (e) {}
+  var r = await fetch(ARENA_API + path, opt), j = null; try { j = cleanIn(await r.json()); } catch (e) {}
   if (!r.ok) throw new Error((j && j.error) || ('Máy chủ trả lỗi ' + r.status));
   return j;
 }
@@ -1360,7 +1372,7 @@ async function srvJoin(code) {
   ws.onopen = function() { ws.send(JSON.stringify({t: 'hello', token: tok, name: lvName()})); };
   ws.onclose = function() { if (SRV.ws === ws) { SRV.ws = null; LV.ch = null; lvRender(); lvStatus('🔌 Mất kết nối phòng.'); } };
   ws.onmessage = function(ev) {
-    var m = JSON.parse(ev.data);
+    var m = cleanIn(JSON.parse(ev.data));
     if (m.t === 'err') lvStatus('⚠️ ' + m.msg);
     else if (m.t === 'room') {
       SRV.seat = m.seat; LV.host = m.seat === 0; LV.mode = m.mode; LV.peers = {};
@@ -1505,7 +1517,7 @@ function gConnect() {
   GM.ws = ws;
   ws.onopen = async function() { GM.tries = 0; ws.send(JSON.stringify({t: 'hello', token: await srvToken(), name: gName()})); gRenderLobby(); };
   ws.onclose = function() { if (GM.ws !== ws) return; GM.ws = null; gRenderLobby(); setTimeout(gConnect, Math.min(15000, 1500 * (++GM.tries))); };
-  ws.onmessage = function(ev) { gOnMsg(JSON.parse(ev.data)); };
+  ws.onmessage = function(ev) { gOnMsg(cleanIn(JSON.parse(ev.data))); };
 }
 function gOnMsg(m) {
   if (m.t === 'hi') (m.news || []).forEach(function(n) { tickerPush(n.text, n.at); });
@@ -1550,7 +1562,7 @@ function btOpen(room, opp) {
   ws.onopen = async function() { ws.send(JSON.stringify({t: 'hello', token: await srvToken(), name: gName()})); };
   ws.onclose = function() { if (BT.ws === ws && !BT.done) { btStatus('🔌 Mất kết nối phòng đấu.'); document.getElementById('bt-close').style.display = ''; } };
   ws.onmessage = function(ev) {
-    var m = JSON.parse(ev.data);
+    var m = cleanIn(JSON.parse(ev.data));
     if (m.t === 'err') { btStatus('⚠️ ' + m.msg); if (m.end) { BT.done = true; document.getElementById('bt-ready').style.display = 'none'; document.getElementById('bt-close').style.display = ''; } }
     else if (m.t === 'look') { for (var lk in (m.imgs || {})) LOOK[lk] = m.imgs[lk]; }
     else if (m.t === 'room') {

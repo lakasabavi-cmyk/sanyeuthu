@@ -41,7 +41,7 @@ async function arenaSyncNow(force) {
   ARENA_SYNC.busy = true;
   try {
     var r = await fetch(ARENA_API + '/api/pets/sync', {method: 'POST', headers: {'content-type': 'application/json', Authorization: 'Bearer ' + tok}, body: JSON.stringify({pets: list})});
-    var j = await r.json();
+    var j = cleanIn(await r.json());
     if (r.ok) { ARENA_SYNC.sig = sig; ARENA_SYNC.last = j; }
     return j;
   } catch (e) { return null; }
@@ -101,7 +101,7 @@ function arenaLobbyTick() {
   };
   ws.onclose = function() { if (ARENA_LB.ws === ws) { ARENA_LB.ws = null; ARENA_LB.tries++; } };
   ws.onmessage = function(ev) {
-    var m = JSON.parse(ev.data);
+    var m = cleanIn(JSON.parse(ev.data));
     if (m.t === 'hi') (m.news || []).forEach(function(n) { tickerPush(n.text, n.at); });
     else if (m.t === 'news') m.items.forEach(function(n) { tickerPush(n.text, n.at); });
     else if (m.t === 'found' && m.confirm) arenaFound(m);

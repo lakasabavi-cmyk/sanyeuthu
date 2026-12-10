@@ -10,6 +10,8 @@
 import E from '../sim/arena-engine.js';
 import S from '../js/skills.js';
 import {checkPet, checkGrowth, checkNew, cleanSkills, checkTeam} from './rules.js';
+/* ★ Lọc chuỗi do người chơi đặt (tên người, tên linh thú) trước khi lưu / gửi cho người khác: bỏ < > & " để không chèn được mã */
+const clean = (s, n) => String(s == null ? '' : s).replace(/[<>&"'`]/g, '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, n || 16);
 
 E.setSkills(S.SKILL_CATEGORIES);
 
@@ -100,7 +102,7 @@ async function syncPets(env, user, body) {
   /* Con đã có trong sổ xét trước, để cấp cao nhất cập nhật rồi mới xét con mới */
   list.sort((a, b) => (old[String(b && b.uid)] ? 1 : 0) - (old[String(a && a.uid)] ? 1 : 0));
   for (const raw of list) {
-    const p = {uid: String(raw.uid || ''), name: String(raw.name || '').slice(0, 40), el: raw.el, rarity: raw.rarity, lv: raw.lv,
+    const p = {uid: String(raw.uid || '').slice(0, 64), name: clean(raw.name, 40) || 'Linh thú', el: raw.el, rarity: raw.rarity, lv: raw.lv,
                stats: raw.stats && S.STAT_KEYS.reduce((o, k) => { o[k] = raw.stats[k]; return o; }, {})};
     const prev = old[p.uid];
     if (real && p.uid.startsWith('sample-')) { rejected.push({uid: p.uid, reason: 'linh thú mẫu chỉ dùng khi thử ở máy'}); continue; }
@@ -224,7 +226,7 @@ export class ArenaRoom {
       if (i < 0) i = this.seats.findIndex((p) => !p);
       if (i < 0) return this.send(ws, {t: 'err', msg: 'Phòng đã đủ 2 người'});
       const old = this.seats[i];
-      this.seats[i] = Object.assign(old || {}, {ws, uid: user.id, name: String(m.name || 'Người chơi').slice(0, 16)});
+      this.seats[i] = Object.assign(old || {}, {ws, uid: user.id, name: clean(m.name) || 'Người chơi'});
       this.code = code;
       return this.room();
     }
@@ -271,7 +273,7 @@ export class ArenaRoom {
   start() {
     const a = this.seats[0].ready, b = this.seats[1].ready;
     const seed = crypto.getRandomValues(new Uint32Array(1))[0] % 999983 + 1;
-    const pub = (r) => ({name: r.name, eye: r.eye, team: r.team.map((p) => ({uid: p.uid, name: p.name, el: p.el, lv: p.lv, skills: p.skills, st: p.st}))});
+    const pub = (r) => ({name: clean(r.name), eye: r.eye, team: r.team.map((p) => ({uid: p.uid, name: clean(p.name, 40), el: p.el, lv: p.lv, skills: p.skills, st: p.st}))});
     const base = {t: 'start', mode: this.mode, a: pub(a), b: pub(b)};
     this.match = {seed, mode: this.mode};
     if (this.mode === 'dd') {
@@ -333,8 +335,8 @@ async function loadTeam(env, uid, mode, pets) {
     const r = ledger[x && x.uid];
     if (!r) return {err: 'Linh thú chưa có trong sổ trọng tài. Vào lại Đấu trường từ game.'};
     if (env.DEV_FAKE !== '1' && r.pet_uid.startsWith('sample-')) return {err: 'Linh thú mẫu không được đấu thật'};
-    if ((r.suspect || 0) >= 3) return {err: (r.name || r.pet_uid) + ' bị khóa đấu vì chỉ số bất thường'};
-    team.push({uid: r.pet_uid, name: r.name, el: r.el, lv: r.lv, st: r.stats, skills: cleanSkills(r.el, x.skills)});
+    if ((r.suspect || 0) >= 3) return {err: (clean(r.name, 40) || 'Linh thú') + ' bị khóa đấu vì chỉ số bất thường'};
+    team.push({uid: r.pet_uid, name: clean(r.name, 40), el: r.el, lv: r.lv, st: r.stats, skills: cleanSkills(r.el, x.skills)});
   }
   const why = checkTeam(mode, team);
   if (why) return {err: why};
@@ -351,7 +353,6 @@ const MODE_NAME = {dd: 'đấu trường 1 vs 1', td: 'đấu trường Tam đ�
 const CONFIRM_MS = 25000, LV_GAP = 10;
 const RAR_NAME = {rare: 'Hiếm', legendary: 'Huyền thoại'};
 const EYE_NAME = ['', '', '', 'Mắt Hiếm', 'Mắt Huyền Thoại', 'Mắt Thần'];
-const clean = (s, n) => String(s || '').replace(/[<>&"]/g, '').slice(0, n || 16);
 export class Lobby {
   constructor(ctx, env) {
     this.ctx = ctx; this.env = env;
@@ -548,7 +549,7 @@ export class Zone {
     const slots = {};
     for (const el of ZONE_ELS) {
       const x = b.slots[el];
-      slots[el] = x ? {name: x.name, pet: x.pet.name, lv: x.pet.lv, rarity: x.pet.rarity, petUid: x.uid === uid ? x.pet.uid : undefined, extra: !!x.extra, you: x.uid === uid} : null;
+      slots[el] = x ? {name: clean(x.name), pet: clean(x.pet.name, 40), lv: x.pet.lv, rarity: x.pet.rarity, petUid: x.uid === uid ? x.pet.uid : undefined, extra: !!x.extra, you: x.uid === uid} : null;
     }
     return {id: b.id, el: b.el, kind: b.kind, name: b.name, icon: b.icon, lv: b.lv, left: Math.max(0, b.until - Date.now()), inside: this.inside.size, need: 5, slots, awake: !!b.awake};
   }
@@ -593,11 +594,11 @@ export class Zone {
     }
     if (!row) return {err: 'Linh thú chưa có trong sổ trọng tài. Mở lại game để đồng bộ.'};
     if (this.env.DEV_FAKE !== '1' && String(row.pet_uid).startsWith('sample-')) return {err: 'Linh thú mẫu không được vào bí cảnh'};
-    if ((row.suspect || 0) >= 3) return {err: (row.name || 'Linh thú') + ' bị khóa vì chỉ số bất thường'};
+    if ((row.suspect || 0) >= 3) return {err: (clean(row.name, 40) || 'Linh thú') + ' bị khóa vì chỉ số bất thường'};
     if (row.el !== el) return {err: 'Cánh ' + ZONE_EL_NAME[el] + ' cần linh thú hệ ' + ZONE_EL_NAME[el]};
     if (cur && cur.uid !== s.uid) this.toUser(cur.uid, {t: 'info', msg: s.name + ' đã nhận lại cánh ' + ZONE_EL_NAME[el] + ' bạn giữ tạm.'});
     b.slots[el] = {uid: s.uid, name: s.name, extra, at: Date.now(),
-      pet: {uid: row.pet_uid, name: row.name, el: row.el, lv: row.lv, rarity: row.rarity || 'common', st: row.stats, skills: cleanSkills(row.el, m.pet && m.pet.skills)}};
+      pet: {uid: row.pet_uid, name: clean(row.name, 40), el: row.el, lv: row.lv, rarity: row.rarity || 'common', st: row.stats, skills: cleanSkills(row.el, m.pet && m.pet.skills)}};
     this.inside.add(s.uid);
     if (ZONE_ELS.every((e) => b.slots[e])) this.awake();
     return {ok: true};

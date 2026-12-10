@@ -15,6 +15,18 @@ var CONFIG={
   TEST_FILL:true, TEST_FILL_N:999
 };
 
+/* ★ v2.00: lọc mọi dữ liệu nhận từ máy chủ / người chơi khác (tên người, tên linh thú…) trước khi hiển thị:
+   bỏ ký tự < > & " ' ` ở mọi chuỗi để không chèn được mã HTML. Ảnh data:image base64 không chứa các ký tự này nên không bị ảnh hưởng. */
+function cleanIn(o,d){
+  d=d||0;
+  if(typeof o==='string')return o.replace(/[<>&"'`]/g,'');
+  if(!o||typeof o!=='object'||d>8)return o;
+  if(Array.isArray(o)){for(var i=0;i<o.length;i++)o[i]=cleanIn(o[i],d+1);return o;}
+  for(var k in o)if(Object.prototype.hasOwnProperty.call(o,k))o[k]=cleanIn(o[k],d+1);
+  return o;
+}
+function escHtml(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+
 var ELEMENTS={
   KIM:{name:'Kim',icon:'⚔️',color:'#FFD700',bg:'linear-gradient(135deg,#B8860B,#FFD700)',primary:'#FFD700',glow:'#FFF8DC'},
   MOC:{name:'Mộc',icon:'🌿',color:'#228B22',bg:'linear-gradient(135deg,#006400,#228B22)',primary:'#228B22',glow:'#90EE90'},
