@@ -87,7 +87,7 @@ function bossIntro(b, awake) {
   ov.className = 'bi-' + b.el + (awake ? ' bi-awake' : '');
   ov.innerHTML = '<div class="bi-flash"></div><div class="bi-rays"></div>'
     + '<div class="bi-ring r1"></div><div class="bi-ring r2"></div><div class="bi-ring r3"></div>'
-    + '<div class="bi-boss">' + bossSvg(b.el, 260, true) + '</div>'
+    + '<div class="bi-boss">' + (typeof bossArt === 'function' ? bossArt(b, 260, true) : bossSvg(b.el, 260, true)) + '</div>'
     + '<div class="bi-text"><div class="bi-t1">' + (awake ? '🔥 THỨC TỈNH 🔥' : '⚠️ YÊU THÚ SIÊU CẤP ⚠️') + '</div>'
     + '<div class="bi-t2">' + b.name + '</div><div class="bi-t3">Lv.' + b.lv + (awake ? ' · Trận Ngũ Tinh khởi động!' : ' · xuất hiện gần bạn!') + '</div></div>';
   ov.onclick = function() { ov.remove(); };

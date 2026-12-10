@@ -250,7 +250,8 @@ var LOOK = {};
     for (var k in m) if (m[k] && m[k].u) LOOK[k] = m[k].u;
   } catch (e) {}
 })();
-function petPic(p) { return (p && p.uid && LOOK[p.uid]) || ''; }
+/* ★ v2.00: linh thú mẫu / đối thủ chưa gửi ảnh → dùng ảnh linh thú thật cùng hệ (game chụp sẵn 'sample-<hệ>') */
+function petPic(p) { return (p && ((p.uid && LOOK[p.uid]) || LOOK['sample-' + p.el])) || ''; }
 function picSvg(url, x, y, s) { return '<image href="' + url + '" x="' + (x - s / 2) + '" y="' + (y - s / 2) + '" width="' + s + '" height="' + s + '" preserveAspectRatio="xMidYMid meet"/>'; }
 function lookOf(uids) { var o = {}; (uids || []).forEach(function(u) { if (u && LOOK[u]) o[u] = LOOK[u]; }); return o; }
 function petSt(p) { return p.sample ? E.makePet(p.el, Math.min(90, nhS() + (p.boost || 0))).st : p.st; }
@@ -420,14 +421,27 @@ function nhDraw() {
       }
       var hpf = NH.hp ? NH.hp[s][k] : 1;
       var dead = hpf <= 0;
-      h += '<g class="node' + (NH.sel && NH.sel[0] === s && NH.sel[1] === k ? ' sel' : '') + '" id="n' + s + k + '" onclick="nhOpen(' + s + ',' + k + ')" opacity="' + (dead ? 0.3 : 1) + '">'
+      var npic = petPic(NH.team[s][k]);
+      /* ★ v2.00: có ảnh thật thì chỉ hiện linh thú (không khung tròn), dưới chân có vệt màu phe */
+      var nodeHead = '';
+      if (npic) {
+        nodeHead = '<g class="node' + (NH.sel && NH.sel[0] === s && NH.sel[1] === k ? ' sel' : '') + '" id="n' + s + k + '" onclick="nhOpen(' + s + ',' + k + ')" opacity="' + (dead ? 0.3 : 1) + '">'
+          + '<rect x="' + (P.x - 30) + '" y="' + (P.y - 34) + '" width="60" height="70" fill="transparent"/>'
+          + '<ellipse cx="' + P.x + '" cy="' + (P.y + 19) + '" rx="22" ry="5.5" fill="' + (s ? '#FF5252' : '#29B6F6') + '" opacity=".55"/>'
+          + '<ellipse class="ring" cx="' + P.x + '" cy="' + (P.y + 19) + '" rx="22" ry="5.5" fill="none" stroke="' + inf.color + '" stroke-width="1.5"/>'
+          + '<g' + (dead ? ' style="filter:grayscale(1)"' : '') + '>' + picSvg(npic, P.x, P.y - 4, 60) + '</g>'
+          + '<text x="' + P.x + '" y="' + (P.y + 30) + '" text-anchor="middle" font-size="8.5" fill="#fff" font-weight="700" stroke="#000" stroke-width="2" paint-order="stroke">' + (NH.team[s][k].sample && !NH.team[s][k].boost && s === 0 ? inf.name : NH.team[s][k].name).slice(0, 11) + '</text>'
+          + '<rect x="' + (P.x - 24) + '" y="' + (P.y + 34) + '" width="48" height="5" rx="2.5" fill="rgba(255,255,255,.12)"/>'
+          + '<rect x="' + (P.x - 24) + '" y="' + (P.y + 34) + '" width="' + (48 * Math.max(0, hpf)) + '" height="5" rx="2.5" fill="' + (hpf > .5 ? '#7CFFB2' : hpf > .25 ? '#ffd54f' : '#ff6e6e') + '"/>';
+      }
+      h += (nodeHead || '<g class="node' + (NH.sel && NH.sel[0] === s && NH.sel[1] === k ? ' sel' : '') + '" id="n' + s + k + '" onclick="nhOpen(' + s + ',' + k + ')" opacity="' + (dead ? 0.3 : 1) + '">'
         + '<circle cx="' + P.x + '" cy="' + P.y + '" r="27" fill="' + inf.color + '33"/>'
         + '<circle class="ring" cx="' + P.x + '" cy="' + P.y + '" r="27" fill="none" stroke="' + inf.color + '" stroke-width="2.5"/>'
         + '<circle cx="' + P.x + '" cy="' + P.y + '" r="31" fill="none" stroke="' + (s ? '#FF5252' : '#29B6F6') + '" stroke-width="2" opacity=".85"/>'
         + (!dead && petPic(NH.team[s][k]) ? picSvg(petPic(NH.team[s][k]), P.x, P.y - 2, 54) : '<text x="' + P.x + '" y="' + (P.y + 3) + '" text-anchor="middle" font-size="20">' + (dead ? '💀' : inf.icon) + '</text>')
         + '<text x="' + P.x + '" y="' + (P.y + 18) + '" text-anchor="middle" font-size="8.5" fill="#fff" font-weight="700">' + (NH.team[s][k].sample && !NH.team[s][k].boost && s === 0 ? inf.name : NH.team[s][k].name).slice(0, 11) + '</text>'
         + '<rect x="' + (P.x - 24) + '" y="' + (P.y + 31) + '" width="48" height="5" rx="2.5" fill="rgba(255,255,255,.12)"/>'
-        + '<rect x="' + (P.x - 24) + '" y="' + (P.y + 31) + '" width="' + (48 * Math.max(0, hpf)) + '" height="5" rx="2.5" fill="' + (hpf > .5 ? '#7CFFB2' : hpf > .25 ? '#ffd54f' : '#ff6e6e') + '"/>'
+        + '<rect x="' + (P.x - 24) + '" y="' + (P.y + 31) + '" width="' + (48 * Math.max(0, hpf)) + '" height="5" rx="2.5" fill="' + (hpf > .5 ? '#7CFFB2' : hpf > .25 ? '#ffd54f' : '#ff6e6e') + '"/>')
         + (NH.anim && NH.badges && NH.badges[s + ':' + k] && Object.keys(NH.badges[s + ':' + k]).length ? '<text x="' + P.x + '" y="' + (P.y - 33) + '" text-anchor="middle" font-size="11">' + Object.keys(NH.badges[s + ':' + k]).join('') + '</text>' : '')
         + ((NH.eye[s] + 4) % 5 === k ? '<text x="' + (P.x + 18) + '" y="' + (P.y - 17) + '" font-size="13">⚠</text>' : '')
         + '</g>';
@@ -828,8 +842,8 @@ function duelPlay(hostId, A, B, res, done, title) {
       h += '<ellipse cx="' + ps.x + '" cy="' + (GROUND - 2) + '" rx="' + (24 - Math.max(0, -o.y) / 4) + '" ry="5" fill="#000" opacity=".45"/>';
       h += statusFx(i, ps, t);
       var al = (dead ? .3 : 1) * o.alpha * (ghost ? .6 : 1);
-      var pic = !dead && petPic(P[i]);
-      h += '<g opacity="' + al + '" transform="rotate(' + o.rot + ' ' + ps.x + ' ' + ps.y + ')"><circle cx="' + ps.x + '" cy="' + ps.y + '" r="30" fill="' + inf.color + '" opacity=".25" filter="url(#gl)"/>'
+      var pic = petPic(P[i]);
+      h += '<g opacity="' + al + '" transform="rotate(' + o.rot + ' ' + ps.x + ' ' + ps.y + ')"' + (dead && pic ? ' style="filter:grayscale(1)"' : '') + '>' + (pic ? '' : '<circle cx="' + ps.x + '" cy="' + ps.y + '" r="30" fill="' + inf.color + '" opacity=".25" filter="url(#gl)"/>')
         + (pic
           ? '<g transform="translate(' + (i ? 2 * ps.x : 0) + ',0) scale(' + (i ? -1 : 1) + ',1)">' + picSvg(pic, ps.x, ps.y - 6, 78) + '</g>'
           : '<circle cx="' + ps.x + '" cy="' + ps.y + '" r="26" fill="' + inf.color + '33" stroke="' + inf.color + '" stroke-width="2.5"/>'

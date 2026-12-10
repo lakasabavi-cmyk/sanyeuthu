@@ -80,7 +80,7 @@ function zoneRender() {
     document.body.appendChild(bar);
   }
   bar.className = 'zb-' + b.el;
-  bar.innerHTML = '<div class="zb-ico">' + (typeof bossSvg === 'function' ? bossSvg(b.el, 64, b.awake) : b.icon) + '</div><div class="zb-main">'
+  bar.innerHTML = '<div class="zb-ico">' + (typeof bossArt === 'function' ? bossArt(b, 64, b.awake) : typeof bossSvg === 'function' ? bossSvg(b.el, 64, b.awake) : b.icon) + '</div><div class="zb-main">'
     + '<div class="zb-title">⚠️ Yêu thú siêu cấp xuất hiện!</div>'
     + '<div class="zb-name">' + b.name + ' · Lv.' + b.lv + '</div>'
     + '<div class="zb-sub">⏱ <b id="zb-left">' + zoneFmt(zoneLeft()) + '</b> · 🔯 ' + bcFilled(b) + '/5 cánh sao · ' + b.inside + ' Thiên sư</div></div>'
@@ -139,7 +139,7 @@ function bcRender() {
   h += '<polygon points="' + [0, 2, 4, 1, 3].map(function(i) { return ring[i].x + ',' + ring[i].y; }).join(' ') + '" fill="' + (b.awake ? 'rgba(255,82,82,.12)' : 'rgba(255,213,79,.05)') + '" stroke="' + (b.awake ? '#ff5252' : '#ffb74d') + '" stroke-opacity=".6" stroke-width="2"/>';
   h += '<circle cx="150" cy="150" r="50" fill="' + (b.awake ? 'rgba(255,60,60,.35)' : 'rgba(0,0,0,.45)') + '" class="' + (b.awake ? 'bc-wake' : '') + '"/>'
     + (typeof bossSvg === 'function'
-      ? '<g transform="translate(106,104)" opacity="' + (b.awake ? 1 : .6) + '">' + bossSvg(b.el, 88, b.awake).replace('<svg ', '<svg x="0" y="0" ') + '</g>'
+      ? '<g transform="translate(106,104)" opacity="' + (b.awake ? 1 : .6) + '">' + (typeof bossPic === 'function' && b.kind && bossPic(b.kind, b.el) ? '<image href="' + bossPic(b.kind, b.el) + '" x="-8" y="-12" width="104" height="104"/>' : bossSvg(b.el, 88, b.awake).replace('<svg ', '<svg x="0" y="0" ')) + '</g>'
       : '<text x="150" y="160" text-anchor="middle" font-size="40">' + b.icon + '</text>')
     + (b.awake ? '' : '<text x="150" y="200" text-anchor="middle" font-size="10" fill="#bbb">đang ngủ</text>');
   BC_ORDER.forEach(function(el, i) {

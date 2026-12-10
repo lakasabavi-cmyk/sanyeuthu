@@ -2404,3 +2404,128 @@ button.loot-cell{font:inherit;color:#fff;cursor:pointer}
 @keyframes biName{from{opacity:0;transform:scale(2.4);letter-spacing:12px}to{opacity:1;transform:none}}
 body.boss-shake{animation:bossShake .9s cubic-bezier(.36,.07,.19,.97)}
 @keyframes bossShake{10%,90%{transform:translate(-2px,1px)}20%,80%{transform:translate(5px,-3px)}30%,50%,70%{transform:translate(-9px,4px)}40%,60%{transform:translate(9px,-4px)}}
+/* ★ Trận đánh Yêu thú siêu cấp */
+#bf-ov{position:fixed;inset:0;z-index:100008;overflow:hidden;color:#fff;font-family:inherit;--bc:#ff5252;--sk:6px;
+  background:radial-gradient(ellipse at 50% 22%,rgba(120,20,30,.55),transparent 60%),radial-gradient(circle at 50% 70%,#1d1030,#07040c 80%);display:flex;flex-direction:column}
+#bf-ov.bf-el-KIM{--bc:#ffd54f}#bf-ov.bf-el-MOC{--bc:#76ff03}#bf-ov.bf-el-THUY{--bc:#40c4ff}#bf-ov.bf-el-HOA{--bc:#ff6d00}#bf-ov.bf-el-THO{--bc:#ffb74d}
+#bf-ov.bf-rage1{background:radial-gradient(ellipse at 50% 22%,rgba(200,20,20,.6),transparent 60%),radial-gradient(circle at 50% 70%,#2a0d1a,#090307 80%)}
+#bf-ov.bf-rage2 .bf-stage{animation:bfRage 0.7s ease-in-out infinite}
+@keyframes bfRage{50%{filter:drop-shadow(0 0 24px #f00) saturate(1.6)}}
+#bf-ov.bf-shake{animation:bfShake .45s cubic-bezier(.36,.07,.19,.97)}
+@keyframes bfShake{15%{transform:translate(calc(var(--sk)*-1),calc(var(--sk)*.5))}30%{transform:translate(var(--sk),calc(var(--sk)*-.6))}45%{transform:translate(calc(var(--sk)*-.7),calc(var(--sk)*.3))}60%{transform:translate(calc(var(--sk)*.5),0)}80%{transform:translate(calc(var(--sk)*-.2),calc(var(--sk)*.2))}}
+#bf-ov .bf-top{padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 4px;text-align:center;position:relative;z-index:2}
+#bf-ov .bf-bname{font-weight:900;font-size:16px;color:#ffe082;text-shadow:0 0 10px var(--bc)}
+#bf-ov .bf-bname small{color:#fff;font-weight:700}
+#bf-ov #bf-phase{color:#ff5252;font-size:13px;animation:biBlink .5s steps(2) infinite}
+#bf-ov .bf-bhp{position:relative;height:16px;margin:6px auto 0;max-width:420px;border-radius:9px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);overflow:hidden}
+#bf-ov .bf-bhp i{position:absolute;left:0;top:0;bottom:0;width:100%;transition:width .25s}
+#bf-ov #bf-bhp-lag{background:#fff;opacity:.55;transition:width .7s ease-out}
+#bf-ov #bf-bhp-bar{background:linear-gradient(90deg,#b71c1c,#ff5252,#ff8a80)}
+#bf-ov .bf-bhp span{position:relative;font-size:11px;font-weight:800;text-shadow:0 1px 2px #000;line-height:16px}
+#bf-ov .bf-stage{height:31vh;display:flex;align-items:center;justify-content:center;position:relative}
+#bf-ov .bf-boss{filter:drop-shadow(0 0 18px var(--bc));animation:bfBreath 2.4s ease-in-out infinite;transform-origin:50% 90%}
+#bf-ov .bf-boss svg{width:min(56vw,230px);height:auto}
+@keyframes bfBreath{50%{transform:scale(1.04) translateY(-4px)}}
+#bf-ov .bf-boss.bf-hurt{animation:bfHurtB .3s}
+@keyframes bfHurtB{30%{filter:brightness(3) drop-shadow(0 0 30px #fff);transform:scale(.96) translateX(6px)}}
+#bf-ov .bf-boss.mv-slam{animation:bfSlam .9s cubic-bezier(.3,0,.5,1)}
+@keyframes bfSlam{35%{transform:translateY(-34px) scale(1.12)}55%{transform:translateY(16px) scale(.94,1.06)}}
+#bf-ov .bf-boss.mv-breath{animation:bfRoar .9s}
+@keyframes bfRoar{30%,70%{transform:scale(1.14);filter:drop-shadow(0 0 34px #ff3d00) brightness(1.3)}}
+#bf-ov .bf-boss.mv-combo{animation:bfCombo .9s}
+@keyframes bfCombo{20%{transform:rotate(-8deg) scale(1.08)}45%{transform:rotate(8deg) scale(1.08)}70%{transform:rotate(-5deg)}}
+#bf-ov .bf-boss.mv-crush{animation:bfCrush .8s}
+@keyframes bfCrush{40%{transform:translateY(40px) scale(1.2)}}
+#bf-ov .bf-boss.bf-bossdie{animation:bfDie 1.6s ease-in forwards}
+@keyframes bfDie{30%{filter:brightness(4) drop-shadow(0 0 40px #fff)}100%{transform:scale(.2) rotate(25deg);opacity:0;filter:brightness(5)}}
+#bf-ov .bf-star{position:relative;flex:1;min-height:300px;margin:0 6px}
+#bf-ov .bf-lines{position:absolute;inset:0;width:100%;height:100%}
+#bf-ov .bf-ring{fill:none;stroke:#ffd54f;stroke-opacity:.35;stroke-width:.5}
+#bf-ov .bf-pent{fill:rgba(255,82,82,.06);stroke:#ff8a65;stroke-opacity:.45;stroke-width:.4}
+#bf-ov .bf-pet{position:absolute;width:86px;margin-left:-43px;margin-top:-46px;text-align:center;transition:opacity .4s,filter .4s}
+#bf-ov .bf-pic{position:relative;width:58px;height:58px;margin:0 auto;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;
+  background:radial-gradient(circle,rgba(255,255,255,.18),rgba(0,0,0,.4));border:2.5px solid var(--pc,#fff);box-shadow:0 0 12px var(--pc,#fff)}
+#bf-ov .bf-pic img{width:64px;height:64px;margin-top:-6px}
+#bf-ov .bf-c-KIM{--pc:#ffd54f}#bf-ov .bf-c-MOC{--pc:#76ff03}#bf-ov .bf-c-THUY{--pc:#40c4ff}#bf-ov .bf-c-HOA{--pc:#ff6d00}#bf-ov .bf-c-THO{--pc:#ffb74d}
+#bf-ov .bf-badge{position:absolute;right:-6px;top:-4px;font-size:13px}
+#bf-ov .bf-hp{height:5px;margin:4px 8px 0;border-radius:3px;background:rgba(255,255,255,.15);overflow:hidden}
+#bf-ov .bf-hp i{display:block;height:100%;background:#7CFFB2;transition:width .3s}
+#bf-ov .bf-nm{font-size:11px;font-weight:800;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bf-ov .bf-nm small{opacity:.7;font-weight:600}
+#bf-ov .bf-ow{font-size:9.5px;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bf-ov .bf-pet.bf-hurt .bf-pic{animation:bfHurtP .35s}
+@keyframes bfHurtP{30%{transform:translateX(-6px) scale(.9);filter:brightness(2.4) sepia(1) hue-rotate(-40deg)}60%{transform:translateX(5px)}}
+#bf-ov .bf-pet.bf-cast .bf-pic{animation:bfCast .5s}
+@keyframes bfCast{40%{transform:translateY(-12px) scale(1.15);box-shadow:0 0 30px var(--pc)}}
+#bf-ov .bf-pet.bf-dead{filter:grayscale(1) brightness(.5);opacity:.55}
+#bf-ov .bf-pet.bf-dead .bf-pic{animation:bfFall .6s forwards}
+@keyframes bfFall{to{transform:translateY(10px) rotate(70deg) scale(.85)}}
+#bf-ov .bf-pet.bf-out{opacity:.25;filter:grayscale(1)}
+#bf-ov .bf-pet.bf-in .bf-pic{animation:bfIn .8s cubic-bezier(.2,1.6,.4,1)}
+@keyframes bfIn{from{transform:translateY(-80px) scale(.2);opacity:0}}
+#bf-ov .bf-log{min-height:54px;padding:0 14px 2px;font-size:12px;text-align:center;position:relative;z-index:2}
+#bf-ov .bf-log div:first-child{font-size:13px}
+#bf-ov .bf-log div:nth-child(2){opacity:.6}#bf-ov .bf-log div:nth-child(3){opacity:.35}
+#bf-ov .bf-ctl{display:flex;gap:8px;justify-content:center;padding:4px 0 calc(env(safe-area-inset-bottom,0px) + 10px);position:relative;z-index:3}
+#bf-ov .bf-ctl button{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;border-radius:10px;padding:6px 12px;font-weight:700;font-size:12px}
+#bf-ov .bf-fx{position:absolute;inset:0;pointer-events:none;z-index:5}
+#bf-ov .bf-fx>div{position:absolute;transform:translate(-50%,-50%)}
+#bf-ov .bf-orb{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle,#fff,var(--c) 45%,transparent 70%);box-shadow:0 0 18px var(--c),0 0 36px var(--c)}
+#bf-ov .bf-orb.small{width:14px;height:14px}
+#bf-ov .bf-orb.ult{width:56px;height:56px;font-size:30px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 40px var(--c),0 0 80px var(--c)}
+#bf-ov .bf-trail{width:12px;height:12px;border-radius:50%;background:var(--c);opacity:.7;animation:bfTrail .4s forwards}
+@keyframes bfTrail{to{opacity:0;transform:translate(-50%,-50%) scale(2.2)}}
+#bf-ov .bf-burst{width:30px;height:30px;border-radius:50%;border:4px solid var(--c);box-shadow:0 0 24px var(--c),inset 0 0 18px var(--c);animation:bfBurst .6s ease-out forwards}
+#bf-ov .bf-burst.big{border-width:7px;animation-duration:.7s}
+@keyframes bfBurst{from{transform:translate(-50%,-50%) scale(.3);opacity:1}to{transform:translate(-50%,-50%) scale(5);opacity:0}}
+#bf-ov .bf-burst.big{animation-name:bfBurstB}
+@keyframes bfBurstB{from{transform:translate(-50%,-50%) scale(.3);opacity:1}to{transform:translate(-50%,-50%) scale(9);opacity:0}}
+#bf-ov .bf-spark{width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 10px var(--c),0 0 4px var(--c)}
+#bf-ov .bf-num{font-weight:900;font-size:17px;text-shadow:0 0 6px #000,0 2px 0 #000;white-space:nowrap;animation:bfNum 1.25s ease-out forwards}
+#bf-ov .bf-num.big{font-size:28px;animation-name:bfNumB}
+@keyframes bfNum{0%{transform:translate(-50%,-50%) scale(1.6);opacity:0}15%{transform:translate(-50%,-60%) scale(1);opacity:1}100%{transform:translate(-50%,-260%);opacity:0}}
+@keyframes bfNumB{0%{transform:translate(-50%,-50%) scale(3);opacity:0}15%{transform:translate(-50%,-60%) scale(1.1);opacity:1}100%{transform:translate(-50%,-220%) scale(1);opacity:0}}
+#bf-ov .bf-slash{width:120px;height:10px;border-radius:50%;background:linear-gradient(90deg,transparent,#fff,#ff5252,transparent);box-shadow:0 0 16px #ff1744;
+  animation:bfSlashA .4s ease-out forwards}
+@keyframes bfSlashA{from{transform:translate(-50%,-50%) rotate(var(--a)) scaleX(.1);opacity:1}to{transform:translate(-50%,-50%) rotate(var(--a)) scaleX(1.4);opacity:0}}
+#bf-ov .bf-beam{height:6px;transform-origin:0 50%;background:linear-gradient(90deg,#fff,var(--c));box-shadow:0 0 14px var(--c);border-radius:4px;
+  margin-top:-3px;animation:bfBeamA .6s ease-out forwards}
+#bf-ov .bf-fx>.bf-beam{translate:0 0}
+#bf-ov .bf-beam.fire{height:18px;margin-top:-9px;background:linear-gradient(90deg,#fff8,#ffeb3b,#ff6d00,#d50000cc);box-shadow:0 0 30px #ff3d00}
+#bf-ov .bf-beam.soft{height:3px;margin-top:-1.5px;opacity:.85}
+@keyframes bfBeamA{0%{clip-path:inset(0 100% 0 0)}35%{clip-path:inset(0 0 0 0);opacity:1}100%{clip-path:inset(0 0 0 0);opacity:0}}
+#bf-ov .bf-quake{width:40px;height:16px;border-radius:50%;border:5px solid #ffb74d;box-shadow:0 0 30px #ff6d00;animation:bfQuake 1s ease-out forwards}
+@keyframes bfQuake{from{transform:translate(-50%,-50%) scale(1);opacity:1}to{transform:translate(-50%,-50%) scale(16,10);opacity:0}}
+#bf-ov .bf-heal{color:#7CFFB2;font-weight:900;font-size:16px;text-shadow:0 0 8px #00e676;animation:bfHeal 1s ease-out forwards}
+@keyframes bfHeal{to{transform:translate(-50%,-300%);opacity:0}}
+#bf-ov .bf-flash{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:6}
+#bf-ov .bf-flash.on{animation:bfFlashA .5s ease-out}
+@keyframes bfFlashA{0%{opacity:var(--op)}100%{opacity:0}}
+#bf-ov .bf-banner{position:absolute;left:0;right:0;top:34%;text-align:center;font-size:clamp(18px,6.4vw,26px);white-space:nowrap;font-weight:900;color:#fff;opacity:0;pointer-events:none;z-index:7;
+  text-shadow:0 0 16px var(--bc),0 0 30px var(--bc),0 3px 0 #000;letter-spacing:1px}
+#bf-ov .bf-banner.on{animation:bfBan 1.3s ease-out}
+@keyframes bfBan{0%{opacity:0;transform:scale(2.6);letter-spacing:14px}18%{opacity:1;transform:scale(1);letter-spacing:1px}75%{opacity:1}100%{opacity:0;transform:scale(.9)}}
+#bf-ov .bf-end{position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;
+  background:rgba(0,0,0,.72);animation:biIn .5s}
+#bf-ov .bf-end-t{font-size:34px;font-weight:900;animation:biName .9s ease-out both}
+#bf-ov .bf-end.win .bf-end-t{color:#ffd54f;text-shadow:0 0 24px #ffb300}
+#bf-ov .bf-end.lose .bf-end-t{color:#ef5350;text-shadow:0 0 24px #b71c1c}
+#bf-ov .bf-end-s{font-size:14px;opacity:.9;max-width:320px}
+#bf-ov .bf-end button{border:0;border-radius:12px;padding:10px 26px;font-weight:800;color:#fff;background:linear-gradient(135deg,#7e57c2,#4fc3f7)}
+/* ★ Trận boss 3D */
+#bf-ov .bf-scene{position:absolute;inset:0;z-index:0}
+#bf-ov .bf-cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#bf-ov .bf-top{position:absolute;left:0;right:0;top:0;z-index:3;background:linear-gradient(rgba(7,4,12,.75),transparent);padding-bottom:16px}
+#bf-ov .bf-bottom{position:absolute;left:0;right:0;bottom:0;z-index:3;background:linear-gradient(transparent,rgba(7,4,12,.8) 35%);padding-top:18px}
+#bf-ov .bf-labs{position:absolute;inset:0;pointer-events:none;z-index:2}
+#bf-ov .bf-lab{position:absolute;left:0;top:0;width:0;height:0;transition:opacity .4s,filter .4s}
+#bf-ov .bf-lab>div{position:relative;left:-48px;width:96px;text-align:center}
+#bf-ov .bf-lab .bf-nm{font-size:10.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px #000,0 0 6px #000;color:var(--pc,#fff)}
+#bf-ov .bf-lab .bf-nm small{color:#fff;opacity:.8}
+#bf-ov .bf-lab .bf-badge{position:static;margin-left:2px;font-size:10px}
+#bf-ov .bf-lab .bf-hp{height:5px;margin:2px 14px 0;border-radius:3px;background:rgba(0,0,0,.55);box-shadow:0 0 0 1px rgba(255,255,255,.2);overflow:hidden}
+#bf-ov .bf-lab .bf-ow{font-size:9px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000}
+#bf-ov .bf-lab.bf-dead{opacity:.45;filter:grayscale(1)}
+#bf-ov .bf-lab.bf-out{opacity:0}
+#bf-ov .bf-fx{z-index:5}
+#bf-ov.bf-rage2 .bf-scene{animation:bfRage .7s ease-in-out infinite}

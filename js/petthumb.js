@@ -5,7 +5,8 @@
    Trang Đấu trường đọc ảnh này và gửi cho đối thủ qua phòng đấu.
    ================================================================ */
 var THUMB_PX = 80;
-function thumbKey(c) { return [c.id, c.element, c.rarity, typeof eyeAttr === 'function' ? eyeAttr(c) || '' : ''].join('|'); }
+/* ★ v2.00: 'v2' = ảnh chỉ còn linh thú (bỏ pháp trận tròn, hào quang, bóng) → chụp lại ảnh cũ */
+function thumbKey(c) { return ['v2', c.id, c.element, c.rarity, typeof eyeAttr === 'function' ? eyeAttr(c) || '' : ''].join('|'); }
 function thumbStore() {
   var k = 'yt_thumbs:' + ((GS.user && GS.user.id) || '');
   try { return {k: k, map: JSON.parse(localStorage.getItem(k) || '{}') || {}}; } catch (e) { return {k: k, map: {}}; }
@@ -22,6 +23,10 @@ function thumbOne(c) {
       mountCreature3D(stage);
       var inst = creature3DInstances.get(stage);
       if (inst) {
+        var m = inst.model;
+        [m.circle, m.circle && m.circle.userData.ring, m.aura, m.particles && m.particles.points].forEach(function(o) { if (o) o.visible = false; });
+        m.scene.children.forEach(function(o) { if (o.renderOrder === -1) o.visible = false; });   /* bóng dưới chân */
+        renderInstance(inst, performance.now());
         url = inst.canvas.toDataURL('image/webp', 0.82);
         if (url.indexOf('data:image/webp') !== 0) url = inst.canvas.toDataURL('image/png');
         disposeCreature3D(stage, inst);
@@ -39,6 +44,15 @@ function thumbOne(c) {
 function thumbsRefresh() {
   if (!GS.user || !GS.collection) return;
   var s = thumbStore(), map = s.map, keep = {}, changed = false;
+  /* ảnh mẫu theo hệ cho linh thú mẫu / đối thủ chưa gửi ảnh */
+  ['KIM', 'MOC', 'THUY', 'HOA', 'THO'].forEach(function(el) {
+    var k = 'sample-' + el, rep = CREATURE_DB.filter(function(x) { return x.element === el && x.rarity === 'rare'; })[0] || CREATURE_DB.filter(function(x) { return x.element === el; })[0];
+    if (!rep) return;
+    var key = 'v2|sample|' + rep.id, old = map[k];
+    if (old && old.k === key && old.u) { keep[k] = old; return; }
+    var u = thumbOne({id: rep.id, element: el, rarity: rep.rarity, name: rep.name});
+    if (u) { keep[k] = {k: key, u: u}; changed = true; }
+  });
   GS.collection.forEach(function(c) {
     if (!c || !c.uid) return;
     var key = thumbKey(c), old = map[c.uid];

@@ -518,6 +518,12 @@ const BOSS_KIND = {
   THUY: {name: 'Huyền Thủy Quy Vương', icon: '🐢'}, HOA: {name: 'Xích Hỏa Điểu Vương', icon: '🦅'},
   THO: {name: 'Hoàng Thổ Ngưu Vương', icon: '🐂'}
 };
+/* ★ 27 mẫu Yêu thú siêu cấp (thứ tự khớp js/bossmodels.js) */
+const BOSS_KINDS = [null, 'Tam Đầu Lục Tý', 'Ngũ Đầu Thập Tý', 'Cửu Đầu Xà Vương', 'Thiên Nhãn Ma', 'Vạn Khẩu Quỷ', 'Cự Nhãn Titan',
+  'Xà Thân Nhân Thủ', 'Trùng Thân Ma', 'Lục Dực Ma', 'Song Thân Quỷ', 'Phi Đầu Ma', 'Cự Tí Ma', 'Hung Diện Quỷ', 'Vạn Giác Ma',
+  'Cốt Lung Quỷ', 'Nhục Cầu Ma', 'Chu Nhân Ma', 'Sa Đầu Quỷ', 'Hạt Vĩ Ma', 'Trường Tí Quỷ', 'Tam Thân Nhất Đầu', 'Tứ Diện Ma',
+  'Diệm Thân Ma', 'Nham Ma Vương', 'Quỷ Thụ Ma', 'Cự Trùng Vương', 'Chương Ngư Ma'];
+const BOSS_EL_VN = {KIM: 'Kim', MOC: 'Mộc', THUY: 'Thủy', HOA: 'Hỏa', THO: 'Thổ'};
 export class Zone {
   constructor(ctx, env) {
     this.ctx = ctx; this.env = env;
@@ -544,7 +550,7 @@ export class Zone {
       const x = b.slots[el];
       slots[el] = x ? {name: x.name, pet: x.pet.name, lv: x.pet.lv, rarity: x.pet.rarity, petUid: x.uid === uid ? x.pet.uid : undefined, extra: !!x.extra, you: x.uid === uid} : null;
     }
-    return {id: b.id, el: b.el, name: b.name, icon: b.icon, lv: b.lv, left: Math.max(0, b.until - Date.now()), inside: this.inside.size, need: 5, slots, awake: !!b.awake};
+    return {id: b.id, el: b.el, kind: b.kind, name: b.name, icon: b.icon, lv: b.lv, left: Math.max(0, b.until - Date.now()), inside: this.inside.size, need: 5, slots, awake: !!b.awake};
   }
   state() {
     const u = this.users();
@@ -626,6 +632,8 @@ export class Zone {
     const lvs = [...u.values()].map((s) => s.lv || 1);
     const el = ['KIM', 'MOC', 'THUY', 'HOA', 'THO'][Math.floor(Math.random() * 5)];
     this.boss = Object.assign({id: crypto.randomUUID().slice(0, 8), el, slots: {KIM: null, MOC: null, THUY: null, HOA: null, THO: null}, lv: Math.round(lvs.reduce((a, b) => a + b, 0) / lvs.length), at: now, until: now + BOSS_WAIT_MS}, BOSS_KIND[el]);
+    this.boss.kind = 1 + Math.floor(Math.random() * 27);
+    this.boss.name = BOSS_KINDS[this.boss.kind] + ' · ' + BOSS_EL_VN[el];
     this.inside.clear();
     clearTimeout(this.timer); this.timer = setTimeout(() => this.bossGone('timeout'), BOSS_WAIT_MS + 500);
     for (const [ws, s] of this.socks) this.send(ws, {t: 'boss', boss: this.pubBoss(s.uid)});
