@@ -229,7 +229,7 @@ function tpInner(c) {
     h += '<div class="tp-cost">Luyện công hào ' + (n + 1) + '/6: '
       + '<span class="' + (okSeal ? 'ok' : 'no') + '">' + ut.sym + ' 1 Quẻ ấn ' + ut.name + '</span> + '
       + '<span class="' + (pt ? 'ok' : 'no') + '">' + LOOT_TYPES.dan.icon + ' 1 ' + lootQName('dan', pt || need) + (pt ? '' : ' trở lên') + '</span></div>'
-      + '<div class="tp-note">Mỗi hào +1 cấp, +1 mọi chỉ số. Đủ 6 hào thành trận: thêm +2 cấp.</div>'
+      + '<div class="tp-note">Mỗi hào +1 cấp, +1 mọi chỉ số, thêm <b>+' + (2 + ((typeof STAT_PILL_BONUS !== 'undefined' && STAT_PILL_BONUS[pt || need]) || 0)) + ' ' + (typeof STAT_INFO !== 'undefined' ? STAT_INFO[STAT_OF_EL[ut.el]].icon + ' ' + STAT_INFO[STAT_OF_EL[ut.el]].name : '') + '</b> (quẻ hệ ' + ELEMENTS[ut.el].name + '). Đủ 6 hào thành trận: thêm +2 cấp.</div>'
       + '<button class="tp-go" onclick="tpLightHao()"' + (okSeal && pt ? '' : ' disabled') + '>☯ Luyện công</button>';
     if (!okSeal) h += '<div class="tp-note">Phục yêu hệ ' + ELEMENTS[ut.el].name + ' để thu Quẻ ấn ' + ut.name + '.</div>';
   }
@@ -266,7 +266,14 @@ function tpLightHao() {
   var formed = c.tp[up] >= 6;
   var gain = 1 + (formed ? 2 : 0);
   c.level = Math.min(100, (c.level || 1) + gain);
-  if (c.stats) for (var s in c.stats) c.stats[s] = Math.min(100, c.stats[s] + 1 + (mod.bonus || 0));
+  /* ★ v1.98: +1 mọi chỉ số (+1 nữa khi Vui vẻ), +2 chỉ số của hệ quẻ, Yêu Đan phẩm cao cộng thêm vào chỉ số đó */
+  var gains = {};
+  if (typeof statsAdd === 'function') {
+    var qk = STAT_OF_EL[TRIGRAMS[up].el];
+    STAT_KEYS.forEach(function(k) { gains[k] = statsAdd(c, k, 1 + (mod.bonus || 0)); });
+    gains[qk] += statsAdd(c, qk, 2 + (STAT_PILL_BONUS[pt] || 0));
+  }
+  TP.gains = gains;
   saveState();
   closeTranPhap();
   var hx = hexOf(up, petLowerTrigram(c));
@@ -282,10 +289,16 @@ function tpShowResult(c, hx, lit, formed) {
   ov.innerHTML = '<div class="tp-rbox">'
     + tpHexHtml(hx.lines, lit, 'lg glow')
     + '<div class="tp-rt">' + (formed ? '✨ Thành trận ' + hx.name + '!' : hx.name + ' · Hào ' + lit + '/6') + '</div>'
-    + '<div class="tp-rs">' + c.name + ' lên Lv.' + c.level + (formed ? '<br><span style="color:' + kind.color + '">' + kind.icon + ' ' + kind.name + ': ' + kind.desc + '</span>' : '') + '</div>'
+    + '<div class="tp-rs">' + c.name + ' lên Lv.' + c.level + tpGainsHtml(TP.gains) + (formed ? '<br><span style="color:' + kind.color + '">' + kind.icon + ' ' + kind.name + ': ' + kind.desc + '</span>' : '') + '</div>'
     + '<button class="tp-go" onclick="tpCloseResult()">OK</button></div>';
   document.body.appendChild(ov);
   if (typeof SFX !== 'undefined') { SFX.play('upgrade'); if (formed) setTimeout(function() { SFX.play('gong'); }, 700); }
+}
+
+function tpGainsHtml(g) {
+  if (!g || typeof STAT_INFO === 'undefined') return '';
+  var a = STAT_KEYS.filter(function(k) { return g[k] > 0; }).map(function(k) { return STAT_INFO[k].icon + ' +' + g[k]; });
+  return a.length ? '<div class="tp-gains">' + a.join(' &nbsp;') + '</div>' : '<div class="tp-gains dim">Chỉ số đã chạm trần</div>';
 }
 
 function tpCloseResult() {

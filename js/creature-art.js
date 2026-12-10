@@ -197,23 +197,30 @@ function renderCreatureDetail(creature, idx) {
 
   /* Stats */
   var statsHtml = '';
-  if (typeof STAT_KEYS !== 'undefined' && typeof STAT_INFO !== 'undefined' && typeof getTotalStatBudget === 'function') {
-    var stats = creature.stats || (typeof generateCreatureStats === 'function' ? generateCreatureStats(creature) : {});
-    var budget = getTotalStatBudget(creature);
+  if (typeof STAT_KEYS !== 'undefined' && typeof STAT_INFO !== 'undefined' && typeof statsNormalize === 'function') {
+    /* ★ v1.98: phần luyện (tối đa 90, chỉ số yếu 70) + phần trạng thái ±10 */
+    var stats = statsNormalize(creature);
+    var cmod = statCareMod(creature), weak = statWeakKey(creature.element);
     var totalStats = 0;
     for (var k in stats) totalStats += stats[k];
     statsHtml = '<div class="stats-container">';
-    statsHtml += '<div class="stats-budget">Tổng điểm: <strong>' + totalStats + '</strong> / ' + budget + '</div>';
+    statsHtml += '<div class="stats-budget">Điểm luyện: <strong>' + totalStats + '</strong> / ' + statTotalCap(creature)
+      + ' · Trạng thái: <b class="' + (cmod > 0 ? 'up' : cmod < 0 ? 'down' : '') + '">' + (cmod > 0 ? '+' : '') + cmod + '</b></div>';
     for (var i = 0; i < STAT_KEYS.length; i++) {
       var key = STAT_KEYS[i];
       var info = STAT_INFO[key];
-      var val = stats[key] || 0;
-      statsHtml += '<div class="stat-row">'
+      var val = stats[key] || 0, isWeak = key === weak;
+      var eff = statEffective(creature, key), d = eff - val;
+      var base = Math.min(val, eff);
+      statsHtml += '<div class="stat-row' + (isWeak ? ' weak' : '') + '">'
         + '<div class="stat-icon">' + info.icon + '</div>'
-        + '<div class="stat-name">' + info.name + '</div>'
-        + '<div class="stat-bar"><div class="stat-bar-fill" style="width:' + val + '%;background:' + info.color + '"></div></div>'
-        + '<div class="stat-val" style="color:' + info.color + '">' + val + '</div></div>';
+        + '<div class="stat-name">' + info.name + (isWeak ? ' 🔒' : '') + '</div>'
+        + '<div class="stat-bar"><div class="stat-bar-fill" style="width:' + base + '%;background:' + info.color + '"></div>'
+        +   (d > 0 ? '<div class="stat-bar-care up" style="width:' + d + '%"></div>' : d < 0 ? '<div class="stat-bar-care down" style="width:' + (-d) + '%"></div>' : '')
+        +   '<i class="stat-cap" style="left:' + (isWeak ? STAT_CAP.weak : STAT_CAP.strong) + '%"></i></div>'
+        + '<div class="stat-val" style="color:' + info.color + '">' + eff + '</div></div>';
     }
+    statsHtml += '<div class="stats-hint">🔒 ' + STAT_INFO[weak].name + ' là chỉ số yếu của hệ ' + ELEMENTS[creature.element].name + ': tối đa 70. Chỉ số khác luyện tới 90, chăm sóc tốt thêm tới +10.</div>';
     statsHtml += '</div>';
   }
 

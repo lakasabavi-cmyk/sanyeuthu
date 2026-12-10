@@ -2305,3 +2305,13 @@ button.loot-cell{font:inherit;color:#fff;cursor:pointer}
 .med-orb{position:absolute;left:50%;top:50%;z-index:4;width:34px;height:34px;margin:-17px 0 0 -17px;display:flex;align-items:center;justify-content:center;border-radius:50%;font-size:22px;color:#fff;background:radial-gradient(circle,var(--c),rgba(0,0,0,.2) 70%);box-shadow:0 0 14px var(--c),0 0 4px #fff;text-shadow:0 0 6px #fff;opacity:0;animation:medOrb 1.76s cubic-bezier(.5,0,.75,.4) infinite}
 .med-orb.main{width:44px;height:44px;margin:-22px 0 0 -22px;font-size:28px;box-shadow:0 0 22px var(--c),0 0 8px #fff}
 @keyframes medOrb{0%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.1)}15%{opacity:1}80%{opacity:1;transform:translate(calc(var(--dx)*.1),calc(var(--dy)*.1)) scale(.6)}100%{opacity:0;transform:translate(0,0) scale(.2)}}
+/* ★ v1.98: chỉ số — phần trạng thái, trần, chỉ số yếu */
+.stat-bar{position:relative;display:flex}
+.stat-bar-care{height:100%}
+.stat-bar-care.up{background:repeating-linear-gradient(45deg,#7CFFB2,#7CFFB2 3px,#3ad47f 3px,#3ad47f 6px)}
+.stat-bar-care.down{background:repeating-linear-gradient(45deg,rgba(255,80,80,.55),rgba(255,80,80,.55) 3px,transparent 3px,transparent 6px)}
+.stat-cap{position:absolute;top:-1px;bottom:-1px;width:2px;margin-left:-1px;background:rgba(255,255,255,.55)}
+.stat-row.weak .stat-name{color:#ffab91}
+.stats-budget b.up{color:#7CFFB2}.stats-budget b.down{color:#ff8a80}
+.stats-hint{font-size:10.5px;color:#9aa;line-height:1.45;margin-top:8px;text-align:left}
+.tp-gains{margin-top:6px;font-size:13px;color:#ffe082}.tp-gains.dim{color:#999}

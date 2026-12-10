@@ -53,7 +53,7 @@ function getElementStatBias(element) {
     KIM:  {ATK:0.30, DEF:0.15, HP:0.15, SPD:0.15, SKI:0.25},  /* chí mạng */
     MOC:  {ATK:0.15, DEF:0.20, HP:0.25, SPD:0.15, SKI:0.25},  /* hồi phục */
     THUY: {ATK:0.20, DEF:0.15, HP:0.15, SPD:0.15, SKI:0.35},  /* phép thuật */
-    HOA:  {ATK:0.25, DEF:0.10, HP:0.15, SPD:0.30, SKI:0.20},  /* ảo ảnh */
+    HOA:  {ATK:0.25, DEF:0.20, HP:0.15, SPD:0.30, SKI:0.10},  /* ảo ảnh */
     THO:  {ATK:0.15, DEF:0.35, HP:0.30, SPD:0.10, SKI:0.10}   /* phòng thủ */
   };
   return biases[element] || biases.KIM;
@@ -101,6 +101,7 @@ function generateCreatureStats(creature) {
     stats[k] = Math.max(10, Math.min(100, stats[k]));
   }
 
+  if (typeof statsNormalize === 'function') statsNormalize({element: creature.element, rarity: creature.rarity, stats: stats});
   return stats;
 }
 
@@ -496,4 +497,80 @@ function levelUpStats(creature, statKey) {
 
   creature.stats[statKey] = Math.min(100, current + 1);
   return true;
+}
+
+
+/* ================================================================
+   ★ v1.98: LUẬT TRẦN CHỈ SỐ
+   5 chỉ số ứng với 5 hệ: Kim→Tấn công, Mộc→Tốc độ, Thủy→Kỹ năng,
+   Hỏa→Máu, Thổ→Phòng thủ.
+   - Chỉ số của hệ KHẮC mình là chỉ số yếu: luôn tối đa 70, không đổi
+     theo trạng thái → cùng hệ thì công bằng.
+   - 4 chỉ số còn lại: luyện tối đa 90, trạng thái chăm sóc ±10
+     (No/Khát/Vui) → tối đa 100 khi Vui vẻ.
+   - Tổng điểm luyện có trần theo độ hiếm; không con nào đạt 500.
+   ================================================================ */
+var STAT_OF_EL = {KIM: 'ATK', MOC: 'SPD', THUY: 'SKI', HOA: 'HP', THO: 'DEF'};
+var STAT_CAP = {strong: 90, weak: 70, care: 10};
+var STAT_RARITY_CAP = {common: 370, rare: 400, legendary: 430};
+/* Yêu Đan phẩm cao cộng thêm vào chỉ số của quẻ đang luyện */
+var STAT_PILL_BONUS = [0, 0, 1, 2, 3, 5];
+
+function statWeakKey(el) {
+  for (var k in KHAC) if (KHAC[k] === el) return STAT_OF_EL[k];
+  return null;
+}
+function statCapOf(c, k) { return k === statWeakKey(c.element) ? STAT_CAP.weak : STAT_CAP.strong; }
+function statTotalCap(c) { return STAT_RARITY_CAP[c.rarity] || STAT_RARITY_CAP.common; }
+
+/* Ép chỉ số luyện về đúng trần; tổng vượt trần thì bớt dần từ chỉ số cao nhất */
+function statsNormalize(c) {
+  if (!c) return null;
+  if (!c.stats) c.stats = generateCreatureStats(c);
+  var st = c.stats, k, total = 0;
+  for (var i = 0; i < STAT_KEYS.length; i++) {
+    k = STAT_KEYS[i];
+    st[k] = Math.max(10, Math.min(statCapOf(c, k), Math.round(st[k] || 10)));
+    total += st[k];
+  }
+  var over = total - statTotalCap(c), guard = 0;
+  while (over > 0 && guard++ < 2000) {
+    var mk = null;
+    STAT_KEYS.forEach(function(x) { if (st[x] > 10 && (!mk || st[x] > st[mk])) mk = x; });
+    if (!mk) break;
+    st[mk]--; over--;
+  }
+  return st;
+}
+
+/* Cộng điểm luyện có tôn trọng trần; trả về số điểm thật sự cộng được */
+function statsAdd(c, k, n) {
+  statsNormalize(c);
+  var total = 0; STAT_KEYS.forEach(function(x) { total += c.stats[x]; });
+  var room = Math.min(statCapOf(c, k) - c.stats[k], statTotalCap(c) - total);
+  var add = Math.max(0, Math.min(n, room));
+  c.stats[k] += add;
+  return add;
+}
+
+/* Phần trạng thái: −10…+10 theo trung bình No/Khát/Vui (40 → 0, 70 → +10, 10 → −10) */
+function statCareMod(c) {
+  if (typeof careGet !== 'function') return 0;
+  var s = careGet(c);
+  if (s.frozen) return -STAT_CAP.care;
+  var m = ((s.full || 0) + (s.water || 0) + (s.joy || 0)) / 3;
+  return Math.max(-STAT_CAP.care, Math.min(STAT_CAP.care, Math.round((m - 40) / 3)));
+}
+
+/* Chỉ số thực dùng khi chiến đấu */
+function statEffective(c, k) {
+  statsNormalize(c);
+  var v = c.stats[k];
+  if (k === statWeakKey(c.element)) return v;
+  return Math.max(1, Math.min(100, v + statCareMod(c)));
+}
+function statsEffective(c) {
+  var o = {};
+  STAT_KEYS.forEach(function(k) { o[k] = statEffective(c, k); });
+  return o;
 }
