@@ -39,18 +39,24 @@ function bearer(req) { const h = req.headers.get('authorization') || ''; return 
 /* ---------- Kho sổ linh thú: Supabase (thật) hoặc Durable Object (thử ở máy) ---------- */
 function store(env) { return env.DEV_FAKE === '1' ? devStore(env) : supaStore(env); }
 function supaStore(env) {
-  const H = {apikey: env.SUPABASE_SERVICE_KEY, Authorization: 'Bearer ' + env.SUPABASE_SERVICE_KEY, 'content-type': 'application/json'};
+  const key = (env.SUPABASE_SERVICE_KEY || '').trim();
+  if (!key) throw new Error('Máy chủ chưa có khóa SUPABASE_SERVICE_KEY (Cloudflare → Settings → Variables, kiểu Secret)');
+  /* Khóa kiểu mới sb_secret_… chỉ gửi qua apikey; khóa kiểu cũ (JWT service_role) gửi cả Authorization */
+  const H = {apikey: key, 'content-type': 'application/json'};
+  if (!key.startsWith('sb_')) H.Authorization = 'Bearer ' + key;
+  else if (key.startsWith('sb_publishable_')) throw new Error('SUPABASE_SERVICE_KEY đang là khóa publishable — cần khóa secret (sb_secret_…) hoặc service_role');
+  const fail = async (what, r) => { throw new Error(what + ' lỗi ' + r.status + ': ' + (await r.text()).slice(0, 160)); };
   const rest = env.SUPABASE_URL + '/rest/v1/';
   return {
     async pets(uid) {
       const r = await fetch(rest + 'pet_ledger?select=*&user_id=eq.' + encodeURIComponent(uid), {headers: H});
-      if (!r.ok) throw new Error('đọc sổ lỗi ' + r.status);
+      if (!r.ok) await fail('đọc sổ', r);
       return r.json();
     },
     async put(rows) {
       if (!rows.length) return;
       const r = await fetch(rest + 'pet_ledger?on_conflict=user_id,pet_uid', {method: 'POST', headers: Object.assign({Prefer: 'resolution=merge-duplicates'}, H), body: JSON.stringify(rows)});
-      if (!r.ok) throw new Error('ghi sổ lỗi ' + r.status + ' ' + await r.text());
+      if (!r.ok) await fail('ghi sổ', r);
     },
     async flag(rows) { if (rows.length) await fetch(rest + 'pet_flags', {method: 'POST', headers: H, body: JSON.stringify(rows)}); },
     async match(row) { await fetch(rest + 'arena_matches', {method: 'POST', headers: H, body: JSON.stringify(row)}); }
