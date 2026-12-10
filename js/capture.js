@@ -52,6 +52,7 @@ function captureResolve(creature,pet,rate,win){
     if(typeof lootOnCapture==='function')dropText+=lootOnCapture(creature);
     if(typeof jadeDropOnCapture==='function')dropText+=jadeDropOnCapture(creature,pet);
     if(typeof sealDropOnCapture==='function')dropText+=sealDropOnCapture(creature);
+    if(typeof tamSetDropOnCapture==='function')dropText+=tamSetDropOnCapture(creature);
     dropText+=yeuPhoRecord(creature);
 
     /* Yêu thú bị hút vào Bát Quái rồi mới hiện bảng kết quả */

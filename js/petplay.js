@@ -46,10 +46,11 @@ function petPlayRefresh() {
   if (st && c && typeof careMood === 'function') st.setAttribute('data-mood', careMood(c));
 }
 
-function petPlayOpen(idx) {
+function petPlayOpen(idx, opts) {
   var c = GS.collection && GS.collection[idx];
   if (!c) return;
   petPlayClose();
+  opts = opts || {};
   PETPLAY.idx = idx;
   var size = Math.round(Math.min(window.innerWidth * 0.94, window.innerHeight * 0.56, 460));
   var el = ELEMENTS[c.element] || ELEMENTS.KIM;
@@ -63,7 +64,10 @@ function petPlayOpen(idx) {
     + '<div class="pp-bars" id="pp-bars">' + petPlayBars() + '</div>'
     + '<div class="pp-art">' + renderCreatureArt(c, size, mood) + '</div>'
     + '<div class="pp-hint">Kéo để xoay · Chạm để nhào lộn · Giữ để vuốt ve</div>'
+    + '<div class="pp-picker" id="pp-picker"></div>'
     + '<div class="pp-actions">'
+    + '<button class="pp-feed" data-t="food" onclick="petPlayPicker(\'food\')"><i>🍚</i>Cho ăn</button>'
+    + '<button class="pp-feed" data-t="drink" onclick="petPlayPicker(\'drink\')"><i>💧</i>Cho uống</button>'
     + '<button onclick="petPlayAct(\'pet\')"><i>🤲</i>Vuốt ve</button>'
     + '<button onclick="petPlayAct(\'play\')"><i>🎾</i>Chơi đùa</button>'
     + '<button onclick="petPlayAct(\'flip\')"><i>🤸</i>Nhào lộn</button>'
@@ -83,6 +87,37 @@ function petPlayOpen(idx) {
   }
   if (typeof scanCreatures3D === 'function') scanCreatures3D(ov);
   if (typeof SFX !== 'undefined') SFX.play('click');
+  if (opts.feed) petPlayPicker(opts.feed, opts.key);
+}
+
+/* ★ v1.98: khay chọn món ăn / thức uống ngay trong màn toàn màn hình */
+var PP_PICK = {type: '', key: ''};
+function petPlayPicker(type, key) {
+  var box = document.getElementById('pp-picker'), c = GS.collection && GS.collection[PETPLAY.idx];
+  if (!box || !c) return;
+  if (PP_PICK.type === type && box.innerHTML && !key) { PP_PICK.type = ''; box.innerHTML = ''; petPlayFeedTabs(); return; }
+  PP_PICK.type = type; PP_PICK.key = key || '';
+  petPlayPickerRender();
+}
+function petPlayPickerRender() {
+  var box = document.getElementById('pp-picker'), c = GS.collection && GS.collection[PETPLAY.idx];
+  if (!box || !c || !PP_PICK.type) return;
+  var tl = {love: '💖 Thích', like: 'Hợp', hate: '😖 Ghét', '': ''};
+  box.innerHTML = Object.keys(CARE_ITEMS).filter(function(k) { return CARE_ITEMS[k].type === PP_PICK.type; }).map(function(k) {
+    var it = CARE_ITEMS[k], n = careItemCount(k), t = careTaste(c, it);
+    return '<button class="pp-item' + (n ? '' : ' empty') + (PP_PICK.key === k ? ' hl' : '') + (t ? ' t-' + t : '') + '" onclick="petPlayFeed(\'' + k + '\')">'
+      + '<i>' + it.icon + '</i><span>' + it.name + '</span><b>×' + n + '</b>' + (t ? '<em>' + tl[t] + '</em>' : '') + '</button>';
+  }).join('');
+  petPlayFeedTabs();
+}
+function petPlayFeedTabs() {
+  document.querySelectorAll('#pet-play .pp-feed').forEach(function(b) { b.classList.toggle('on', b.getAttribute('data-t') === PP_PICK.type); });
+}
+function petPlayFeed(key) {
+  if (typeof careUse !== 'function') return;
+  careUse(PETPLAY.idx, key);
+  PP_PICK.key = '';
+  petPlayPickerRender();
 }
 
 function petPlayClose() {
@@ -93,6 +128,7 @@ function petPlayClose() {
   if (inst) inst.petting = false;
   ov.remove();
   PETPLAY.ptr = null;
+  PP_PICK.type = ''; PP_PICK.key = '';
   if (typeof cleanupCreatures3D === 'function') cleanupCreatures3D();
   /* Cập nhật tâm trạng trên bảng chi tiết phía sau */
   var c = GS.collection && GS.collection[PETPLAY.idx];
@@ -178,6 +214,24 @@ function petPlayAct(kind) {
     if (typeof SFX !== 'undefined') SFX.play('upgrade');
   }
 }
+
+/* ★ v1.98: chạm linh thú trong bảng chi tiết → mở toàn màn hình.
+   Bắt bằng pointerdown/up (không dựa vào click) vì mô hình 3D và khung cuộn
+   hay "nuốt" lần chạm đầu. Kéo/cuộn quá 12px thì bỏ qua. */
+(function petPlayTapInit() {
+  var t0 = null;
+  document.addEventListener('pointerdown', function(e) {
+    var art = e.target.closest && e.target.closest('#coll-detail .pp-tap');
+    t0 = art ? {x: e.clientX, y: e.clientY, t: Date.now(), art: art} : null;
+  }, true);
+  document.addEventListener('pointerup', function(e) {
+    var p = t0; t0 = null;
+    if (!p || document.getElementById('pet-play')) return;
+    if (Math.abs(e.clientX - p.x) > 12 || Math.abs(e.clientY - p.y) > 12 || Date.now() - p.t > 800) return;
+    var idx = Number(p.art.getAttribute('data-idx'));
+    if (!isNaN(idx)) petPlayOpen(idx);
+  }, true);
+})();
 
 document.addEventListener('keydown', function(e) {
   if (e.key === 'Escape' && document.getElementById('pet-play')) petPlayClose();

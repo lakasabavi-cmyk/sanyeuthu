@@ -9,12 +9,15 @@ function showScreen(id){
   var ss=document.querySelectorAll('.screen');
   for(var i=0;i<ss.length;i++)ss[i].classList.remove('active');
   document.getElementById(id).classList.add('active');
-  if(id==='screen-ar'){applyDisplayMode(GS.displayMode||'auto');initGPS();updateHUD();petRingRender();}
+  if(id==='screen-ar'){applyDisplayMode(GS.displayMode||'auto');initGPS();updateHUD();petRingRender();
+    /* ★ v1.98: chưa dò yêu thì nhắc chạm vòng thái cực (vòng nhấp nháy) */
+    clearTimeout(window._arNudgeT);window._arNudgeT=setTimeout(function(){if(typeof baguaNudge==='function'&&typeof _state!=='undefined'&&_state==='idle')baguaNudge();},2500);}
   if(id==='screen-profile'){updateProfile();if(typeof queFillProfile==='function')queFillProfile();}
   if(id==='screen-que'&&typeof queRender==='function')queRender();
   if(id!=='screen-collection'&&typeof EYE_PICK!=='undefined'&&EYE_PICK){EYE_PICK=false;}
   if(id==='screen-collection')updateCollection();
   if(id==='screen-pills')updatePillBag();
+  if(id==='screen-nhanx'&&typeof nhanxRender==='function'){if(typeof lootEnsure==='function')lootEnsure();nhanxRender();}
   if(id==='screen-jade'&&typeof jadeRefresh==='function'){if(typeof jadeEnsure==='function')jadeEnsure();jadeRefresh();}
 }
 

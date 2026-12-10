@@ -268,9 +268,9 @@ function baguaNudge(force) {
     box.classList.remove('nudge');
     void box.offsetWidth;
     box.classList.add('nudge');
-    setTimeout(function() { box.classList.remove('nudge'); }, 4200);
+    setTimeout(function() { box.classList.remove('nudge'); }, 6200);
   }
-  if (typeof showToast === 'function') showToast('☯ Chạm vào vòng thái cực giữa gương để gương bắt đầu dò yêu', 4000);
+  if (typeof showToast === 'function') showToast('☯ Chạm vào vòng thái cực giữa gương để bắt đầu dò yêu' + (typeof gpsOn === 'function' && !gpsOn() ? ' (GPS chỉ bật khi dò yêu để tiết kiệm pin)' : ''), 4500);
   if (typeof SFX !== 'undefined') SFX.play('chime', 4);
   BAGUA_NUDGE.last = Date.now();
 }

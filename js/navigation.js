@@ -9,15 +9,24 @@ var rawHeading = 0;
 var smoothHeading = 0;
 var compassActive = false;
 
-/* ===== GPS ===== */
-function initGPS(){
-  if(!navigator.geolocation) return;
-  navigator.geolocation.watchPosition(
+/* ===== GPS =====
+   ★ v1.98: tiết kiệm pin — GPS chỉ bật khi bấm dò yêu (gpsStart), tắt khi
+   xong lượt dò / rời bí cảnh (gpsStop). Vào màn gương không bật GPS nữa. */
+var _gpsMainId = null;
+function initGPS(){ /* giữ tên cũ cho nơi gọi — không tự bật GPS */ }
+function gpsStart(){
+  if(!navigator.geolocation || _gpsMainId !== null) return;
+  _gpsMainId = navigator.geolocation.watchPosition(
     function(p){playerLat=p.coords.latitude;playerLng=p.coords.longitude;},
     function(){},
-    {enableHighAccuracy:true, maximumAge:2000}
+    {enableHighAccuracy:true, maximumAge:2000, timeout:15000}
   );
 }
+function gpsStop(){
+  if(_gpsMainId !== null && navigator.geolocation) navigator.geolocation.clearWatch(_gpsMainId);
+  _gpsMainId = null;
+}
+function gpsOn(){ return _gpsMainId !== null; }
 
 /* ===== LA BÀN ===== */
 function activateCompass(){

@@ -114,6 +114,7 @@ function enterRealm() {
 function leaveRealm() {
   if (!_compassOn) return;
   _compassOn = false;
+  if (typeof gpsStop === 'function') gpsStop();
   var asEl = document.getElementById('area-status');
   if (asEl) asEl.remove();
   if (_areaTimer) { clearInterval(_areaTimer); _areaTimer = null; }
@@ -264,6 +265,7 @@ function startSearchPhase() {
   if (_state === 'detected' || _state === 'scanning') cleanupAfterResult();
   var entering = !_compassOn;
   if (entering) enterRealm();
+  if (typeof gpsStart === 'function') gpsStart();   /* ★ v1.98: GPS chỉ bật khi dò yêu */
 
   initArea();
   var fresh = false;
@@ -708,6 +710,7 @@ function removeRotationGuide() {
    ================================================================ */
 function cleanupAfterResult() {
   _state = 'idle';
+  if (typeof gpsStop === 'function') gpsStop();
   yeuHopStop();
   clearTimeout(_detectTimer); _detectTimer = null;
   setSearchSpinning(false); stopOrientationTracking(); stopSearchRing();

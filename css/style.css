@@ -2224,3 +2224,66 @@ button.loot-cell{font:inherit;color:#fff;cursor:pointer}
 .holo-grid+.holo-sec{margin-top:14px}
 .hc-que{font-size:30px;line-height:1;color:var(--lc);text-shadow:0 0 8px var(--lc)}
 .hc-name small{display:block;font-size:9px;opacity:.65}
+/* ★ v1.98: pháo hoa, icon dấu chân, chạm linh thú mở toàn màn hình */
+.celeb-fw{position:fixed;inset:0;width:100vw;height:100vh;z-index:100002;pointer-events:none}
+.celeb-note{position:fixed;left:50%;top:max(70px,calc(env(safe-area-inset-top) + 60px));transform:translateX(-50%);z-index:100003;max-width:88vw;padding:12px 18px;border-radius:16px;text-align:center;background:linear-gradient(135deg,rgba(255,193,7,.95),rgba(255,112,67,.95));color:#2b1300;box-shadow:0 8px 30px rgba(255,170,0,.5);animation:celebIn .45s cubic-bezier(.2,1.6,.4,1)}
+.celeb-note b{display:block;font-size:16px;font-weight:900}
+.celeb-note small{display:block;font-size:12px;font-weight:600;margin-top:2px;opacity:.85}
+.celeb-note.out{opacity:0;transition:opacity .4s}
+@keyframes celebIn{from{transform:translateX(-50%) scale(.4);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
+.sn-btn .paw-ico{width:30px;height:30px;display:block;filter:drop-shadow(0 0 4px rgba(255,200,80,.45))}
+.coll-detail-art.pp-tap{cursor:pointer;touch-action:manipulation}
+/* ★ v1.98: ăn uống ở màn toàn màn hình, nhắc chăm sóc */
+.pp-actions{grid-template-columns:repeat(4,1fr)!important;gap:6px}
+.pp-actions button{font-size:11px;padding:7px 2px}
+.pp-feed.on{border-color:#ffd54f!important;background:rgba(255,213,79,.2)!important}
+.pp-picker{display:flex;gap:6px;overflow-x:auto;padding:0 10px 8px;scrollbar-width:none}
+.pp-picker:empty{display:none}
+.pp-item{flex:none;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:68px;padding:6px 4px;border-radius:12px;border:1.5px solid rgba(255,255,255,.2);background:rgba(0,0,0,.45);color:#fff;font-size:10.5px;cursor:pointer}
+.pp-item i{font-style:normal;font-size:22px}
+.pp-item b{font-size:11px;color:#ffd54f}
+.pp-item em{font-style:normal;font-size:9.5px;opacity:.9}
+.pp-item.t-love{border-color:#f48fb1}.pp-item.t-hate{opacity:.6}
+.pp-item.empty{opacity:.35}
+.pp-item.hl{box-shadow:0 0 0 2px #ffd54f,0 0 12px #ffd54f}
+.care-alert{position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);z-index:10001;width:min(92vw,400px);display:flex;align-items:center;gap:10px;padding:10px 14px;border:1px solid rgba(255,183,77,.7);border-radius:16px;background:linear-gradient(135deg,rgba(80,30,10,.95),rgba(40,15,30,.95));color:#fff;text-align:left;cursor:pointer;box-shadow:0 8px 26px rgba(0,0,0,.55);animation:careAlertIn .4s ease-out}
+.care-alert i{font-style:normal;font-size:26px;animation:careAlertWig 1s ease-in-out infinite}
+.care-alert span{flex:1;display:flex;flex-direction:column}
+.care-alert b{font-size:14px}.care-alert small{font-size:11.5px;opacity:.8}
+.care-alert em{font-style:normal;font-size:24px;opacity:.7}
+.care-alert.out{opacity:0;transition:opacity .4s}
+@keyframes careAlertIn{from{transform:translate(-50%,-30px);opacity:0}}
+@keyframes careAlertWig{50%{transform:rotate(-12deg) scale(1.1)}}
+/* ★ v1.98: đổi thảo dược, trang Đổi Yêu Nhãn */
+.holo-swap-row.herb{grid-template-columns:repeat(auto-fill,minmax(70px,1fr))}
+.holo-swap-row.herb em{font-style:normal;font-size:9px;opacity:.85;line-height:1.2;text-align:center}
+.nhanx{padding:12px 0 30px}
+.nhanx .holo{margin-top:4px}
+.holo-cell.short{opacity:.45}
+.nx-step{display:flex;align-items:center;justify-content:center;gap:16px;margin:12px 0 4px}
+.nx-step button{width:40px;height:40px;border-radius:50%;border:1.5px solid rgba(255,255,255,.3);background:rgba(0,0,0,.3);color:#fff;font-size:20px;cursor:pointer}
+.nx-step button:disabled{opacity:.3}
+.nx-step span{display:flex;flex-direction:column;align-items:center;font-size:20px;font-weight:900;min-width:60px}
+.nx-step small{font-size:10px;font-weight:600;opacity:.6}
+.nx-sum{margin:10px 0 8px;text-align:center;font-size:13px;line-height:1.5}
+.nx-ok{width:100%}
+/* ★ v1.98: nhấp nháy vòng thái cực khi nhắc dò yêu */
+.bagua.nudge .bagua-core svg{animation:bgNudge .9s ease-in-out 6}
+.bagua.nudge::after{content:'';position:absolute;left:50%;top:50%;width:34%;height:34%;margin:-17% 0 0 -17%;border-radius:50%;border:3px solid #ffd54f;box-shadow:0 0 18px #ffd54f,inset 0 0 14px rgba(255,213,79,.6);animation:bgBlink .9s ease-in-out 6;pointer-events:none}
+@keyframes bgBlink{0%,100%{opacity:0;transform:scale(.9)}50%{opacity:1;transform:scale(1.08)}}
+/* ★ v1.98: đóng băng linh thú */
+.coll-card.frozen .coll-card-art{filter:saturate(.25) brightness(1.15) hue-rotate(170deg) drop-shadow(0 0 6px #b3e5fc)}
+.coll-card.frozen{border-color:#81d4fa!important;box-shadow:inset 0 0 18px rgba(129,212,250,.35)}
+.coll-card-frz{position:relative;margin:2px 6px 4px;height:16px;border-radius:8px;background:rgba(0,0,0,.45);border:1px solid rgba(129,212,250,.6);overflow:hidden}
+.coll-card-frz i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#4fc3f7,#b3e5fc)}
+.coll-card-frz span{position:relative;display:block;text-align:center;font-size:10px;font-weight:800;line-height:14px;color:#fff;text-shadow:0 0 3px #000}
+.care-frozen{text-align:center;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.care-frozen .cf-ico{font-size:34px;animation:careAlertWig 2s ease-in-out infinite}
+.care-frozen b{font-size:15px;color:#b3e5fc}
+.care-frozen small{font-size:12px;opacity:.85;line-height:1.45}
+.care-frozen small span{color:#ffd54f;font-weight:800}
+.cf-bar{width:100%;height:8px;border-radius:4px;background:rgba(0,0,0,.4);overflow:hidden}
+.cf-bar i{display:block;height:100%;background:linear-gradient(90deg,#4fc3f7,#b3e5fc)}
+.cf-btn{width:100%;padding:11px;border:none;border-radius:12px;background:linear-gradient(135deg,#fff176,#ffb300);color:#3a2a00;font-size:15px;font-weight:900;cursor:pointer}
+.cf-btn small{font-weight:600;font-size:11px;margin-left:4px}
+.cf-btn.off{background:rgba(255,255,255,.15);color:rgba(255,255,255,.6)}

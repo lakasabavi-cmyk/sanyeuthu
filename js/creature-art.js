@@ -165,9 +165,14 @@ function renderCreatureCard(creature, idx) {
   var rarity = creature.rarity || 'common';
   var mood = typeof careMood === 'function' ? careMood(creature) : '';
   var html = '';
-  html += '<div class="coll-card ' + rarity + '" onclick="showCreatureDetail(' + idx + ')">';
+  var frz = typeof careFrozen === 'function' && careFrozen(creature);
+  html += '<div class="coll-card ' + rarity + (frz ? ' frozen' : '') + '" onclick="showCreatureDetail(' + idx + ')">';
   html += '<div class="coll-card-rarity ' + rarity + '">' + (RARITY_NAMES[rarity] || 'Thường') + '</div>';
   html += '<div class="coll-card-art">' + renderCreatureArt(creature, 80, mood) + '</div>';
+  if (frz) {
+    var left = careFrozenLeft(creature);
+    html += '<div class="coll-card-frz" data-frz="' + idx + '"><i style="width:' + (left / FREEZE_MS * 100).toFixed(1) + '%"></i><span>❄️ ' + careFmtLeft(left) + '</span></div>';
+  }
   if (mood && typeof CARE_MOODS !== 'undefined') html += '<div class="coll-card-mood mood-' + mood + '" title="' + CARE_MOODS[mood].name + '">' + CARE_MOODS[mood].icon + '</div>';
   html += '<div class="coll-card-name">' + creature.name + '</div>';
   html += '<div class="coll-card-el" style="background:' + el.bg + '">' + el.icon + ' ' + el.name + '</div>';
@@ -187,8 +192,8 @@ function renderCreatureDetail(creature, idx) {
   var realm = (typeof getRealm === 'function') ? getRealm(creature.level) : {icon:'🌀', name:'Luyện Khí'};
 
   /* Art */
-  var artHtml = '<div class="coll-detail-art" style="margin-bottom:12px"' + (typeof petPlayOpen === 'function' && idx !== undefined ? ' onclick="petPlayOpen(' + idx + ')" title="Chạm để chơi cùng linh thú"' : '') + '>' + renderCreatureArt(creature, 180, typeof careMood === 'function' ? careMood(creature) : '')
-    + (typeof petPlayOpen === 'function' && idx !== undefined ? '<span class="pp-open">⛶ Chơi</span>' : '') + '</div>';
+  /* ★ v1.98: chạm linh thú → mở toàn màn hình (bắt chạm ở petplay.js, bỏ nút "Chơi") */
+  var artHtml = '<div class="coll-detail-art pp-tap" style="margin-bottom:12px"' + (idx !== undefined ? ' data-idx="' + idx + '" title="Chạm để chơi cùng linh thú"' : '') + '>' + renderCreatureArt(creature, 180, typeof careMood === 'function' ? careMood(creature) : '') + '</div>';
 
   /* Stats */
   var statsHtml = '';

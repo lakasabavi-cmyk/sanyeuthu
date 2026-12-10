@@ -26,12 +26,13 @@ function holoTestFill() {
   JADE_KEYS.forEach(function(e) { top(GS.jade, e); top(GS.nhanEl, e); });
   top(GS, 'pendant');
   top(GS, 'eyeBox');
+  top(GS, 'tamSet');
   if (typeof TRIGRAM_KEYS !== 'undefined') { if (!GS.seals) GS.seals = {}; TRIGRAM_KEYS.forEach(function(k) { top(GS.seals, k); }); }
   if (changed) saveState();
 }
 /* Khi release: gọi một lần để làm rỗng Hồ Lô của tài khoản đã thử */
 function holoTestEmpty() {
-  GS.loot = {dan: {}}; GS.food = {}; GS.seals = {}; GS.nhanEl = {}; GS.pendant = 0; GS.eyeBox = 0;
+  GS.loot = {dan: {}}; GS.food = {}; GS.seals = {}; GS.nhanEl = {}; GS.pendant = 0; GS.eyeBox = 0; GS.tamSet = 0;
   GS.jade = {KIM: 0, MOC: 0, THUY: 0, HOA: 0, THO: 0};
   saveState();
 }
@@ -42,7 +43,7 @@ var HOLO_TABS = [
   {k: 'nl',   icon: '🧩', name: 'Nguyên liệu'}
 ];
 
-function holoTab(k) { HOLO.tab = k; HOLO.sel = ''; holoRender(); if (typeof SFX !== 'undefined') SFX.play('click'); }
+function holoTab(k) { HOLO.tab = k; HOLO.sel = ''; HOLO.hsw = false; HOLO.hfrom = ''; HOLO.hto = ''; holoRender(); if (typeof SFX !== 'undefined') SFX.play('click'); }
 
 function holoCell(o) {
   return '<button class="holo-cell' + (o.n ? '' : ' none') + (o.sel ? ' sel' : '') + (o.glow ? ' glow' : '') + '"'
@@ -75,20 +76,92 @@ function holoDan() {
   }
   return '<div class="holo-sec">🔮 Yêu Đan <small>' + dan + '</small></div>'
     + '<div class="holo-grid">' + cells + '</div>'
-    + '<div class="holo-acts one"><button class="holo-act' + (ok ? ' ok' : '') + '" onclick="lootExchange()">🔮→👁️ Đổi ' + LOOT_NHAN_PRICE + ' Yêu Đan lấy 1 Yêu Nhãn<small>' + Math.min(dan, 9999) + '/' + LOOT_NHAN_PRICE + ' · hệ ngẫu nhiên · lấy phẩm thấp trước</small></button></div>'
     + (seals ? '<div class="holo-sec">☯️ Quẻ ấn <small>' + sealTotal() + '</small></div><div class="holo-grid">' + seals + '</div>' : '')
-    + '<div class="holo-tip">Phong ấn yêu thú để yêu vật văng ra — chạm để nhặt. Yêu càng mạnh thì Yêu Đan càng có phẩm cao.</div>';
+    + '<div class="holo-tip">Phong ấn yêu thú để yêu vật văng ra — chạm để nhặt. Yêu càng mạnh thì Yêu Đan càng có phẩm cao.</div>'
+    + '<div class="holo-acts one"><button class="holo-act nhan' + (ok ? ' ok' : '') + '" id="holo-nhanx" onclick="showScreen(\'screen-nhanx\')">👁️ Đổi Yêu Nhãn<small>' + LOOT_NHAN_PRICE + ' Yêu Đan → 1 Yêu Nhãn · tự chọn Yêu Đan và hệ</small></button></div>';
 }
 
+/* ★ v1.98: chạm món → mở màn chơi toàn màn hình để cho linh thú ăn/uống.
+   ⇄ Đổi thảo dược 3:1 sang món hợp với linh thú đang có (bấm Xác nhận). */
+var HERB_SWAP = 3;
 function holoThao() {
   var cells = '';
   for (var k in CARE_ITEMS) {
     var it = CARE_ITEMS[k], E = ELEMENTS[it.el];
-    cells += holoCell({ico: it.icon, name: it.name, n: careItemCount(k), color: E.color,
-      click: "holoInfo('" + it.icon + ' ' + it.name + ' — ' + (it.type === 'food' ? 'món ăn' : 'thức uống') + ' hệ ' + E.name + '. Cho linh thú dùng trong bảng chi tiết linh thú (🍚 Cho ăn / 💧 Cho uống).' + "')"});
+    cells += holoCell({ico: it.icon, name: it.name, n: careItemCount(k), color: E.color, key: 'herb-' + k,
+      sel: HOLO.hsw && HOLO.hfrom === k, click: "holoHerbTap('" + k + "')"});
   }
-  return '<div class="holo-grid">' + cells + '</div>'
-    + '<div class="holo-tip">Linh thú thích món có hệ sinh ra hệ của nó, nhè ra món có hệ khắc nó. Thảo dược rơi ra khi phong ấn yêu thú.</div>';
+  var sw = '';
+  if (HOLO.hsw) {
+    var from = HOLO.hfrom && CARE_ITEMS[HOLO.hfrom];
+    sw = '<div class="holo-swap"><div class="holo-swap-h">' + (from
+        ? '⇄ Đổi ' + HERB_SWAP + ' ' + from.icon + ' ' + from.name + ' lấy 1 món hợp với linh thú:'
+        : '① Chạm món muốn đem đổi (cần từ ' + HERB_SWAP + ' trở lên).') + '</div>';
+    if (from) {
+      sw += '<div class="holo-swap-row herb">' + holoHerbTargets().filter(function(t) { return t.k !== HOLO.hfrom; }).map(function(t) {
+        var it = CARE_ITEMS[t.k];
+        return '<button class="' + (HOLO.hto === t.k ? 'sel' : '') + '" style="--lc:' + ELEMENTS[it.el].color + '" onclick="holoHerbTo(\'' + t.k + '\')"><b>' + it.icon + '</b><span>' + it.name + '</span>' + (t.who ? '<em>💖 ' + t.who + '</em>' : '') + '</button>';
+      }).join('') + '</div>';
+    }
+    sw += '<div class="holo-swap-btns"><button class="holo-swap-ok' + (HOLO.hto ? ' on' : '') + '" onclick="holoHerbConfirm()">✓ Xác nhận</button>'
+      + '<button class="holo-swap-x" onclick="holoHerbSwap(false)" aria-label="Hủy đổi thảo dược">✕</button></div></div>';
+  }
+  return '<div class="holo-grid">' + cells + '</div>' + sw
+    + (HOLO.hsw ? '' : '<div class="holo-acts one"><button class="holo-act" id="holo-herbx" onclick="holoHerbSwap(true)">⇄ Đổi thảo dược ' + HERB_SWAP + ':1<small>Đổi món thừa sang món linh thú của bạn thích</small></button></div>')
+    + '<div class="holo-tip">Chạm một món để mở màn chăm sóc và cho linh thú ăn/uống. Linh thú thích món có hệ sinh ra hệ của nó, nhè ra món có hệ khắc nó.</div>';
+}
+/* Món hợp với linh thú đang có: 💖 thích trước, rồi hợp hệ */
+function holoHerbTargets() {
+  var pets = (GS.collection || []).filter(function(c) { return !(typeof careFrozen === 'function' && careFrozen(c)); });
+  var out = [];
+  Object.keys(CARE_ITEMS).forEach(function(k) {
+    var it = CARE_ITEMS[k], love = [], like = 0;
+    pets.forEach(function(c) { var t = careTaste(c, it); if (t === 'love') love.push(c.name); else if (t === 'like') like++; });
+    if (!pets.length || love.length || like) out.push({k: k, who: love.slice(0, 2).join(', ') + (love.length > 2 ? '…' : ''), w: love.length * 10 + like});
+  });
+  return out.sort(function(a, b) { return b.w - a.w; });
+}
+function holoHerbSwap(on) {
+  HOLO.hsw = !!on; HOLO.hfrom = ''; HOLO.hto = '';
+  holoRender();
+}
+function holoHerbTap(k) {
+  if (HOLO.hsw) {
+    if (careItemCount(k) < HERB_SWAP) { showToast('Cần ít nhất ' + HERB_SWAP + ' ' + CARE_ITEMS[k].name + ' để đổi.', 2400); return; }
+    HOLO.hfrom = HOLO.hfrom === k ? '' : k; HOLO.hto = '';
+    holoRender();
+    return;
+  }
+  holoHerbOpen(k);
+}
+function holoHerbTo(k) { HOLO.hto = HOLO.hto === k ? '' : k; holoRender(); }
+function holoHerbConfirm() {
+  var from = HOLO.hfrom, to = HOLO.hto;
+  if (!from) { showToast('Chạm món muốn đem đổi trước.', 2200); return; }
+  if (!to) { showToast('Chọn món muốn đổi sang.', 2200); return; }
+  if (careItemCount(from) < HERB_SWAP) return;
+  GS.food[from] -= HERB_SWAP;
+  if (GS.food[from] <= 0) delete GS.food[from];
+  careAddItem(to, 1);
+  saveState();
+  if (typeof SFX !== 'undefined') SFX.play('chime', 1);
+  showToast('⇄ Đổi ' + HERB_SWAP + ' ' + CARE_ITEMS[from].name + ' lấy 1 ' + CARE_ITEMS[to].icon + ' ' + CARE_ITEMS[to].name, 2400);
+  HOLO.hsw = false; HOLO.hfrom = ''; HOLO.hto = '';
+  holoRender();
+}
+/* Chạm món: chọn linh thú hợp món nhất và đang cần nhất → mở màn chăm sóc */
+function holoHerbOpen(k) {
+  var it = CARE_ITEMS[k], list = GS.collection || [];
+  if (!list.length) { showToast('Chưa có linh thú nào. Mở 💠 Ngọc bội để gọi linh thú trước nhé!', 2800); return; }
+  var stat = it.type === 'food' ? 'full' : 'water', best = -1, bestScore = -1e9;
+  list.forEach(function(c, i) {
+    if (typeof careFrozen === 'function' && careFrozen(c)) return;
+    var t = careTaste(c, it);
+    var sc = (t === 'love' ? 300 : t === 'like' ? 200 : t === 'hate' ? -500 : 100) + (100 - careGet(c)[stat]);
+    if (sc > bestScore) { bestScore = sc; best = i; }
+  });
+  if (best < 0) { showToast('Các linh thú đang bị đóng băng ❄️ — dùng ⚡ Tầm Sét để phá băng trước.', 3000); return; }
+  petPlayOpen(best, {feed: it.type, key: k});
 }
 
 function holoBao() {
@@ -96,8 +169,9 @@ function holoBao() {
   return '<div class="holo-grid">'
     + holoCell({ico: '<span class="hc-svg">' + jadePendantSvg() + '</span>', name: 'Ngọc bội', n: np, color: '#7fe0b0', glow: np, key: 'pendant', click: 'holoUsePendant()'})
     + holoCell({ico: '🧿', name: 'Linh Nhãn', n: nl, color: '#64b5f6', glow: nl, key: 'linhnhan', click: 'holoUseLinhNhan()'})
+    + holoCell({ico: '⚡', name: 'Tầm Sét', n: tamSetCount(), color: '#fff176', glow: tamSetCount(), key: 'tamset', click: 'holoUseTamSet()'})
     + '</div>'
-    + '<div class="holo-tip">Chạm <b>💠 Ngọc bội</b> để mở và gọi linh thú (đặt tên tùy ý). Chạm <b>🧿 Linh Nhãn</b> rồi chọn linh thú để mở hộp mắt bí ẩn cho nó.</div>';
+    + '<div class="holo-tip">Chạm <b>💠 Ngọc bội</b> để mở và gọi linh thú (đặt tên tùy ý). Chạm <b>🧿 Linh Nhãn</b> rồi chọn linh thú để mở hộp mắt bí ẩn cho nó. <b>⚡ Tầm Sét</b> phá băng cho linh thú bị đóng băng.</div>';
 }
 
 function holoNl() {
@@ -193,8 +267,18 @@ function holoUsePendant() {
   jadeOpenPendant();
 }
 
-/* Mở Linh Nhãn: sang trang Linh Thú, chọn linh thú cần mở hộp mắt */
+/* Mở Linh Nhãn: sang trang Linh Thú, chọn linh thú cần mở hộp mắt.
+   ★ v1.98: EYE_PICK = 'thaw' khi chọn linh thú để phá băng bằng Tầm Sét */
 var EYE_PICK = false;
+function holoUseTamSet() {
+  if (tamSetCount() <= 0) { showToast('Chưa có ⚡ Tầm Sét. Tầm Sét rơi hiếm (3%) khi phong ấn yêu thú.', 3000); return; }
+  var frz = [];
+  (GS.collection || []).forEach(function(c, i) { if (careFrozen(c)) frz.push(i); });
+  if (!frz.length) { showToast('Không có linh thú nào bị đóng băng ❄️. Hãy giữ Tầm Sét cho lúc cần!', 3000); return; }
+  if (frz.length === 1) { careThaw(frz[0]); return; }
+  EYE_PICK = 'thaw';
+  showScreen('screen-collection');
+}
 function holoUseLinhNhan() {
   if (eyeBoxCount() <= 0) { showToast('Chưa có 🧿 Linh Nhãn. Ghép 5 Yêu Nhãn 5 hệ ở tab 🧩 Nguyên liệu.', 3000); return; }
   if (!(GS.collection || []).length) { showToast('Chưa có linh thú nào để mở Linh Nhãn. Mở 💠 Ngọc bội trước nhé!', 3000); return; }
@@ -211,7 +295,9 @@ function eyePickBanner() {
     b = document.createElement('div');
     b.id = 'eye-pick-bar';
     b.className = 'eye-pick-bar';
-    b.innerHTML = '<span>🧿 Chọn linh thú để mở Linh Nhãn <small>(còn ' + eyeBoxCount() + ')</small></span><button onclick="eyePickCancel()">Hủy</button>';
+    b.innerHTML = EYE_PICK === 'thaw'
+      ? '<span>⚡ Chọn linh thú bị đóng băng ❄️ để phá băng <small>(Tầm Sét ×' + tamSetCount() + ')</small></span><button onclick="eyePickCancel()">Hủy</button>'
+      : '<span>🧿 Chọn linh thú để mở Linh Nhãn <small>(còn ' + eyeBoxCount() + ')</small></span><button onclick="eyePickCancel()">Hủy</button>';
     var hd = scr.querySelector('.coll-header');
     scr.insertBefore(b, hd ? hd.nextSibling : scr.firstChild);
   }
@@ -220,6 +306,14 @@ function eyePickCancel() { EYE_PICK = false; eyePickBanner(); }
 /* Gọi từ showCreatureDetail khi đang chọn linh thú */
 function eyePickAfterDetail(idx) {
   if (!EYE_PICK) return;
+  if (EYE_PICK === 'thaw') {
+    var c = GS.collection[idx];
+    if (!careFrozen(c)) { closeCreatureDetail(); showToast(c.name + ' không bị đóng băng. Chọn linh thú có ❄️.', 2400); return; }
+    EYE_PICK = false;
+    eyePickBanner();
+    setTimeout(function() { careThaw(idx); }, 250);
+    return;
+  }
   EYE_PICK = false;
   eyePickBanner();
   setTimeout(function() {
@@ -237,4 +331,57 @@ function holoRender() {
   }).join('');
   var body = HOLO.tab === 'dan' ? holoDan() : HOLO.tab === 'thao' ? holoThao() : HOLO.tab === 'nl' ? holoNl() : holoBao();
   wrap.innerHTML = '<div class="holo"><div class="holo-tabs">' + tabs + '</div><div class="holo-body">' + body + '</div></div>';
+}
+
+/* ---------- ★ v1.98: trang Đổi Yêu Nhãn ----------
+   Tự chọn hệ Yêu Nhãn muốn nhận + phẩm Yêu Đan đem đổi + số lượng → Xác nhận */
+var NX = {el: '', q: 0, n: 1};
+function nhanxMax() { return NX.q ? Math.floor(lootCount('dan', NX.q) / LOOT_NHAN_PRICE) : 0; }
+function nhanxRender() {
+  var box = document.getElementById('nhanx-panel');
+  if (!box) return;
+  if (NX.q && lootCount('dan', NX.q) < LOOT_NHAN_PRICE) NX.q = 0;
+  var max = nhanxMax();
+  NX.n = Math.max(1, Math.min(NX.n, max || 1));
+  var els = NHAN_KEYS.map(function(k) {
+    var E = ELEMENTS[k];
+    return holoCell({ico: '👁️', name: 'Yêu Nhãn ' + E.name, n: nhanCount(k), color: E.color, sel: NX.el === k, key: 'nx-' + k, click: "nhanxPickEl('" + k + "')"}).replace(' none"', '"');
+  }).join('');
+  var dans = '';
+  for (var q = 1; q <= 5; q++) {
+    var Q = LOOT_Q[q], c = lootCount('dan', q);
+    dans += holoCell({ico: '🔮', name: 'Yêu Đan ' + Q.name, n: c, color: Q.color, sel: NX.q === q, key: 'nxd-' + q, click: 'nhanxPickQ(' + q + ')'})
+      .replace('class="holo-cell', 'class="holo-cell' + (c < LOOT_NHAN_PRICE ? ' short' : ''));
+  }
+  var ready = NX.el && NX.q && max > 0;
+  var sum = ready ? 'Đổi <b>' + (NX.n * LOOT_NHAN_PRICE) + ' Yêu Đan ' + LOOT_Q[NX.q].name + '</b> → <b>' + NX.n + ' Yêu Nhãn ' + ELEMENTS[NX.el].name + '</b>'
+    : !NX.el ? '① Chọn hệ Yêu Nhãn muốn nhận.' : '② Chọn phẩm Yêu Đan có từ ' + LOOT_NHAN_PRICE + ' viên trở lên.';
+  box.innerHTML = '<div class="holo"><div class="holo-body">'
+    + '<div class="holo-sec">① Yêu Nhãn muốn nhận</div><div class="holo-grid g5">' + els + '</div>'
+    + '<div class="holo-sec">② Yêu Đan đem đổi <small>' + LOOT_NHAN_PRICE + ' viên → 1 Yêu Nhãn</small></div><div class="holo-grid">' + dans + '</div>'
+    + (ready ? '<div class="nx-step"><button onclick="nhanxStep(-1)"' + (NX.n <= 1 ? ' disabled' : '') + '>−</button><span>×' + NX.n + '<small>tối đa ' + max + '</small></span><button onclick="nhanxStep(1)"' + (NX.n >= max ? ' disabled' : '') + '>+</button></div>' : '')
+    + '<div class="nx-sum">' + sum + '</div>'
+    + '<button class="holo-swap-ok nx-ok' + (ready ? ' on' : '') + '" onclick="nhanxConfirm()">✓ Xác nhận</button>'
+    + '<div class="holo-tip">Yêu Đan dùng để thắp hào Trận Pháp giúp linh thú mạnh lên — khỏe hay đẹp, chọn kỹ nhé!</div>'
+    + '</div></div>';
+}
+function nhanxPickEl(k) { NX.el = NX.el === k ? '' : k; nhanxRender(); }
+function nhanxPickQ(q) {
+  if (lootCount('dan', q) < LOOT_NHAN_PRICE) { showToast('Cần ít nhất ' + LOOT_NHAN_PRICE + ' Yêu Đan ' + LOOT_Q[q].name + ' (đang có ' + lootCount('dan', q) + ').', 2600); return; }
+  NX.q = NX.q === q ? 0 : q; NX.n = 1; nhanxRender();
+}
+function nhanxStep(d) { NX.n = Math.max(1, Math.min(nhanxMax(), NX.n + d)); nhanxRender(); }
+function nhanxConfirm() {
+  if (!NX.el) { showToast('Chọn hệ Yêu Nhãn muốn nhận trước.', 2200); return; }
+  if (!NX.q) { showToast('Chọn phẩm Yêu Đan đem đổi.', 2200); return; }
+  var n = Math.min(NX.n, nhanxMax());
+  if (n < 1) return;
+  GS.loot.dan[NX.q] -= n * LOOT_NHAN_PRICE;
+  if (GS.loot.dan[NX.q] <= 0) delete GS.loot.dan[NX.q];
+  nhanAdd(NX.el, n);
+  saveState();
+  if (typeof SFX !== 'undefined') SFX.play('reveal');
+  showToast('👁️ Đã đổi được ' + n + ' ' + nhanName(NX.el) + '!', 2800);
+  NX.n = 1;
+  nhanxRender();
 }

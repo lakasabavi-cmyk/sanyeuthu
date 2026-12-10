@@ -283,6 +283,8 @@ function petRingGoto(i) {
 
 /* Ra trận: chỉ khi vòng lưỡng nghi đã khóa yêu thú */
 function petRingFire() {
+  var sp = typeof squadSelected === 'function' ? squadSelected() : null;
+  if (sp && typeof careFrozenBlock === 'function' && careFrozenBlock(sp)) return;
   var btn = document.getElementById('capture-btn');
   if (!btn || btn.classList.contains('disabled')) {
     showToast(GS.currentTarget ? 'Đưa yêu thú vào vòng lưỡng nghi ☯ rồi chạm thú ở đỉnh vòng để ra trận!' : 'Chạm gương bát quái ☯ để dò yêu trước đã!', 2600);

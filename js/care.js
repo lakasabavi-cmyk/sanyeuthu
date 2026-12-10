@@ -25,8 +25,19 @@ var CARE_MOODS = {
   thirsty:  {icon:'💧', name:'Khát nước', hint:'Cho linh thú uống nhé!'},
   sad:      {icon:'😢', name:'Buồn bã', hint:'Vuốt ve hoặc chơi đùa cùng linh thú.'},
   happy:    {icon:'😊', name:'Vui vẻ', hint:'Tu luyện thành công được cộng thêm chỉ số.'},
-  calm:     {icon:'🙂', name:'Bình thường', hint:'Chăm thêm để linh thú vui vẻ.'}
+  calm:     {icon:'🙂', name:'Bình thường', hint:'Chăm thêm để linh thú vui vẻ.'},
+  frozen:   {icon:'❄️', name:'Đóng băng', hint:'Đói, khát, buồn đều cạn nên bị đóng băng. Dùng ⚡ Tầm Sét để phá băng trước khi hết giờ!'}
 };
+
+/* ★ v1.98: No, Khát, Vui đều về 0 → linh thú bị ĐÓNG BĂNG. Phải dùng ⚡ Tầm Sét để phá băng.
+   Sau 120 giờ không phá băng, linh thú tan biến vĩnh viễn. */
+var FREEZE_MS = 120 * 3600000;
+function careFrozen(c) { return !!(c && c.care && c.care.frozen); }
+function careFrozenLeft(c) { return careFrozen(c) ? Math.max(0, c.care.frozen + FREEZE_MS - Date.now()) : 0; }
+function careFmtLeft(ms) {
+  var m = Math.ceil(ms / 60000), h = Math.floor(m / 60);
+  return h + 'g ' + ('0' + (m % 60)).slice(-2) + 'p';
+}
 
 /* Tốc độ giảm mỗi giờ (no từ đầy xuống 0 khoảng 1 ngày) */
 var CARE_RATE = {full:4, water:5, joy:2.5, energyRegen:12};
@@ -42,15 +53,24 @@ function careGet(c) {
     return c.care;
   }
   var s = c.care;
+  if (s.frozen) { s.full = 0; s.water = 0; s.joy = 0; s.t = now; return s; }
   var h = Math.max(0, (now - (s.t || now)) / 3600000);
   if (h > 0) {
     var thirstRate = c.element === 'HOA' ? CARE_RATE.water * 1.3 : c.element === 'THUY' ? CARE_RATE.water * 0.7 : CARE_RATE.water;
+    var t0 = s.t || now, f0 = s.full, w0 = s.water, j0 = s.joy;
     s.full = careClamp(s.full - CARE_RATE.full * h);
     s.water = careClamp(s.water - thirstRate * h);
     var lonely = (s.full < 30 || s.water < 30) ? 2 : 1;
     s.joy = careClamp(s.joy - CARE_RATE.joy * lonely * h);
     s.energy = careClamp(s.energy + CARE_RATE.energyRegen * h);
     s.t = now;
+    if (s.full <= 0 && s.water <= 0 && s.joy <= 0) {
+      /* Ước thời điểm cả ba cùng cạn (lúc offline lâu thì đồng hồ đã chạy từ trước) */
+      var zf = f0 / CARE_RATE.full, zw = w0 / thirstRate, zj = j0 / (CARE_RATE.joy * 2);
+      /* Tài khoản cũ: đồng hồ 120 giờ tính sớm nhất từ lúc có tính năng này */
+      if (!GS.frzSince) GS.frzSince = now;
+      s.frozen = Math.min(now, Math.max(GS.frzSince, t0 + Math.max(zf, zw, zj) * 3600000));
+    }
   }
   return s;
 }
@@ -58,6 +78,7 @@ function careGet(c) {
 function careMood(c) {
   if (!c || !c.id) return '';
   var s = careGet(c);
+  if (s.frozen) return 'frozen';
   if (s.full <= 0 && s.water <= 0) return 'hibernate';
   if (s.energy < 20) return 'sleepy';
   if (s.full < 30) return 'hungry';
@@ -118,6 +139,65 @@ function careDailyGift() {
   careAddItem(careRandomKey(), 1);
 }
 
+/* ===== Đóng băng: chặn chăm sóc, phá băng, tan biến ===== */
+function careFrozenBlock(c, silent) {
+  if (!careFrozen(c)) return false;
+  if (!silent) showToast('❄️ ' + c.name + ' đang bị đóng băng — dùng ⚡ Tầm Sét để phá băng (còn ' + careFmtLeft(careFrozenLeft(c)) + ').', 3200);
+  return true;
+}
+function tamSetCount() { return GS.tamSet || 0; }
+var TAMSET_DROP = 0.03;   /* 3% mỗi lần phong ấn */
+function tamSetDropOnCapture() {
+  if (Math.random() >= TAMSET_DROP) return '';
+  GS.tamSet = tamSetCount() + 1;
+  if (typeof lootFxPush === 'function') lootFxPush('⚡', '#fff176');
+  return '<br><span style="color:#fff176;font-size:12px">Hiếm! Rơi ra: ⚡ Tầm Sét (phá băng linh thú)</span>';
+}
+function careThaw(idx) {
+  var c = careFind(idx);
+  if (!c || !careFrozen(c)) return;
+  if (tamSetCount() <= 0) { showToast('Cần 1 ⚡ Tầm Sét để phá băng. Tầm Sét rơi hiếm (3%) khi phong ấn yêu thú.', 3200); return; }
+  if (!confirm('Dùng 1 ⚡ Tầm Sét để phá băng cho ' + c.name + '?')) return;
+  GS.tamSet = tamSetCount() - 1;
+  var s = c.care;
+  s.frozen = 0; s.full = 40; s.water = 40; s.joy = 30; s.t = Date.now();
+  saveState();
+  if (typeof SFX !== 'undefined') SFX.play('upgrade');
+  if (typeof celebrate === 'function') celebrate('⚡ ' + c.name + ' đã được phá băng!', {sub: 'Nhớ cho ăn uống và chơi cùng nhé', shots: 5});
+  else showToast('⚡ ' + c.name + ' đã được phá băng!', 3000);
+  careRefresh(idx);
+  if (document.getElementById('coll-detail') && typeof showCreatureDetail === 'function') showCreatureDetail(idx);
+  if (typeof updateCollection === 'function' && document.getElementById('screen-collection').classList.contains('active')) updateCollection();
+  if (typeof holoRender === 'function') holoRender();
+}
+/* Hết 120 giờ: linh thú tan biến vĩnh viễn */
+function careFreezeSweep() {
+  if (!GS.collection || !GS.collection.length) return;
+  var gone = [];
+  for (var i = GS.collection.length - 1; i >= 0; i--) {
+    var c = GS.collection[i];
+    careGet(c);
+    if (careFrozen(c) && careFrozenLeft(c) <= 0) { gone.push(c.name); GS.collection.splice(i, 1); }
+  }
+  if (!gone.length) return;
+  if (typeof squadEnsure === 'function') squadEnsure();
+  saveState();
+  if (typeof showToast === 'function') showToast('💔 ' + gone.join(', ') + ' bị đóng băng quá 120 giờ và đã tan biến vĩnh viễn…', 6000);
+  if (typeof updateCollection === 'function' && document.getElementById('screen-collection').classList.contains('active')) updateCollection();
+  if (typeof petRingRender === 'function') petRingRender(true);
+}
+/* Cập nhật đồng hồ đếm ngược trên thẻ linh thú */
+function careFreezeTick() {
+  document.querySelectorAll('[data-frz]').forEach(function(el) {
+    var c = GS.collection && GS.collection[Number(el.getAttribute('data-frz'))];
+    if (!c || !careFrozen(c)) return;
+    var left = careFrozenLeft(c);
+    var bar = el.querySelector('i'), txt = el.querySelector('span');
+    if (bar) bar.style.width = (left / FREEZE_MS * 100).toFixed(1) + '%';
+    if (txt) txt.textContent = '❄️ ' + careFmtLeft(left);
+  });
+}
+
 /* ===== Hành động ===== */
 function careFind(idx) { return GS.collection && GS.collection[idx]; }
 
@@ -142,6 +222,7 @@ function careReact(icon, big) {
 function careUse(idx, key) {
   var c = careFind(idx), item = CARE_ITEMS[key];
   if (!c || !item) return;
+  if (careFrozenBlock(c)) return;
   if (careItemCount(key) <= 0) { showToast('Hết ' + item.name + '!'); return; }
   var s = careGet(c);
   var stat = item.type === 'food' ? 'full' : 'water';
@@ -170,6 +251,7 @@ function careUse(idx, key) {
 function carePet(idx, silent) {
   var c = careFind(idx);
   if (!c) return;
+  if (careFrozenBlock(c, silent)) return;
   var s = careGet(c);
   var hour = Math.floor(Date.now() / 3600000);
   if (s.petHour !== hour) { s.petHour = hour; s.pets = 0; }
@@ -188,6 +270,7 @@ function carePet(idx, silent) {
 function carePlay(idx) {
   var c = careFind(idx);
   if (!c) return;
+  if (careFrozenBlock(c)) return;
   var s = careGet(c);
   var mood = careMood(c);
   if (mood === 'hibernate') { showToast(c.name + ' đang ngủ đông…'); return; }
@@ -214,6 +297,13 @@ function careRenderPanelInner(idx) {
   var c = careFind(idx);
   if (!c) return '';
   var s = careGet(c), mood = careMood(c), md = CARE_MOODS[mood];
+  if (careFrozen(c)) {
+    var left = careFrozenLeft(c);
+    return '<div class="care-frozen"><div class="cf-ico">❄️</div><b>' + c.name + ' đang bị đóng băng</b>'
+      + '<small>Đói, khát, buồn đều cạn. Còn <span>' + careFmtLeft(left) + '</span> để phá băng — hết giờ linh thú sẽ tan biến vĩnh viễn.</small>'
+      + '<div class="cf-bar"><i style="width:' + (left / FREEZE_MS * 100).toFixed(1) + '%"></i></div>'
+      + '<button class="cf-btn' + (tamSetCount() ? '' : ' off') + '" onclick="careThaw(' + idx + ')">⚡ Phá băng <small>Tầm Sét ×' + tamSetCount() + '</small></button></div>';
+  }
   var html = '<div class="care-mood"><span class="care-mood-icon">' + md.icon + '</span>'
     + '<span class="care-mood-text"><strong>' + md.name + '</strong><small>' + md.hint + '</small></span></div>';
   html += '<div class="care-bars">'
@@ -262,6 +352,7 @@ function careRenderPicker(idx) {
 
 function careRefresh(idx) {
   if (typeof petPlayRefresh === 'function') petPlayRefresh();
+  if (typeof petPlayPickerRender === 'function') petPlayPickerRender();
   var c = careFind(idx);
   if (c) careGet(c);
   saveState();
@@ -283,6 +374,51 @@ document.addEventListener('pointerdown', function(e) {
   if (!stage || !panel) return;
   carePet(Number(panel.getAttribute('data-idx')), true);
 }, true);
+
+/* ★ v1.98: nhắc chăm sóc — No / Khát / Vui dưới 10% thì hiện thông báo,
+   chạm vào thông báo mở màn chơi toàn màn hình. Mỗi linh thú nhắc tối đa 15 phút/lần. */
+var CARE_ALERT = {seen: {}, LOW: 10, GAP: 15 * 60000};
+function careNeeds(c) {
+  var s = careGet(c), n = [];
+  if (s.full < CARE_ALERT.LOW) n.push('đói');
+  if (s.water < CARE_ALERT.LOW) n.push('khát nước');
+  if (s.joy < CARE_ALERT.LOW) n.push('buồn');
+  return n;
+}
+function careAlertCheck() {
+  if (GS.user && GS.collection) { careFreezeSweep(); careFreezeTick(); }
+  if (!GS.user || !GS.collection || !GS.collection.length || document.hidden) return;
+  if (document.getElementById('care-alert') || document.getElementById('pet-play')) return;
+  if (document.querySelector('#splash, .splash, #story, #tour, #jade-fx, #pn-modal')) return;
+  var now = Date.now();
+  for (var i = 0; i < GS.collection.length; i++) {
+    var c = GS.collection[i];
+    if (typeof careFrozen === 'function' && careFrozen(c)) continue;
+    var needs = careNeeds(c);
+    if (!needs.length) continue;
+    var key = (typeof petUid === 'function' ? petUid(c) : i) + ':' + needs.join(',');
+    if (CARE_ALERT.seen[key] && now - CARE_ALERT.seen[key] < CARE_ALERT.GAP) continue;
+    CARE_ALERT.seen[key] = now;
+    careAlertShow(i, needs);
+    return;
+  }
+}
+function careAlertShow(idx, needs) {
+  var c = GS.collection[idx];
+  var s = careGet(c);
+  var feed = s.full < CARE_ALERT.LOW ? 'food' : s.water < CARE_ALERT.LOW ? 'drink' : '';
+  var icon = needs[0] === 'đói' ? '🍚' : needs[0] === 'khát nước' ? '💧' : '😢';
+  var txt = needs.length > 1 ? needs.slice(0, -1).join(', ') + ' và ' + needs[needs.length - 1] : needs[0];
+  var b = document.createElement('button');
+  b.id = 'care-alert';
+  b.className = 'care-alert';
+  b.innerHTML = '<i>' + icon + '</i><span><b>' + c.name + ' đang ' + txt + '!</b><small>Hãy vào chăm sóc — chạm để chăm ngay</small></span><em>›</em>';
+  b.onclick = function() { b.remove(); petPlayOpen(idx, {feed: feed}); };
+  document.body.appendChild(b);
+  if (typeof SFX !== 'undefined') SFX.play('chime', 3);
+  setTimeout(function() { if (b.isConnected) { b.classList.add('out'); setTimeout(function() { b.remove(); }, 400); } }, 9000);
+}
+setTimeout(function() { careAlertCheck(); setInterval(careAlertCheck, 20000); }, 6000);
 
 /* Cập nhật tâm trạng định kỳ khi đang mở bảng chi tiết */
 setInterval(function() {

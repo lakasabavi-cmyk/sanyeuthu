@@ -88,7 +88,10 @@ function eyeOpenBox(idx) {
 function eyeShowNew(idx) {
   var c = GS.collection && GS.collection[idx];
   if (!c) return;
-  if (typeof showToast === 'function') showToast('🎁 ' + c.name + ' đã có đôi mắt mới!', 3000);
+  /* ★ v1.98: mắt từ bậc Hiếm trở lên → pháo hoa chúc mừng */
+  var tier = EYE_TIERS[(c.eyes && c.eyes.t) || 0];
+  if (c.eyes && c.eyes.t >= 3 && typeof celebrate === 'function') celebrate('Chúc mừng bạn nhận được ' + tier.icon + ' ' + tier.name + '!', {sub: c.name + ' có đôi mắt mới thật đẹp'});
+  else if (typeof showToast === 'function') showToast('🎁 ' + c.name + ' đã có đôi mắt mới!', 3000);
   var panel = document.getElementById('eye-panel');
   if (panel) panel.innerHTML = eyeRenderPanelInner(idx);
   ['#coll-detail .creature-3d-stage', '#pet-play .creature-3d-stage'].forEach(function(sel) {
