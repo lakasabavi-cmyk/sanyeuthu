@@ -266,7 +266,31 @@ var SFX = (function() {
       setTimeout(function() { sounds.drum(); }, 850);
     },
     /* Yêu thú gầm lên né đòn rồi chạy */
-    monsterRoar: function() { sounds.growl(); noise(0.25, 0.4, 0.25, 900, 'bandpass', 0.1, 2400); }
+    monsterRoar: function() { sounds.growl(); noise(0.25, 0.4, 0.25, 900, 'bandpass', 0.1, 2400); },
+    /* ★ Yêu thú siêu cấp: tù và trầm + đất rung, gầm 3 đầu */
+    bossAppear: function() {
+      tone(55, 52, 0, 1.6, 'sawtooth', 0.35); tone(82, 78, 0.05, 1.5, 'sawtooth', 0.22); tone(110, 104, 0.1, 1.3, 'triangle', 0.25);
+      noise(0, 1.8, 0.45, 120, 'lowpass', 0.4, 60);
+      tone(220, 70, 1.2, 0.7, 'sawtooth', 0.3); noise(1.2, 0.8, 0.35, 700, 'bandpass', 0.05, 200);
+      tone(260, 90, 1.45, 0.6, 'sawtooth', 0.22); tone(180, 60, 1.6, 0.8, 'sawtooth', 0.25);
+    },
+    /* thức tỉnh: sét giáng + chiêng + gầm vang + rung nền */
+    bossAwake: function() {
+      noise(0, 0.12, 0.8, 6000, 'highpass'); noise(0.04, 1.4, 0.6, 400, 'lowpass', 0.02, 50);
+      tone(60, 30, 0.05, 1.2, 'sine', 0.9);
+      tone(98, 96, 0.5, 2.2, 'triangle', 0.4); tone(147, 145, 0.5, 2, 'sine', 0.25); tone(196, 194, 0.52, 1.8, 'sine', 0.15);
+      tone(300, 80, 0.9, 0.9, 'sawtooth', 0.35); noise(0.9, 0.9, 0.4, 900, 'bandpass', 0.05, 250);
+      tone(240, 70, 1.1, 0.9, 'sawtooth', 0.3); tone(200, 55, 1.3, 1, 'sawtooth', 0.3);
+    },
+    /* va chạm mạnh (đánh boss / boss đánh): nổ trầm + vỡ giòn */
+    bossHit: function() {
+      tone(90, 35, 0, 0.5, 'sine', 0.95); noise(0, 0.08, 0.9, 4500, 'highpass');
+      noise(0.01, 0.45, 0.6, 600, 'lowpass', 0.005, 80); tone(700, 120, 0.01, 0.18, 'square', 0.12);
+    },
+    bossSlam: function() {
+      tone(70, 28, 0, 0.9, 'sine', 1); noise(0, 1.1, 0.7, 300, 'lowpass', 0.01, 40);
+      noise(0.02, 0.2, 0.6, 2500, 'bandpass'); tone(140, 50, 0.05, 0.6, 'sawtooth', 0.25);
+    }
   };
 
   function play(name, arg) {

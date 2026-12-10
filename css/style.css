@@ -2347,3 +2347,60 @@ button.loot-cell{font:inherit;color:#fff;cursor:pointer}
 #zone-boss .zb-btn{border:0;border-radius:12px;padding:8px 10px;font-weight:800;font-size:13px;color:#fff;background:linear-gradient(135deg,#ff5252,#ff9800);line-height:1.15}
 #zone-boss .zb-btn.in{background:linear-gradient(135deg,#43a047,#00897b)}
 #zone-boss .zb-btn small{font-weight:600;font-size:10px;opacity:.8}
+#bc-ov{position:fixed;inset:0;z-index:100003;background:radial-gradient(circle at 50% 35%,#2b1640,#0a0612 80%);color:#fff;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 20px}
+#bc-ov .bc-box{max-width:420px;margin:0 auto}
+#bc-ov .bc-head{text-align:center;position:relative}
+#bc-ov .bc-x{position:absolute;left:0;top:0;border:0;background:rgba(255,255,255,.1);color:#fff;border-radius:10px;font-size:18px;width:36px;height:32px}
+#bc-ov .bc-title{font-size:15px;font-weight:800;color:#ffe082;padding:0 40px}
+#bc-ov .bc-sub{font-size:12px;opacity:.85;margin-top:2px}
+#bc-ov .bc-star{width:100%;max-width:360px;display:block;margin:14px auto 0;overflow:visible}
+#bc-ov .bc-node{cursor:pointer}
+#bc-ov .bc-wake{animation:bcWake 1s ease-in-out infinite}
+@keyframes bcWake{50%{opacity:.5}}
+#bc-ov .bc-msg{text-align:center;font-size:13px;margin:6px 0 10px;color:#e0d4ff}
+#bc-ov .bc-msg.wake{color:#ff8a80;font-weight:700}
+#bc-ov .bc-pick{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:10px;margin-bottom:10px}
+#bc-ov .bc-pick-t{font-weight:800;margin-bottom:6px}
+#bc-ov .bc-pick-t small{font-weight:600;opacity:.7}
+#bc-ov .bc-pet{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.25);color:#fff;border-radius:12px;padding:6px 10px;margin-top:6px}
+#bc-ov .bc-pet.on{border-color:#4fc3f7;background:rgba(79,195,247,.12)}
+#bc-ov .bc-pet[disabled]{opacity:.4}
+#bc-ov .bc-pet img{width:44px;height:44px}
+#bc-ov .bc-pe{font-size:26px;width:44px;text-align:center}
+#bc-ov .bc-pn{flex:1;font-weight:700}
+#bc-ov .bc-pn small{display:block;font-weight:500;opacity:.7;font-size:11px}
+#bc-ov .bc-unseat,#bc-ov .bc-quit{width:100%;margin-top:8px;border:1px solid rgba(255,255,255,.2);background:transparent;color:#ef9a9a;border-radius:12px;padding:9px;font-weight:700}
+#bc-ov .bc-empty{font-size:12px;opacity:.7}
+#zone-boss .zb-ico{font-size:0;line-height:0}
+.boss-svg .boss-eye{animation:bossEye 2.4s ease-in-out infinite}
+.boss-svg.awake .boss-eye{animation-duration:.6s}
+.boss-svg .boss-aura{animation:bossAura 1.2s ease-in-out infinite;transform-origin:100px 105px}
+@keyframes bossEye{50%{opacity:.35}}
+@keyframes bossAura{50%{transform:scale(1.08);opacity:.7}}
+/* ★ Màn boss xuất hiện / thức tỉnh */
+#boss-intro{position:fixed;inset:0;z-index:100020;display:flex;align-items:center;justify-content:center;flex-direction:column;overflow:hidden;
+  background:radial-gradient(circle at 50% 42%,rgba(80,0,10,.55),rgba(0,0,0,.94) 70%);animation:biIn .35s ease-out;--bc:#ff5252}
+#boss-intro.bi-KIM{--bc:#ffd54f}#boss-intro.bi-MOC{--bc:#76ff03}#boss-intro.bi-THUY{--bc:#40c4ff}#boss-intro.bi-HOA{--bc:#ff6d00}#boss-intro.bi-THO{--bc:#ffb74d}
+#boss-intro.bi-out{animation:biOut .6s ease-in forwards}
+#boss-intro .bi-flash{position:absolute;inset:0;background:#fff;opacity:0;animation:biFlash 3s ease-out}
+#boss-intro.bi-awake .bi-flash{animation:biFlashA 3s ease-out}
+#boss-intro .bi-rays{position:absolute;width:160vmax;height:160vmax;left:50%;top:42%;margin:-80vmax 0 0 -80vmax;
+  background:repeating-conic-gradient(from 0deg,transparent 0 8deg,color-mix(in srgb,var(--bc) 22%,transparent) 8deg 12deg);animation:biSpin 6s linear infinite;opacity:.8}
+#boss-intro .bi-ring{position:absolute;left:50%;top:42%;width:40px;height:40px;margin:-20px;border-radius:50%;border:4px solid var(--bc);box-shadow:0 0 30px var(--bc);opacity:0;animation:biRing 1.6s ease-out infinite}
+#boss-intro .bi-ring.r2{animation-delay:.5s}#boss-intro .bi-ring.r3{animation-delay:1s}
+#boss-intro .bi-boss{position:relative;transform:translateY(-6vh);filter:drop-shadow(0 0 26px var(--bc));animation:biBoss 1.4s cubic-bezier(.2,1.6,.4,1) both .25s}
+#boss-intro .bi-text{position:relative;text-align:center;margin-top:-2vh}
+#boss-intro .bi-t1{font-size:15px;font-weight:900;letter-spacing:3px;color:#ff8a80;text-shadow:0 0 12px #f00;animation:biBlink .5s steps(2) infinite}
+#boss-intro .bi-t2{font-size:28px;font-weight:900;color:#fff;text-shadow:0 0 18px var(--bc),0 3px 0 #000;animation:biName .9s ease-out both 1s}
+#boss-intro .bi-t3{font-size:13px;color:#ffe082;margin-top:4px;animation:biName .9s ease-out both 1.4s}
+@keyframes biIn{from{opacity:0}}
+@keyframes biOut{to{opacity:0;transform:scale(1.15)}}
+@keyframes biFlash{0%,38%{opacity:0}42%{opacity:.85}60%{opacity:0}}
+@keyframes biFlashA{0%{opacity:1}12%{opacity:0}20%{opacity:.7}30%,100%{opacity:0}}
+@keyframes biSpin{to{transform:rotate(360deg)}}
+@keyframes biRing{0%{transform:scale(.3);opacity:.9}100%{transform:scale(14);opacity:0}}
+@keyframes biBoss{0%{transform:translateY(-6vh) scale(.05) rotate(-20deg);opacity:0}60%{opacity:1}100%{transform:translateY(-6vh) scale(1) rotate(0)}}
+@keyframes biBlink{50%{opacity:.4}}
+@keyframes biName{from{opacity:0;transform:scale(2.4);letter-spacing:12px}to{opacity:1;transform:none}}
+body.boss-shake{animation:bossShake .9s cubic-bezier(.36,.07,.19,.97)}
+@keyframes bossShake{10%,90%{transform:translate(-2px,1px)}20%,80%{transform:translate(5px,-3px)}30%,50%,70%{transform:translate(-9px,4px)}40%,60%{transform:translate(9px,-4px)}}

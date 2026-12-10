@@ -510,6 +510,8 @@ export class Lobby {
    siêu cấp, báo live cho mọi người trong ô. Boss chờ BOSS_WAIT_MS cho mọi người kéo đến,
    hết giờ thì bỏ đi, ô nghỉ BOSS_COOL_MS rồi mới thả con mới.
    Cấp boss = trung bình cấp linh thú cao nhất (theo sổ trọng tài) của người trong ô. */
+const ZONE_ELS = ['KIM', 'MOC', 'THUY', 'HOA', 'THO'], ZONE_EL_NAME = {KIM: 'Kim', MOC: 'Mộc', THUY: 'Thủy', HOA: 'Hỏa', THO: 'Thổ'};
+const BOSS_FIGHT_MS = 10 * 60000;   /* đợt 3: thời gian trận đánh boss */
 const BOSS_WAIT_MS = 15 * 60000, BOSS_COOL_MS = 30 * 60000, ZONE_STALE_MS = 3 * 60000;
 const BOSS_KIND = {
   KIM: {name: 'Bạch Kim Hổ Vương', icon: '🐅'}, MOC: {name: 'Thanh Mộc Xà Vương', icon: '🐍'},
@@ -534,15 +536,75 @@ export class Zone {
   min() { const n = parseInt(this.env.BOSS_MIN, 10); return n > 0 ? n : 5; }
   send(ws, o) { try { ws.send(JSON.stringify(o)); } catch (e) {} }
   users() { const m = new Map(); for (const s of this.socks.values()) if (s.uid) m.set(s.uid, s); return m; }
-  pubBoss() { const b = this.boss; return b && {id: b.id, el: b.el, name: b.name, icon: b.icon, lv: b.lv, left: Math.max(0, b.until - Date.now()), inside: this.inside.size, need: 5}; }
-  state() {
-    const u = this.users(), boss = this.pubBoss();
-    for (const [ws, s] of this.socks) if (s.uid) this.send(ws, {t: 'zone', n: u.size, min: this.min(), boss, me: !!(boss && this.inside.has(s.uid))});
+  /* ★ đợt 2: trận Ngũ Tinh — mỗi cánh sao là 1 hệ, giữ 1 linh thú đúng hệ (theo sổ trọng tài) */
+  pubBoss(uid) {
+    const b = this.boss; if (!b) return null;
+    const slots = {};
+    for (const el of ZONE_ELS) {
+      const x = b.slots[el];
+      slots[el] = x ? {name: x.name, pet: x.pet.name, lv: x.pet.lv, rarity: x.pet.rarity, petUid: x.uid === uid ? x.pet.uid : undefined, extra: !!x.extra, you: x.uid === uid} : null;
+    }
+    return {id: b.id, el: b.el, name: b.name, icon: b.icon, lv: b.lv, left: Math.max(0, b.until - Date.now()), inside: this.inside.size, need: 5, slots, awake: !!b.awake};
   }
+  state() {
+    const u = this.users();
+    for (const [ws, s] of this.socks) if (s.uid) this.send(ws, {t: 'zone', n: u.size, min: this.min(), boss: this.pubBoss(s.uid), me: !!(this.boss && this.inside.has(s.uid))});
+  }
+  mySlots(uid) { return this.boss ? ZONE_ELS.filter((el) => this.boss.slots[el] && this.boss.slots[el].uid === uid) : []; }
+  freeSlots(uid) {
+    if (!this.boss || this.boss.awake) return;
+    for (const el of this.mySlots(uid)) this.boss.slots[el] = null;
+  }
+  toUser(uid, o) { for (const [ws, s] of this.socks) if (s.uid === uid) this.send(ws, o); }
   onClose(ws) {
     const s = this.socks.get(ws); this.socks.delete(ws);
-    if (s && s.uid && !this.users().has(s.uid)) this.inside.delete(s.uid);
+    if (s && s.uid && !this.users().has(s.uid)) { this.inside.delete(s.uid); this.freeSlots(s.uid); }
     this.state();
+  }
+  async seat(s, m) {
+    const b = this.boss, el = m.slot;
+    if (!b || m.id !== b.id) return {err: 'Yêu thú siêu cấp đã rời đi'};
+    if (b.awake) return {err: 'Trận Ngũ Tinh đã khởi động'};
+    if (ZONE_ELS.indexOf(el) < 0) return {err: 'Cánh sao không hợp lệ'};
+    const mine = this.mySlots(s.uid), cur = b.slots[el];
+    if (cur && cur.uid !== s.uid) {
+      /* cánh đang được giữ "tạm" (người giữ 2 cánh) → người chưa có cánh được nhận lại */
+      if (!(cur.extra && !mine.length)) return {err: 'Cánh ' + ZONE_EL_NAME[el] + ' đã có ' + cur.name + ' giữ'};
+    }
+    let extra = false;
+    if (!cur || cur.uid !== s.uid) {
+      if (mine.length >= 2) return {err: 'Mỗi Thiên sư giữ tối đa 2 cánh sao'};
+      if (mine.length === 1) {
+        if (this.inside.size >= 5) return {err: 'Đã đủ 5 Thiên sư, mỗi người chỉ giữ 1 cánh'};
+        extra = true;
+      }
+    } else extra = cur.extra;
+    let row = null;
+    if (s.uid.startsWith('bot-')) row = m.row;
+    else {
+      const rows = await store(this.env).pets(s.uid);
+      row = rows.find((r) => r.pet_uid === String(m.pet && m.pet.uid || ''));
+    }
+    if (!row) return {err: 'Linh thú chưa có trong sổ trọng tài. Mở lại game để đồng bộ.'};
+    if (this.env.DEV_FAKE !== '1' && String(row.pet_uid).startsWith('sample-')) return {err: 'Linh thú mẫu không được vào bí cảnh'};
+    if ((row.suspect || 0) >= 3) return {err: (row.name || 'Linh thú') + ' bị khóa vì chỉ số bất thường'};
+    if (row.el !== el) return {err: 'Cánh ' + ZONE_EL_NAME[el] + ' cần linh thú hệ ' + ZONE_EL_NAME[el]};
+    if (cur && cur.uid !== s.uid) this.toUser(cur.uid, {t: 'info', msg: s.name + ' đã nhận lại cánh ' + ZONE_EL_NAME[el] + ' bạn giữ tạm.'});
+    b.slots[el] = {uid: s.uid, name: s.name, extra, at: Date.now(),
+      pet: {uid: row.pet_uid, name: row.name, el: row.el, lv: row.lv, rarity: row.rarity || 'common', st: row.stats, skills: cleanSkills(row.el, m.pet && m.pet.skills)}};
+    this.inside.add(s.uid);
+    if (ZONE_ELS.every((e) => b.slots[e])) this.awake();
+    return {ok: true};
+  }
+  awake() {
+    const b = this.boss; b.awake = true;
+    clearTimeout(this.timer);
+    b.until = Date.now() + BOSS_FIGHT_MS;
+    this.timer = setTimeout(() => this.bossGone('done'), BOSS_FIGHT_MS + 500);
+    const who = [...new Set(ZONE_ELS.map((e) => b.slots[e].name))];
+    for (const [ws, s] of this.socks) this.send(ws, {t: 'awake', boss: this.pubBoss(s.uid)});
+    this.env.LOBBY && this.env.LOBBY.get(this.env.LOBBY.idFromName('main')).fetch('https://lobby/news', {method: 'POST',
+      body: JSON.stringify({text: '🔯 ' + who.join(', ') + ' đã lập trận Ngũ Tinh — ' + b.icon + ' ' + b.name + ' Lv.' + b.lv + ' thức tỉnh!'})}).catch(() => {});
   }
   cleanup() {
     const now = Date.now();
@@ -563,10 +625,10 @@ export class Zone {
     if (this.boss || now < this.cool || u.size < this.min()) return;
     const lvs = [...u.values()].map((s) => s.lv || 1);
     const el = ['KIM', 'MOC', 'THUY', 'HOA', 'THO'][Math.floor(Math.random() * 5)];
-    this.boss = Object.assign({id: crypto.randomUUID().slice(0, 8), el, lv: Math.round(lvs.reduce((a, b) => a + b, 0) / lvs.length), at: now, until: now + BOSS_WAIT_MS}, BOSS_KIND[el]);
+    this.boss = Object.assign({id: crypto.randomUUID().slice(0, 8), el, slots: {KIM: null, MOC: null, THUY: null, HOA: null, THO: null}, lv: Math.round(lvs.reduce((a, b) => a + b, 0) / lvs.length), at: now, until: now + BOSS_WAIT_MS}, BOSS_KIND[el]);
     this.inside.clear();
     clearTimeout(this.timer); this.timer = setTimeout(() => this.bossGone('timeout'), BOSS_WAIT_MS + 500);
-    for (const ws of this.socks.keys()) this.send(ws, {t: 'boss', boss: this.pubBoss()});
+    for (const [ws, s] of this.socks) this.send(ws, {t: 'boss', boss: this.pubBoss(s.uid)});
   }
   bossGone(why) {
     if (!this.boss) return;
@@ -593,7 +655,18 @@ export class Zone {
       this.inside.add(s.uid);
       return this.state();
     }
-    if (m.t === 'leave') { this.inside.delete(s.uid); return this.state(); }
+    if (m.t === 'leave') { this.inside.delete(s.uid); this.freeSlots(s.uid); return this.state(); }
+    if (m.t === 'seat') {
+      const r = await this.seat(s, m);
+      if (r.err) return this.send(ws, {t: 'err', msg: r.err});
+      return this.state();
+    }
+    if (m.t === 'unseat') {
+      const b = this.boss;
+      if (!b || b.awake || !b.slots[m.slot] || b.slots[m.slot].uid !== s.uid) return;
+      b.slots[m.slot] = null;
+      return this.state();
+    }
     /* Thử ở máy: thêm người chơi ảo */
     if (m.t === 'bots' && this.env.DEV_FAKE === '1') {
       for (let i = 0; i < Math.min(10, m.n || 4); i++) {
@@ -601,6 +674,15 @@ export class Zone {
         this.socks.set(fake, {uid: 'bot-' + i, name: 'Thiên sư ảo ' + (i + 1), lv: 10 + i * 7, at: Date.now() + 3600000});
       }
       this.trySpawn();
+      /* người chơi ảo tự giữ các cánh còn trống (trừ cánh m.skip để người thật thử) */
+      if (this.boss && m.seat) {
+        let i = 0;
+        for (const el of ZONE_ELS) {
+          if (this.boss.slots[el] || el === m.skip) continue;
+          const bs = {uid: 'bot-' + i, name: 'Thiên sư ảo ' + (i + 1)}; i++;
+          await this.seat(bs, {id: this.boss.id, slot: el, row: {pet_uid: 'sample-' + el, name: 'Linh thú ảo ' + ZONE_EL_NAME[el], el, lv: this.boss.lv, rarity: 'rare', stats: E.makePet(el, 60).st}});
+        }
+      }
       return this.state();
     }
   }
