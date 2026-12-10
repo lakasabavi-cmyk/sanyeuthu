@@ -296,6 +296,11 @@
       <button class="coll-fb" onclick="filterCollection('HOA',this)">🔥</button>
       <button class="coll-fb" onclick="filterCollection('THO',this)">🏔️</button>
     </div>
+    <div class="coll-sort">Sắp xếp:
+      <button class="coll-sb active" data-sort="new" onclick="sortCollection('new',this)">Mới nhất</button>
+      <button class="coll-sb" data-sort="lv" onclick="sortCollection('lv',this)">⬆️ Cấp</button>
+      <button class="coll-sb" data-sort="rar" onclick="sortCollection('rar',this)">💎 Độ hiếm</button>
+    </div>
   </div>
   <div class="coll-grid" id="coll-grid"></div>
 </div>
@@ -316,7 +321,7 @@
     <div class="coll-title">🧩 Ghép mảnh</div>
     <div class="coll-count">5 hệ Kim · Mộc · Thủy · Hỏa · Thổ hội tụ thành bảo vật</div>
   </div>
-  <!-- 🪬 Ngũ Hành Bội: nạp nguyên liệu rồi ghép gọi linh thú -->
+  <!-- 🪬 Ngũ Hành Bội: nạp nguyên liệu rồi ghép triệu hồi linh thú -->
   <div class="jade-panel" id="jade-panel"></div>
 </div>
 
@@ -367,7 +372,11 @@
 <script src="js/ui.js"></script>
 <script src="js/vendor/lunar.js"></script>
 <script src="js/que.js"></script>
+<script src="js/portrait.js"></script>
 <script src="js/recall.js"></script>
+<script src="js/rename.js"></script>
+<script src="js/petthumb.js"></script>
+<script src="js/boost.js"></script>
 <script src="js/ticker.js"></script>
 <script src="js/arena-link.js"></script>
 </body>

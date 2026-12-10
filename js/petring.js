@@ -8,7 +8,7 @@
    - Nút 🎯 ở tâm vòng: cho thú đang chọn ra trận bắt yêu.
    - Mỗi lần ra trận tốn Thể lực của thú; thú mệt / ngủ đông không ra được.
    - Tỉ lệ bắt: hệ khắc (như bùa cũ) + cấp thú cưng so với cấp yêu thú.
-   - Chưa có linh thú → ghép Ngũ Hành Bội (jade.js) để gọi linh thú.
+   - Chưa có linh thú → ghép Ngũ Hành Bội (jade.js) để triệu hồi linh thú.
    ============================================================ */
 
 var SQUAD_MAX = 8;
@@ -109,7 +109,7 @@ function squadStripInner() {
       + '</div>';
   }
   var hint = n >= SQUAD_MAX ? 'Trận pháp đã đủ ' + SQUAD_MAX + ' thú. Chạm ✕ để gỡ bớt rồi mới nạp được thú khác.'
-    : !(GS.collection || []).length ? 'Chưa có linh thú. Ghép Ngũ Hành Bội bên dưới để gọi linh thú.'
+    : !(GS.collection || []).length ? 'Chưa có linh thú. Ghép Ngũ Hành Bội bên dưới để triệu hồi linh thú.'
     : 'Còn ' + (SQUAD_MAX - n) + ' chỗ trống. Chạm ➕ trên thẻ linh thú bên dưới để nạp.';
   return '<div class="sq-head"><span>⚔️ Linh thú trận pháp</span><small>' + n + '/' + SQUAD_MAX + '</small></div>'
     + '<div class="sq-grid">' + h + '</div><div class="sq-hint">' + hint + '</div>';
@@ -228,7 +228,7 @@ function petRingInfo() {
   var c = squadSelected();
   if (!c) {
     info.innerHTML = (GS.collection || []).length ? 'Linh thú trận pháp trống — vào 🐾 Linh Thú để nạp linh thú'
-      : 'Chưa có linh thú — vào 🐾 Linh Thú ghép Ngũ Hành Bội để gọi linh thú';
+      : 'Chưa có linh thú — vào 🐾 Linh Thú ghép Ngũ Hành Bội để triệu hồi linh thú';
     return;
   }
   var el = ELEMENTS[c.element] || ELEMENTS.KIM;
@@ -364,8 +364,8 @@ function petRingLaunch() {
 
 /* Kiểm tra thú có ra trận được không; trả về lời nhắc nếu không */
 function squadCannotFight(c) {
-  if (!c) return (GS.collection || []).length ? 'Linh thú trận pháp trống! Vào 🐾 Linh Thú để nạp linh thú.' : 'Chưa có linh thú! Vào 🐾 Linh Thú ghép Ngũ Hành Bội để gọi linh thú.';
-  if (typeof careTrainMod === 'function' && careTrainMod(c).block) return '💤 ' + c.name + ' đang ngủ đông. Cho ăn uống rồi mới ra trận được!';
+  if (!c) return (GS.collection || []).length ? 'Linh thú trận pháp trống! Vào 🐾 Linh Thú để nạp linh thú.' : 'Chưa có linh thú! Vào 🐾 Linh Thú ghép Ngũ Hành Bội để triệu hồi linh thú.';
+  if (typeof careTrainMod === 'function' && careTrainMod(c).block) return '❄️ ' + c.name + ' đang đóng băng. Dùng ⚡ Tầm Sét phá băng rồi mới ra trận được!';
   if (typeof careGet === 'function' && careGet(c).energy < petEnergyCost(c)) return '😴 ' + c.name + ' mệt rồi (⚡ dưới ' + petEnergyCost(c) + '). Xoay vòng chọn thú khác!';
   return '';
 }

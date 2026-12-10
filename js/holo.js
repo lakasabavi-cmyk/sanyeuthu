@@ -2,7 +2,7 @@
    holo.js — ★ v1.97b: Hồ Lô Bảo Vật dạng lưới, 4 tab
    - 💊 Đan dược: Yêu Đan 5 phẩm; đổi 50 Yêu Đan → 1 Yêu Nhãn
    - 🌿 Thảo dược: món ăn / thức uống cho linh thú (care.js)
-   - 💎 Bảo vật: 💠 Ngọc bội (mở → đặt tên → gọi linh thú),
+   - 💎 Bảo vật: 💠 Ngọc bội (mở → đặt tên → triệu hồi linh thú),
                  🧿 Linh Nhãn (mở → chọn linh thú → mở hộp mắt)
    - 🧩 Nguyên liệu ghép: 5 mảnh ngọc + 5 Yêu Nhãn theo hệ.
        Chạm 1 ô để đổi hệ (mảnh ngọc 2:1, Yêu Nhãn 3:1).
@@ -27,12 +27,13 @@ function holoTestFill() {
   top(GS, 'pendant');
   top(GS, 'eyeBox');
   top(GS, 'tamSet');
+  top(GS, 'renameCard');
   if (typeof TRIGRAM_KEYS !== 'undefined') { if (!GS.seals) GS.seals = {}; TRIGRAM_KEYS.forEach(function(k) { top(GS.seals, k); }); }
   if (changed) saveState();
 }
 /* Khi release: gọi một lần để làm rỗng Hồ Lô của tài khoản đã thử */
 function holoTestEmpty() {
-  GS.loot = {dan: {}}; GS.food = {}; GS.seals = {}; GS.nhanEl = {}; GS.pendant = 0; GS.eyeBox = 0; GS.tamSet = 0;
+  GS.loot = {dan: {}}; GS.food = {}; GS.seals = {}; GS.nhanEl = {}; GS.pendant = 0; GS.eyeBox = 0; GS.tamSet = 0; GS.renameCard = 0;
   GS.jade = {KIM: 0, MOC: 0, THUY: 0, HOA: 0, THO: 0};
   saveState();
 }
@@ -152,7 +153,7 @@ function holoHerbConfirm() {
 /* Chạm món: chọn linh thú hợp món nhất và đang cần nhất → mở màn chăm sóc */
 function holoHerbOpen(k) {
   var it = CARE_ITEMS[k], list = GS.collection || [];
-  if (!list.length) { showToast('Chưa có linh thú nào. Mở 💠 Ngọc bội để gọi linh thú trước nhé!', 2800); return; }
+  if (!list.length) { showToast('Chưa có linh thú nào. Mở 💠 Ngọc bội để triệu hồi linh thú trước nhé!', 2800); return; }
   var stat = it.type === 'food' ? 'full' : 'water', best = -1, bestScore = -1e9;
   list.forEach(function(c, i) {
     if (typeof careFrozen === 'function' && careFrozen(c)) return;
@@ -170,8 +171,9 @@ function holoBao() {
     + holoCell({ico: '<span class="hc-svg">' + jadePendantSvg() + '</span>', name: 'Ngọc bội', n: np, color: '#7fe0b0', glow: np, key: 'pendant', click: 'holoUsePendant()'})
     + holoCell({ico: '🧿', name: 'Linh Nhãn', n: nl, color: '#64b5f6', glow: nl, key: 'linhnhan', click: 'holoUseLinhNhan()'})
     + holoCell({ico: '⚡', name: 'Tầm Sét', n: tamSetCount(), color: '#fff176', glow: tamSetCount(), key: 'tamset', click: 'holoUseTamSet()'})
+    + holoCell({ico: '🏷️', name: 'Thẻ đổi tên', n: renameCardCount(), color: '#80deea', glow: renameCardCount(), key: 'renamecard', click: 'holoUseRenameCard()'})
     + '</div>'
-    + '<div class="holo-tip">Chạm <b>💠 Ngọc bội</b> để mở và gọi linh thú (đặt tên tùy ý). Chạm <b>🧿 Linh Nhãn</b> rồi chọn linh thú để mở hộp mắt bí ẩn cho nó. <b>⚡ Tầm Sét</b> phá băng cho linh thú bị đóng băng.</div>';
+    + '<div class="holo-tip">Chạm <b>💠 Ngọc bội</b> để mở và triệu hồi linh thú (đặt tên tùy ý). Chạm <b>🧿 Linh Nhãn</b> rồi chọn linh thú để mở hộp mắt bí ẩn cho nó. <b>⚡ Tầm Sét</b> phá băng cho linh thú bị đóng băng. <b>🏷️ Thẻ đổi tên</b> để đổi tên linh thú từ lần thứ 2.</div>';
 }
 
 function holoNl() {

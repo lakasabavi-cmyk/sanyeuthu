@@ -1,7 +1,7 @@
 /* ================================================================
    recall.js — 🌀 Thu hồi linh khí (thay cho ♻️ Hoàn ngọc cũ)
    Thu hồi linh thú → nhận lại 2/3 nguyên liệu đã bỏ ra cho nó:
-   - Gọi linh thú: mảnh ngọc, theo phẩm chất (Thường 5 · Hiếm 10 · Huyền thoại 20)
+   - Triệu hồi linh thú: mảnh ngọc, theo phẩm chất (Thường 5 · Hiếm 10 · Huyền thoại 20)
    - Luyện công: mỗi hào đã thắp = 1 Quẻ ấn của quẻ đó + 1 Yêu Đan
      (phẩm Yêu Đan theo cấp lúc luyện: Lv.1–20 Phàm … 81+ Thiên)
    - Đổi mắt: mỗi lần mở hộp mắt = 1 🧿 Linh Nhãn

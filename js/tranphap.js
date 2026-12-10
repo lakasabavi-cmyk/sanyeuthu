@@ -134,6 +134,7 @@ function sealDropOnCapture(creature) {
   if (!creature) return '';
   var k = creature.que && TRIGRAMS[creature.que] ? creature.que : trigramOfElement(creature.element);
   var n = creature.rarity === 'legendary' ? 2 : 1;
+  if (typeof boostRoll === 'function') n = Math.max(1, boostRoll(n));   /* ★ v1.99: hệ số vận động */
   sealAdd(k, n);
   for (var f = 0; f < n; f++) if (typeof lootFxPush === 'function') lootFxPush(TRIGRAMS[k].sym, '#e1c8ff');
   var t = TRIGRAMS[k];
@@ -253,7 +254,7 @@ function tpLightHao() {
   var c = GS.collection[TP.idx], up = TP.upper;
   if (!c || !up) return;
   if (typeof careTrainMod === 'function' && careTrainMod(c).block) {
-    showToast('💤 ' + c.name + ' đang ngủ đông. Cho ăn hoặc uống trước đã!', 3000);
+    showToast('❄️ ' + c.name + ' đang đóng băng. Dùng ⚡ Tầm Sét phá băng trước đã!', 3000);
     return;
   }
   var n = tpHao(c, up), pt = tpPillFor(c);

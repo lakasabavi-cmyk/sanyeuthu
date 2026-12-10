@@ -165,14 +165,15 @@ function lootTag(type, q) {
 function lootOnCapture(c) {
   var got = [];
   var nd = c.rarity === 'legendary' ? 2 : 1;
-  for (var i = 0; i < nd; i++) got.push(['dan', lootRollQ(c)]);
+  var nn = typeof boostRoll === 'function' ? boostRoll(nd) : nd;   /* ★ v1.99: hệ số vận động */
+  for (var i = 0; i < nn; i++) got.push(['dan', lootRollQ(c)]);
   got.forEach(function(g) {
     lootAdd(g[0], g[1], 1);
     lootFxPush(LOOT_TYPES[g[0]].icon, LOOT_Q[g[1]].color, g[1] >= 5);
   });
   var tags = got.map(function(g) { return lootTag(g[0], g[1]); });
   /* ★ v1.97: Yêu Nhãn cực hiếm, mang hệ của yêu bị phong ấn */
-  if (Math.random() < NHAN_DROP * nd) {
+  for (var ny = (typeof boostRoll === 'function' ? boostRoll(NHAN_DROP * nd) : (Math.random() < NHAN_DROP * nd ? 1 : 0)); ny > 0; ny--) {
     var nel = NHAN_KEYS.indexOf(c.element) >= 0 ? c.element : NHAN_KEYS[Math.floor(Math.random() * 5)];
     nhanAdd(nel, 1);
     lootFxPush('👁️', (ELEMENTS[nel] || {}).color, true);

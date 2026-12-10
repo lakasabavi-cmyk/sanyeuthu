@@ -33,9 +33,11 @@ function resetArea() {
   saveState(); updateAreaStatus();
 }
 
+/* ★ v1.99: số yêu thú mỗi khu vực nhân hệ số vận động (giờ vàng, cuối tuần, công viên) */
+function areaCap() { return FLOW.AREA_CREATURES * (typeof boostMult === 'function' ? boostMult() : 1); }
 function isAreaExhausted() {
   if (!GS.area) return false;
-  return GS.area.caught >= FLOW.AREA_CREATURES || GS.area.escaped >= FLOW.MAX_ESCAPE;
+  return GS.area.caught >= areaCap() || GS.area.escaped >= FLOW.MAX_ESCAPE;
 }
 
 function isResetDue() {
@@ -72,7 +74,9 @@ function createAreaStatusWidget() {
   el.className = 'area-status'; el.id = 'area-status';
   el.innerHTML =
     '<div class="as-row"><span class="as-icon">🐾</span><span class="as-label">Yêu thú:</span><span class="as-val creature" id="as-creatures">2</span></div>'
-    + '<div class="as-row"><span class="as-icon">⏱</span><span class="as-label">Reset:</span><span class="as-val reset" id="as-reset">--:--</span></div>';
+    + '<div class="as-row"><span class="as-icon">⏱</span><span class="as-label">Reset:</span><span class="as-val reset" id="as-reset">--:--</span></div>'
+    + '<div class="as-row as-boost" id="as-boost"></div>'
+    + '<button class="as-auto" id="as-auto" style="display:none" onclick="autoStart()">🤖 Tự bắt yêu</button>';
   var hudTr = document.querySelector('.hud-tr');
   if (hudTr) hudTr.insertBefore(el, hudTr.firstChild);
 }
@@ -80,8 +84,9 @@ function createAreaStatusWidget() {
 function updateAreaStatus() {
   initArea();
   var cr = document.getElementById('as-creatures');
-  if (cr) { var r = Math.max(0, FLOW.AREA_CREATURES - (GS.area.caught + GS.area.escaped)); cr.textContent = r; cr.className = 'as-val creature' + (r <= 0 ? ' empty' : ''); }
+  if (cr) { var r = Math.max(0, areaCap() - (GS.area.caught + GS.area.escaped)); cr.textContent = r; cr.className = 'as-val creature' + (r <= 0 ? ' empty' : ''); }
   var rs = document.getElementById('as-reset');
+  if (typeof boostRender === 'function') boostRender();
   if (rs) { var t = getTimeUntilReset(); if (t <= 0) { rs.textContent = 'Sẵn sàng!'; rs.className = 'as-val reset ready'; } else { rs.textContent = formatResetTime(t); rs.className = 'as-val reset'; } }
 }
 
@@ -271,7 +276,8 @@ function startSearchPhase() {
   var fresh = false;
   if (isResetDue() || hasMovedEnough()) { resetArea(); fresh = true; }
 
-  var cr = FLOW.AREA_CREATURES - (GS.area.caught + GS.area.escaped);
+  if (typeof parkCheck === 'function') parkCheck();
+  var cr = areaCap() - (GS.area.caught + GS.area.escaped);
   if (cr <= 0) {
     showToast('🗺️ Đã hết yêu thú trong khu vực, vui lòng chờ reset map hoặc chuyển sang khu vực khác (cách tối thiểu 50m) để tiếp tục.', 6000);
     leaveRealm();
@@ -286,7 +292,7 @@ function startSearchPhase() {
   _guideHeading = Math.random() * 360;
   _state = 'searching';
   _moveTime = 0;
-  _triggerSec = 30 + Math.random() * 90;
+  _triggerSec = (30 + Math.random() * 90) / (typeof boostMult === 'function' ? boostMult() : 1);   /* ★ v1.99: gặp yêu nhanh hơn khi có hệ số */
   _accelHistory = [];
 
   removeRotationGuide();

@@ -226,12 +226,12 @@ function updateCollection(){
   if(typeof eyePickBanner==='function')eyePickBanner();
   if(typeof jadeEnsure==='function')jadeEnsure();
   var jsub=document.getElementById('jade-open-sub');
-  if(jsub&&typeof jadePendants==='function')jsub.textContent=jadeTotal()+' mảnh · 💠 '+jadePendants()+' ngọc bội'+(jadeCanSummon()?' · gọi được linh thú!':'');
+  if(jsub&&typeof jadePendants==='function')jsub.textContent=jadeTotal()+' mảnh · 💠 '+jadePendants()+' ngọc bội'+(jadeCanSummon()?' · triệu hồi được linh thú!':'');
   var jbtn=document.getElementById('btn-jade-open');
   if(jbtn&&typeof jadeCanSummon==='function')jbtn.classList.toggle('ready',jadeCanSummon());
 
   if(!creatures.length){
-    grid.innerHTML='<div class="coll-empty"><div class="coll-empty-icon">🪬</div><div class="coll-empty-text">Chưa có linh thú nào!</div><div class="coll-empty-hint">Mở 💠 Ngọc bội trong Hồ Lô › Bảo vật để gọi linh thú</div></div>';
+    grid.innerHTML='<div class="coll-empty"><div class="coll-empty-icon">🪬</div><div class="coll-empty-text">Chưa có linh thú nào!</div><div class="coll-empty-hint">Mở 💠 Ngọc bội trong Hồ Lô › Bảo vật để triệu hồi linh thú</div></div>';
     return;
   }
 
@@ -241,6 +241,15 @@ function updateCollection(){
     return;
   }
 
+  /* ★ v1.99: sắp xếp theo cấp hoặc độ hiếm (giữ lựa chọn trong máy) */
+  var srt=collSortMode();
+  if(srt!=='new'){
+    var RR={legendary:3,rare:2,common:1};
+    f=f.slice().sort(function(a,b){
+      var ra=RR[a.rarity]||0,rb=RR[b.rarity]||0,la=a.level||1,lb=b.level||1;
+      return srt==='lv'?(lb-la)||(rb-ra):(rb-ra)||(lb-la);
+    });
+  }
   grid.innerHTML='';
   for(var i=0;i<f.length;i++){
     grid.innerHTML+=renderCreatureCard(f[i], creatures.indexOf(f[i]));
@@ -249,6 +258,13 @@ function updateCollection(){
   grid.innerHTML+='<button class="coll-recall" onclick="recallOpen()">🌀 Thu hồi linh khí</button>';
 }
 
+function collSortMode(){try{return localStorage.getItem('yt_collSort')||'new';}catch(e){return 'new';}}
+function sortCollection(mode,btn){
+  try{localStorage.setItem('yt_collSort',mode);}catch(e){}
+  document.querySelectorAll('.coll-sb').forEach(function(b){b.classList.toggle('active',b===btn);});
+  updateCollection();
+}
+document.addEventListener('DOMContentLoaded',function(){var m=collSortMode();document.querySelectorAll('.coll-sb').forEach(function(b){b.classList.toggle('active',b.dataset.sort===m);});});
 function filterCollection(el,btn){
   currentFilter=el;
   document.querySelectorAll('.coll-fb').forEach(function(b){b.classList.remove('active');});

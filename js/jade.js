@@ -1,5 +1,5 @@
 /* ============================================================
-   jade.js — Ngũ Hành Bội: ghép mảnh ngọc gọi linh thú
+   jade.js — Ngũ Hành Bội: ghép mảnh ngọc triệu hồi linh thú
    ★ v1.66
    Truyện: linh thú là tinh khí Ngũ Hành thuần khiết, không ai bắt
    được. Khi Thiên Cơ La Kinh vỡ, chúng ngủ trong Ngũ Hành Bội (ngọc
@@ -13,13 +13,13 @@
    Tỉ lệ cụ thể không hiển thị cho người chơi.
    ★ v1.97: chuỗi giống Yêu Nhãn — 5 lỗ phải đủ 5 hệ KHÁC NHAU (= 1 Ngọc bội
      Ngũ Hành), không được trùng hệ. Ngọc bội nguyên vẹn (GS.pendant, rơi rất
-     hiếm / quà tân thủ) chạm là gọi linh thú luôn. Thừa hệ nào thì đổi
+     hiếm / quà tân thủ) chạm là triệu hồi linh thú luôn. Thừa hệ nào thì đổi
      2 mảnh hệ đó lấy 1 mảnh hệ khác.
    ============================================================ */
 var JADE_SWAP = 2;
 function jadePendants() { return GS.pendant || 0; }
 /* ★ v1.97b: ghép 5 mảnh 5 hệ → 1 💠 Ngọc bội (cất vào Hồ Lô › Bảo vật);
-   mở Ngọc bội (đặt tên) mới gọi linh thú. */
+   mở Ngọc bội (đặt tên) mới triệu hồi linh thú. */
 function jadeCanSummon() { return jadePendants() > 0; }
 function jadeCanCraft() { return JADE_KEYS.every(function(k) { return jadeCount(k) > 0; }); }
 
@@ -35,7 +35,7 @@ function jadeCount(el) { return (GS.jade && GS.jade[el]) || 0; }
 function jadeTotal() { return JADE_KEYS.reduce(function(n, k) { return n + jadeCount(k); }, 0); }
 
 /* Quà tân thủ (lần đăng nhập đầu, tài khoản chưa có ngọc bội):
-   ★ v1.97: 5 mảnh ngọc hệ ngẫu nhiên + 2 Ngọc bội nguyên vẹn (gọi ngay 2 linh thú)
+   ★ v1.97: 5 mảnh ngọc hệ ngẫu nhiên + 2 Ngọc bội nguyên vẹn (triệu hồi ngay 2 linh thú)
    + 3 🧿 Linh Nhãn để mở 3 hộp mắt. */
 var JADE_STARTER_PENDANTS = 2;
 function jadeEnsure() {
@@ -74,24 +74,25 @@ function jadeDropRates(creature, pet) {
 function jadeDropOnCapture(creature, pet) {
   if (!creature) return '';
   var R = jadeDropRates(creature, pet), out = [];
-  if (Math.random() < R.one) {
+  for (var n1 = (typeof boostRoll === 'function' ? boostRoll(R.one) : (Math.random() < R.one ? 1 : 0)); n1 > 0; n1--) {
     jadeAdd(creature.element, 1);
     if (typeof lootFxPush === 'function') lootFxPush('🪬', ELEMENTS[creature.element].color);
     out.push('🪬 Mảnh ngọc ' + ELEMENTS[creature.element].name);
   }
-  if (Math.random() < R.extra) {
+  for (var n2 = (typeof boostRoll === 'function' ? boostRoll(R.extra) : (Math.random() < R.extra ? 1 : 0)); n2 > 0; n2--) {
     var k = JADE_KEYS[Math.floor(Math.random() * JADE_KEYS.length)];
     jadeAdd(k, 1);
     if (typeof lootFxPush === 'function') lootFxPush('🪬', ELEMENTS[k].color);
     out.push('🪬 Mảnh ngọc ' + ELEMENTS[k].name);
   }
   var html = out.length ? '<br><span style="color:#9ff0c8;font-size:12px">Rơi ra: ' + out.join(', ') + '</span>' : '';
-  if (Math.random() < R.pendant) {
-    GS.pendant = (GS.pendant || 0) + 1;
-    GS.pendantDrops = (GS.pendantDrops || 0) + 1;
+  var n3 = (typeof boostRoll === 'function' ? boostRoll(R.pendant) : (Math.random() < R.pendant ? 1 : 0));
+  if (n3 > 0) {
+    GS.pendant = (GS.pendant || 0) + n3;
+    GS.pendantDrops = (GS.pendantDrops || 0) + n3;
     if (typeof lootFxPush === 'function') lootFxPush('💠', '#ffd54f', true);
     if (typeof SFX !== 'undefined') SFX.play('reveal');
-    html += '<br><span style="color:#ffd54f;font-size:13px;font-weight:700">✨ RẤT HIẾM: 💠 Ngọc bội Ngũ Hành nguyên vẹn! (mở trong Hồ Lô › Bảo vật để gọi linh thú)</span>';
+    html += '<br><span style="color:#ffd54f;font-size:13px;font-weight:700">✨ RẤT HIẾM: 💠 Ngọc bội Ngũ Hành nguyên vẹn! (mở trong Hồ Lô › Bảo vật để triệu hồi linh thú)</span>';
   }
   return html;
 }
@@ -214,7 +215,7 @@ function jadeCraft() {
       + '<div class="jfx-art jfx-pend">' + jadePendantSvg() + '</div>'
       + '<div class="jfx-title">Ngọc bội Ngũ Hành đã thành!</div>'
       + '<div class="jfx-name">💠 +1 Ngọc bội</div>'
-      + '<div class="jfx-note">Đã cất vào Hồ Lô › Bảo vật (có ' + jadePendants() + '). Mở ngọc bội để gọi linh thú.</div>'
+      + '<div class="jfx-note">Đã cất vào Hồ Lô › Bảo vật (có ' + jadePendants() + '). Mở ngọc bội để triệu hồi linh thú.</div>'
       + '<button class="jfx-ok" id="jfx-open" onclick="jadeCraftDone(true)">Mở ngay</button>'
       + '<button class="jfx-later" onclick="jadeCraftDone(false)">Để sau</button>'
       + '</div>';
@@ -241,7 +242,7 @@ function jadeOpenPendant() {
     + '<div class="pn-text">Linh thú sắp thức tỉnh! Đặt tên cho nó — để trống thì nhận tên ngẫu nhiên.</div>'
     + '<input class="pn-input" id="pn-input" maxlength="16" placeholder="Tên linh thú (tùy chọn)" autocomplete="off">'
     + '<div class="pn-btns"><button class="pn-cancel" onclick="jadeOpenCancel()">Để sau</button>'
-    + '<button class="pn-ok" id="pn-ok" onclick="jadeOpenConfirm()">Gọi linh thú</button></div></div>';
+    + '<button class="pn-ok" id="pn-ok" onclick="jadeOpenConfirm()">Triệu hồi linh thú</button></div></div>';
   document.body.appendChild(m);
   var inp = m.querySelector('#pn-input');
   inp.addEventListener('keydown', function(e) { if (e.key === 'Enter') jadeOpenConfirm(); });
@@ -542,7 +543,7 @@ function jadeIntroToast() {
 function jadeIntroShow() {
   if (document.getElementById('story') || document.getElementById('tour')) { window._jadeIntroWait = true; return; }
   if (!(GS.collection || []).length) {
-    showToast('🪬 Quà sư phụ: 2 💠 Ngọc bội (gọi ngay 2 linh thú), 5 mảnh ngọc và 3 🧿 Linh Nhãn. Mở Hồ Lô › Bảo vật, chạm Ngọc bội để gọi linh thú!', 7500);
+    showToast('🪬 Quà sư phụ: 2 💠 Ngọc bội (triệu hồi ngay 2 linh thú), 5 mảnh ngọc và 3 🧿 Linh Nhãn. Mở Hồ Lô › Bảo vật, chạm Ngọc bội để triệu hồi linh thú!', 7500);
   } else {
     showToast('🪬 Quà sư phụ: 2 💠 Ngọc bội, 5 mảnh ngọc và 3 🧿 Linh Nhãn — xem trong Hồ Lô › Bảo vật.', 7000);
   }

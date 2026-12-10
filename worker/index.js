@@ -241,6 +241,18 @@ export class ArenaRoom {
       if (this.seats[0] && this.seats[1] && this.seats[0].ready && this.seats[1].ready) this.start();
       return;
     }
+    if (m.t === 'look') {
+      /* ★ ảnh linh thú thật: chuyển cho đối thủ (tối đa 5 ảnh, mỗi ảnh < 20KB) */
+      const imgs = {}; let n = 0;
+      for (const k in (m.imgs || {})) {
+        const u = m.imgs[k];
+        if (n < 5 && typeof u === 'string' && u.length < 20000 && /^data:image\/(webp|png|svg\+xml);base64,[A-Za-z0-9+/=]+$/.test(u)) { imgs[String(k).slice(0, 64)] = u; n++; }
+      }
+      me.look = imgs;
+      const op = this.seats[1 - seat];
+      if (op && op.ws) this.send(op.ws, {t: 'look', imgs});
+      return;
+    }
     if (m.t === 'choice') {
       const st = this.match && this.match.st;
       if (!st || !st.wait || st.wait.side !== seat) return;
@@ -251,7 +263,7 @@ export class ArenaRoom {
   start() {
     const a = this.seats[0].ready, b = this.seats[1].ready;
     const seed = crypto.getRandomValues(new Uint32Array(1))[0] % 999983 + 1;
-    const pub = (r) => ({name: r.name, eye: r.eye, team: r.team.map((p) => ({name: p.name, el: p.el, lv: p.lv, skills: p.skills, st: p.st}))});
+    const pub = (r) => ({name: r.name, eye: r.eye, team: r.team.map((p) => ({uid: p.uid, name: p.name, el: p.el, lv: p.lv, skills: p.skills, st: p.st}))});
     const base = {t: 'start', mode: this.mode, a: pub(a), b: pub(b)};
     this.match = {seed, mode: this.mode};
     if (this.mode === 'dd') {

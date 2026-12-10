@@ -12,16 +12,16 @@ function tourHasPet() { return (GS.collection || []).length > 0; }
 function tourCanFuse() { return !tourHasPet() && typeof jadeCanSummon === 'function' && jadeCanSummon(); }
 
 var TOUR_STEPS = [
-  /* ★ v1.97b: gọi linh thú bằng cách mở 💠 Ngọc bội trong Hồ Lô › Bảo vật */
+  /* ★ v1.97b: triệu hồi linh thú bằng cách mở 💠 Ngọc bội trong Hồ Lô › Bảo vật */
   {sel: '#btn-holo', act: 'click',
    text: 'Đây là <b>Hồ Lô Bảo Vật</b>: nơi cất đan dược, thảo dược, bảo vật và nguyên liệu ghép. Bấm vào để mở.'},
   {sel: '.holo-cell[data-k="pendant"]', act: 'click',
    skip: function() { if (!tourCanFuse()) return true; if (typeof HOLO !== 'undefined' && HOLO.tab !== 'bao') { HOLO.tab = 'bao'; holoRender(); } return false; },
-   text: 'Tab <b>💎 Bảo vật</b>: sư phụ tặng bạn 2 💠 Ngọc bội. Chạm <b>Ngọc bội</b> để mở và gọi linh thú đầu tiên.'},
+   text: 'Tab <b>💎 Bảo vật</b>: sư phụ tặng bạn 2 💠 Ngọc bội. Chạm <b>Ngọc bội</b> để mở và triệu hồi linh thú đầu tiên.'},
   {sel: '#pn-input', act: 'next', free: true, skip: function() { return !document.getElementById('pn-modal'); },
    text: 'Ô này để <b>đặt tên</b> cho linh thú. Gõ tên bạn thích, hoặc để trống thì sẽ có tên ngẫu nhiên.'},
   {sel: '#pn-ok', act: 'click', skip: function() { return !document.getElementById('pn-modal'); },
-   text: 'Bấm <b>Gọi linh thú</b> để ngọc bội thức tỉnh linh thú.'},
+   text: 'Bấm <b>Triệu hồi linh thú</b> để ngọc bội thức tỉnh linh thú.'},
   {sel: '.jfx-ok', act: 'click', wait: 12000, skip: function() { return !document.getElementById('jade-fx') && !(JADE && JADE.busy); },
    text: 'Linh thú đã thức tỉnh và tự vào Linh thú trận pháp. Bấm <b>Nhận linh thú</b>.'},
   {sel: '#squad-strip', act: 'next', skip: function() { return !document.getElementById('screen-collection').classList.contains('active'); },

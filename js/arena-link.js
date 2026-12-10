@@ -69,6 +69,7 @@ async function arenaOpen() {
   if (!r || r.error) { showToast('⚠️ Không kết nối được máy chủ Đấu trường. Thử lại sau.', 3500); return; }
   if (r.rejected && r.rejected.length) { arenaCheatBox(r.rejected); return; }
   try { sessionStorage.setItem('arenaOK', String(Date.now())); } catch (e) {}
+  if (typeof thumbsRefresh === 'function') try { thumbsRefresh(); } catch (e) {}
   location.href = 'sim/arena-sim.html?game';
 }
 function arenaCheatBox(list) {
@@ -108,6 +109,7 @@ function arenaLobbyTick() {
     else if (m.t === 'go') {
       arenaFoundClose();
       try { sessionStorage.setItem('arenaOK', String(Date.now())); } catch (e) {}
+      if (typeof thumbsRefresh === 'function') try { thumbsRefresh(); } catch (e) {}
       location.href = 'sim/arena-sim.html?game&room=' + m.room + '&opp=' + encodeURIComponent(m.opp || '');
     }
   };

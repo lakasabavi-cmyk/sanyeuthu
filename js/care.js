@@ -39,8 +39,10 @@ function careFmtLeft(ms) {
   return h + 'g ' + ('0' + (m % 60)).slice(-2) + 'p';
 }
 
-/* Tốc độ giảm mỗi giờ (no từ đầy xuống 0 khoảng 1 ngày) */
-var CARE_RATE = {full:4, water:5, joy:2.5, energyRegen:12};
+/* ★ v1.99: Tốc độ giảm mỗi giờ — bỏ chơi khoảng 3 ngày (72 giờ) thì No, Khát, Vui mới cạn về 0.
+   No/Khát: 100/72 ≈ 1,39 mỗi giờ (Hỏa khát nhanh hơn 10%, Thủy chậm hơn 10%).
+   Vui: 1,07 mỗi giờ, nhân đôi khi đói/khát dưới 30 → vẫn cạn quanh mốc 72 giờ. */
+var CARE_RATE = {full:1.39, water:1.39, joy:1.07, energyRegen:12};
 var CARE_PET_LIMIT = 5;   /* số lần vuốt ve có tác dụng mỗi giờ */
 
 function careClamp(v) { return Math.max(0, Math.min(100, v)); }
@@ -56,7 +58,7 @@ function careGet(c) {
   if (s.frozen) { s.full = 0; s.water = 0; s.joy = 0; s.t = now; return s; }
   var h = Math.max(0, (now - (s.t || now)) / 3600000);
   if (h > 0) {
-    var thirstRate = c.element === 'HOA' ? CARE_RATE.water * 1.3 : c.element === 'THUY' ? CARE_RATE.water * 0.7 : CARE_RATE.water;
+    var thirstRate = c.element === 'HOA' ? CARE_RATE.water * 1.1 : c.element === 'THUY' ? CARE_RATE.water * 0.9 : CARE_RATE.water;
     var t0 = s.t || now, f0 = s.full, w0 = s.water, j0 = s.joy;
     s.full = careClamp(s.full - CARE_RATE.full * h);
     s.water = careClamp(s.water - thirstRate * h);
@@ -79,7 +81,7 @@ function careMood(c) {
   if (!c || !c.id) return '';
   var s = careGet(c);
   if (s.frozen) return 'frozen';
-  if (s.full <= 0 && s.water <= 0) return 'hibernate';
+  /* ★ v1.99: bỏ trạng thái ngủ đông — chỉ khi cả No, Khát, Vui cùng về 0 mới đóng băng */
   if (s.energy < 20) return 'sleepy';
   if (s.full < 30) return 'hungry';
   if (s.water < 30) return 'thirsty';
@@ -91,7 +93,7 @@ function careMood(c) {
 /* Ảnh hưởng của tâm trạng tới tu luyện */
 function careTrainMod(c) {
   var mood = careMood(c);
-  if (mood === 'hibernate') return {block:true, rate:0, bonus:0, text:'Đang ngủ đông'};
+  if (mood === 'frozen') return {block:true, rate:0, bonus:0, text:'Đang đóng băng'};
   if (mood === 'happy') return {block:false, rate:0, bonus:1, text:'😊 Vui vẻ: +1 chỉ số khi thành công'};
   if (mood === 'hungry' || mood === 'thirsty' || mood === 'sad' || mood === 'sleepy') {
     return {block:false, rate:-15, bonus:0, text:CARE_MOODS[mood].icon + ' ' + CARE_MOODS[mood].name + ': -15% tỷ lệ'};
@@ -123,8 +125,9 @@ function careRandomKey(filter) {
 function careDropOnCapture(creature) {
   var got = [];
   var k1 = careRandomKey(function(it) { return it.el === creature.element; });
-  if (k1) got.push(k1);
-  if (Math.random() < 0.35) got.push(careRandomKey());
+  /* ★ v1.99: nhân hệ số vận động (giờ vàng, cuối tuần, công viên) */
+  for (var a = typeof boostRoll === 'function' ? boostRoll(1) : 1; k1 && a > 0; a--) got.push(k1);
+  for (var b = (typeof boostRoll === 'function' ? boostRoll(0.35) : (Math.random() < 0.35 ? 1 : 0)); b > 0; b--) got.push(careRandomKey());
   got.forEach(function(k) { careAddItem(k, 1); if (typeof lootFxPush === 'function') lootFxPush(CARE_ITEMS[k].icon, '#ffd27a'); });
   if (!got.length) return '';
   return '<br><span style="color:#ffd27a;font-size:12px">Rơi ra: ' + got.map(function(k) {
@@ -148,8 +151,9 @@ function careFrozenBlock(c, silent) {
 function tamSetCount() { return GS.tamSet || 0; }
 var TAMSET_DROP = 0.03;   /* 3% mỗi lần phong ấn */
 function tamSetDropOnCapture() {
-  if (Math.random() >= TAMSET_DROP) return '';
-  GS.tamSet = tamSetCount() + 1;
+  var n = (typeof boostRoll === 'function' ? boostRoll(TAMSET_DROP) : (Math.random() < TAMSET_DROP ? 1 : 0));
+  if (n <= 0) return '';
+  GS.tamSet = tamSetCount() + n;
   if (typeof lootFxPush === 'function') lootFxPush('⚡', '#fff176');
   return '<br><span style="color:#fff176;font-size:12px">Hiếm! Rơi ra: ⚡ Tầm Sét (phá băng linh thú)</span>';
 }
@@ -255,7 +259,6 @@ function carePet(idx, silent) {
   var s = careGet(c);
   var hour = Math.floor(Date.now() / 3600000);
   if (s.petHour !== hour) { s.petHour = hour; s.pets = 0; }
-  if (careMood(c) === 'hibernate') { if (!silent) showToast(c.name + ' đang ngủ đông…'); return; }
   if (s.pets >= CARE_PET_LIMIT) {
     if (!silent) showToast(c.name + ' được vuốt ve đủ rồi, lát nữa nhé~');
     careReact('😌', false);
@@ -273,7 +276,6 @@ function carePlay(idx) {
   if (careFrozenBlock(c)) return;
   var s = careGet(c);
   var mood = careMood(c);
-  if (mood === 'hibernate') { showToast(c.name + ' đang ngủ đông…'); return; }
   if (s.energy < 20) { showToast(c.name + ' mệt rồi, để nó nghỉ chút nhé.'); return; }
   if (s.full < 15 || s.water < 15) { showToast(c.name + ' đói khát quá, không muốn chơi.'); return; }
   s.energy = careClamp(s.energy - 20);
