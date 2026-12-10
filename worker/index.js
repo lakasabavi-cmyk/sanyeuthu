@@ -23,6 +23,17 @@ async function userOf(env, token) {
   const u = await r.json();
   return u && u.id ? {id: u.id, email: u.email} : null;
 }
+/* Game chạy ở GitHub Pages, trọng tài ở workers.dev → cho phép gọi chéo từ các tên miền của game */
+const ORIGINS = ['https://lakasabavi-cmyk.github.io', 'http://localhost:5177', 'http://localhost:8787', 'http://127.0.0.1:5177'];
+function withCors(req, res) {
+  const o = req.headers.get('origin');
+  if (!o || ORIGINS.indexOf(o) < 0 || res.status === 101) return res;
+  const h = new Headers(res.headers);
+  h.set('Access-Control-Allow-Origin', o); h.set('Vary', 'Origin');
+  h.set('Access-Control-Allow-Headers', 'authorization, content-type'); h.set('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  h.set('Access-Control-Max-Age', '86400');
+  return new Response(res.body, {status: res.status, headers: h});
+}
 function bearer(req) { const h = req.headers.get('authorization') || ''; return h.startsWith('Bearer ') ? h.slice(7) : null; }
 
 /* ---------- Kho sổ linh thú: Supabase (thật) hoặc Durable Object (thử ở máy) ---------- */
@@ -96,7 +107,15 @@ async function syncPets(env, user, body) {
 
 export default {
   async fetch(req, env) {
-    const url = new URL(req.url), path = url.pathname;
+    const url = new URL(req.url);
+    if (url.pathname.startsWith('/api/')) {
+      if (req.method === 'OPTIONS') return withCors(req, new Response(null, {status: 204}));
+      return withCors(req, await this.api(req, env, url));
+    }
+    return env.ASSETS.fetch(req);
+  },
+  async api(req, env, url) {
+    const path = url.pathname;
     try {
       if (path === '/api/pets/sync' && req.method === 'POST') {
         const user = await userOf(env, bearer(req));
@@ -111,10 +130,11 @@ export default {
       const m = path.match(/^\/api\/room\/(\d{6})$/);
       if (m) {
         if (req.headers.get('upgrade') !== 'websocket') return json({error: 'Cần WebSocket'}, 426);
+        const o = req.headers.get('origin');
+        if (o && ORIGINS.indexOf(o) < 0 && o !== url.origin) return json({error: 'Tên miền không được phép'}, 403);
         return env.ARENA_ROOM.get(env.ARENA_ROOM.idFromName(m[1])).fetch(req);
       }
-      if (path.startsWith('/api/')) return json({error: 'Không có'}, 404);
-      return env.ASSETS.fetch(req);
+      return json({error: 'Không có'}, 404);
     } catch (e) {
       return json({error: String(e && e.message || e)}, 500);
     }

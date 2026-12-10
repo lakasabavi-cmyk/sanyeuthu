@@ -1285,6 +1285,8 @@ function lvPlaySeries(me, op, duels, flip) {
 /* ================= LIVE CÓ TRỌNG TÀI (máy chủ Cloudflare Worker) =================
    Máy chủ đọc chỉ số trong sổ linh thú và tự tính trận; máy khách chỉ gửi mã linh thú, chiêu, mắt trận, lựa chọn. */
 var SRV = {ws: null, seat: 0, token: null, who: ''};
+/* Trọng tài: trang chạy trên chính worker (wrangler dev / workers.dev) thì gọi cùng chỗ, còn lại (GitHub Pages) gọi sang workers.dev */
+var ARENA_API = (location.port === '8787' || /\.workers\.dev$/.test(location.hostname)) ? location.origin : 'https://sanyeuthu.lakasabavi.workers.dev';
 function srvOn() { return document.getElementById('lv-srv').checked; }
 async function srvToken() {
   var sb = lvSb();
@@ -1294,7 +1296,7 @@ async function srvToken() {
 }
 async function srvFetch(path, opt) {
   opt = opt || {}; opt.headers = Object.assign({'content-type': 'application/json', Authorization: 'Bearer ' + await srvToken()}, opt.headers || {});
-  var r = await fetch(path, opt), j = null; try { j = await r.json(); } catch (e) {}
+  var r = await fetch(ARENA_API + path, opt), j = null; try { j = await r.json(); } catch (e) {}
   if (!r.ok) throw new Error((j && j.error) || ('Máy chủ trả lỗi ' + r.status));
   return j;
 }
@@ -1315,12 +1317,12 @@ async function srvSync(cheat) {
     var r = await srvFetch('/api/pets/sync', {method: 'POST', body: JSON.stringify({pets: srvLedgerPets(cheat)})});
     o.innerHTML = '👤 ' + SRV.who + '<br>✅ Trọng tài nhận ' + r.accepted.length + ' linh thú'
       + (r.rejected.length ? '<br>' + r.rejected.map(function(x) { return '⛔ ' + x.uid + ': ' + x.reason; }).join('<br>') : '');
-  } catch (e) { o.innerHTML = '⚠️ ' + e.message + '<div class="hint">Trọng tài chỉ chạy khi trang được phục vụ bởi Cloudflare Worker (wrangler dev hoặc bản đã triển khai).</div>'; }
+  } catch (e) { o.innerHTML = '⚠️ ' + e.message + '<div class="hint">Không gọi được trọng tài ở ' + ARENA_API + '.</div>'; }
 }
 async function srvJoin(code) {
   lvLeave();
   var tok = await srvToken();
-  var ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/api/room/' + code);
+  var ws = new WebSocket(ARENA_API.replace(/^http/, 'ws') + '/api/room/' + code);
   SRV.ws = ws; LV.code = code; LV.ch = {srv: true};
   lvStatus('⏳ Đang vào phòng ' + code + ' (có trọng tài)…');
   ws.onopen = function() { ws.send(JSON.stringify({t: 'hello', token: tok, name: lvName()})); };
