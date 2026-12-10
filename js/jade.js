@@ -273,22 +273,31 @@ function jadeAutoFill() {
 }
 
 /* ---------- ★ v1.97: Đổi hệ mảnh ngọc 2 → 1 ---------- */
+/* ★ v1.98: Đổi hệ → chọn nguyên liệu → chọn hệ muốn đổi sang → Xác nhận */
 function jadeSwapToggle() {
-  JADE.swap = !JADE.swap; JADE.from = '';
+  JADE.swap = !JADE.swap; JADE.from = ''; JADE.to = '';
   if (JADE.swap) { JADE.sel = []; JADE.loadPend = false; }
   jadeRefresh();
 }
 function jadeSwapFrom(el) {
   if (jmCount(el) < jmRate()) { showToast('Cần ít nhất ' + jmRate() + ' ' + jmUnit(el) + ' để đổi hệ.', 2400); JADE.from = ''; }
   else JADE.from = JADE.from === el ? '' : el;
+  JADE.to = '';
   jadeRefresh();
 }
 function jadeSwapTo(to) {
-  var from = JADE.from;
-  if (!from || from === to || jmCount(from) < jmRate()) return;
+  if (!JADE.from || JADE.from === to) return;
+  JADE.to = JADE.to === to ? '' : to;
+  jadeRefresh();
+}
+function jadeSwapConfirm() {
+  var from = JADE.from, to = JADE.to;
+  if (!from) { showToast('Chạm vào ' + (jmN() ? 'Yêu Nhãn' : 'mảnh ngọc') + ' muốn đem đổi trước.', 2400); return; }
+  if (!to) { showToast('Chọn hệ muốn đổi sang.', 2200); return; }
+  if (jmCount(from) < jmRate()) { JADE.from = ''; JADE.to = ''; jadeRefresh(); return; }
   jmAdd(from, -jmRate());
   jmAdd(to, 1);
-  if (jmCount(from) < jmRate()) JADE.from = '';
+  JADE.swap = false; JADE.from = ''; JADE.to = '';
   saveState();
   if (typeof SFX !== 'undefined') SFX.play('chime', 1);
   showToast('⇄ Đổi ' + jmRate() + ' ' + jmUnit(from) + ' lấy 1 ' + jmUnit(to), 2400);
@@ -341,7 +350,9 @@ function jadePanelInner() {
   var pend = jadePendants();
   var ready = jadeLoaded() || !!JADE.loadPend;
   var mat = isN ? 'Yêu Nhãn' : 'mảnh ngọc';
-  var hint = JADE.swap ? (JADE.from ? 'Chọn hệ muốn nhận: đổi ' + jmRate() + ' ' + jmUnit(JADE.from) + ' lấy 1.' : 'Chạm hệ có từ ' + jmRate() + ' ' + mat + ' trở lên để đổi sang hệ khác (' + jmRate() + ' → 1).')
+  var hint = JADE.swap ? (JADE.from && JADE.to ? '⇄ Đổi ' + jmRate() + ' ' + jmUnit(JADE.from) + ' → 1 ' + jmUnit(JADE.to) + '. Bấm <b>Xác nhận</b>.'
+      : JADE.from ? '② Chọn hệ muốn đổi sang (' + jmRate() + ' ' + jmUnit(JADE.from) + ' → 1).'
+      : '① Chạm ' + mat + ' muốn đem đổi (cần từ ' + jmRate() + ' trở lên).')
     : JADE.loadPend ? '💠 Ngọc bội đang thức tỉnh linh thú…'
     : ready ? '✨ Đã nạp đủ 5 ' + mat + ' 5 hệ — chạm <b>Ghép</b> để tạo 1 ' + jmOut() + '.'
     : 'Chạm <b>Nạp</b> để tự nạp 5 ' + mat + ' 5 hệ, rồi <b>Ghép</b> thành 1 ' + jmOut() + ' (cất vào Hồ Lô › Bảo vật). Có thể chạm từng ô để đặt tay.';
@@ -349,7 +360,7 @@ function jadePanelInner() {
   if (JADE.swap && JADE.from) {
     swapRow = '<div class="jd-swap-to">' + JADE_KEYS.filter(function(k) { return k !== JADE.from; }).map(function(k) {
       var e = ELEMENTS[k];
-      return '<button class="loot-ex ok" style="--lc:' + e.color + '" onclick="jadeSwapTo(\'' + k + '\')"><b>' + e.icon + '</b><span>' + e.name + '</span></button>';
+      return '<button class="loot-ex ok' + (JADE.to === k ? ' sel' : '') + '" style="--lc:' + e.color + '" onclick="jadeSwapTo(\'' + k + '\')"><b>' + e.icon + '</b><span>' + e.name + '</span></button>';
     }).join('') + '</div>';
   }
   var dust = GS.jadeDust || 0;
@@ -370,7 +381,8 @@ function jadePanelInner() {
     + swapRow
     + '<div class="jd-hint">' + hint + '</div>'
     + '<div class="jd-actions">'
-    + '<button class="jd-auto jd-swap' + (JADE.swap ? ' on' : '') + '" onclick="jadeSwapToggle()">⇄ Đổi hệ ' + jmRate() + ':1</button>'
+    + '<button class="jd-auto jd-swap' + (JADE.swap ? ' on' : '') + '" onclick="' + (JADE.swap ? 'jadeSwapConfirm()' : 'jadeSwapToggle()') + '">' + (JADE.swap ? '✓ Xác nhận' : '⇄ Đổi hệ ' + jmRate() + ':1') + '</button>'
+    + (JADE.swap ? '<button class="jd-swap-x" onclick="jadeSwapToggle()" aria-label="Hủy đổi hệ">✕</button>' : '')
     + (isN ? '' : '<button class="jd-recycle" onclick="jadeRecycleOpen()">♻️ Hoàn ngọc' + (dust ? ' <small>' + dust + '/20</small>' : '') + '</button>')
     + '</div>';
 }

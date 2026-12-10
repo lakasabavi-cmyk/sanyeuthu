@@ -2207,3 +2207,20 @@ button.loot-cell{font:inherit;color:#fff;cursor:pointer}
 /* ★ v1.98: trang chính đóng bằng ✕ góc trên bên phải; trang con giữ nút ← */
 .scr-close{position:absolute;top:max(15px,env(safe-area-inset-top,15px));right:15px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.4);color:#fff;font-size:18px;line-height:1;cursor:pointer;z-index:50;backdrop-filter:blur(4px)}
 .scr-close:active{transform:scale(.92)}
+/* ★ v1.98: đổi hệ có bước Xác nhận */
+.jd-swap-to .loot-ex{opacity:.7}
+.jd-swap-to .loot-ex.sel{opacity:1;transform:translateY(-2px);box-shadow:0 0 0 2px var(--lc),0 0 14px var(--lc)}
+.jd-swap.on{background:linear-gradient(135deg,#43e97b,#38f9d7);color:#063322}
+.jd-swap-x{flex:none;width:44px;border:none;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font-size:16px;cursor:pointer}
+.holo-swap-row button{opacity:.7;box-shadow:none}
+.holo-swap-row button.sel{opacity:1;transform:translateY(-2px);box-shadow:0 0 0 2px var(--lc),0 0 14px var(--lc)}
+.holo-swap-btns{display:flex;gap:6px;margin-top:8px}
+.holo-swap-ok{flex:1;padding:10px;border:none;border-radius:12px;background:rgba(255,255,255,.12);color:rgba(255,255,255,.6);font-size:14px;font-weight:800;cursor:pointer}
+.holo-swap-ok.on{background:linear-gradient(135deg,#43e97b,#38f9d7);color:#063322}
+.holo-swap-x{flex:none;width:44px;border:none;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font-size:16px;cursor:pointer}
+/* ★ v1.98: Quẻ ấn trong tab Đan dược */
+.holo-sec{display:flex;align-items:baseline;gap:6px;margin:4px 2px 8px;font-size:13px;font-weight:800;color:#ffe082}
+.holo-sec small{font-weight:600;color:rgba(255,255,255,.55)}
+.holo-grid+.holo-sec{margin-top:14px}
+.hc-que{font-size:30px;line-height:1;color:var(--lc);text-shadow:0 0 8px var(--lc)}
+.hc-name small{display:block;font-size:9px;opacity:.65}

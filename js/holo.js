@@ -26,11 +26,12 @@ function holoTestFill() {
   JADE_KEYS.forEach(function(e) { top(GS.jade, e); top(GS.nhanEl, e); });
   top(GS, 'pendant');
   top(GS, 'eyeBox');
+  if (typeof TRIGRAM_KEYS !== 'undefined') { if (!GS.seals) GS.seals = {}; TRIGRAM_KEYS.forEach(function(k) { top(GS.seals, k); }); }
   if (changed) saveState();
 }
 /* Khi release: gọi một lần để làm rỗng Hồ Lô của tài khoản đã thử */
 function holoTestEmpty() {
-  GS.loot = {dan: {}}; GS.food = {}; GS.nhanEl = {}; GS.pendant = 0; GS.eyeBox = 0;
+  GS.loot = {dan: {}}; GS.food = {}; GS.seals = {}; GS.nhanEl = {}; GS.pendant = 0; GS.eyeBox = 0;
   GS.jade = {KIM: 0, MOC: 0, THUY: 0, HOA: 0, THO: 0};
   saveState();
 }
@@ -63,8 +64,19 @@ function holoDan() {
       click: "holoInfo('🔮 Yêu Đan " + Q.name + ": thắp hào Trận Pháp giúp linh thú mạnh lên. Phẩm càng cao càng quý.')"});
   }
   var dan = lootTotal('dan'), ok = dan >= LOOT_NHAN_PRICE;
-  return '<div class="holo-grid">' + cells + '</div>'
+  /* ★ v1.98: Quẻ ấn (8 quẻ đơn) — cùng Yêu Đan thắp hào Trận Pháp */
+  var seals = '';
+  if (typeof TRIGRAM_KEYS !== 'undefined') {
+    TRIGRAM_KEYS.forEach(function(k) {
+      var T = TRIGRAMS[k], E = ELEMENTS[T.el];
+      seals += holoCell({ico: '<span class="hc-que">' + T.sym + '</span>', name: 'Quẻ ' + T.name + ' <small>' + T.nat + '</small>', n: sealCount(k), color: E.color, key: 'que-' + k,
+        click: "holoInfo('" + T.sym + ' Quẻ ấn ' + T.name + ' (' + T.nat + ', hệ ' + E.name + '): dùng làm thượng quái để thắp hào Trận Pháp, mỗi hào tốn 1 Quẻ ấn + 1 Yêu Đan. Phục yêu mang quẻ ' + T.name + ' để có thêm.' + "')"});
+    });
+  }
+  return '<div class="holo-sec">🔮 Yêu Đan <small>' + dan + '</small></div>'
+    + '<div class="holo-grid">' + cells + '</div>'
     + '<div class="holo-acts one"><button class="holo-act' + (ok ? ' ok' : '') + '" onclick="lootExchange()">🔮→👁️ Đổi ' + LOOT_NHAN_PRICE + ' Yêu Đan lấy 1 Yêu Nhãn<small>' + Math.min(dan, 9999) + '/' + LOOT_NHAN_PRICE + ' · hệ ngẫu nhiên · lấy phẩm thấp trước</small></button></div>'
+    + (seals ? '<div class="holo-sec">☯️ Quẻ ấn <small>' + sealTotal() + '</small></div><div class="holo-grid">' + seals + '</div>' : '')
     + '<div class="holo-tip">Phong ấn yêu thú để yêu vật văng ra — chạm để nhặt. Yêu càng mạnh thì Yêu Đan càng có phẩm cao.</div>';
 }
 
@@ -104,8 +116,10 @@ function holoNl() {
     swap = '<div class="holo-swap"><div class="holo-swap-h">⇄ Đổi ' + rate + ' ' + (isJ ? 'mảnh ngọc' : 'Yêu Nhãn') + ' ' + F.icon + ' ' + F.name + ' lấy 1 ' + (isJ ? 'mảnh' : 'Yêu Nhãn') + ' hệ:</div><div class="holo-swap-row">'
       + JADE_KEYS.filter(function(k) { return k !== t[1]; }).map(function(k) {
           var E = ELEMENTS[k];
-          return '<button style="--lc:' + E.color + '" onclick="holoSwap(\'' + k + '\')"><b>' + E.icon + '</b><span>' + E.name + '</span></button>';
-        }).join('') + '</div></div>';
+          return '<button class="' + (HOLO.to === k ? 'sel' : '') + '" style="--lc:' + E.color + '" onclick="holoSwapTo(\'' + k + '\')"><b>' + E.icon + '</b><span>' + E.name + '</span></button>';
+        }).join('') + '</div>'
+      + '<div class="holo-swap-btns"><button class="holo-swap-ok' + (HOLO.to ? ' on' : '') + '" onclick="holoSwapConfirm()">✓ Xác nhận</button>'
+      + '<button class="holo-swap-x" onclick="holoSwapCancel()" aria-label="Hủy đổi hệ">✕</button></div></div>';
   }
   var cj = jadeCanCraft(), cn = nhanCanFuse();
   return '<div class="holo-grid g5">' + cells + '</div>' + swap
@@ -125,9 +139,21 @@ function holoPick(type, el) {
     HOLO.sel = '';
     showToast('Cần ít nhất ' + rate + ' ' + (type === 'j' ? 'mảnh ngọc' : 'Yêu Nhãn') + ' ' + ELEMENTS[el].name + ' để đổi hệ.', 2400);
   } else HOLO.sel = key;
+  HOLO.to = '';
   holoRender();
 }
 
+/* ★ v1.98: chọn nguyên liệu → chọn hệ muốn đổi sang → Xác nhận */
+function holoSwapTo(to) { HOLO.to = HOLO.to === to ? '' : to; holoRender(); }
+function holoSwapCancel() { HOLO.sel = ''; HOLO.to = ''; holoRender(); }
+function holoSwapConfirm() {
+  if (!HOLO.to) { showToast('Chọn hệ muốn đổi sang.', 2200); return; }
+  var to = HOLO.to;
+  HOLO.to = '';
+  holoSwap(to);
+  HOLO.sel = '';
+  holoRender();
+}
 function holoSwap(to) {
   if (!HOLO.sel) return;
   var t = HOLO.sel.split(':'), from = t[1];
