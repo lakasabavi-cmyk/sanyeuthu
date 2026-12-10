@@ -268,6 +268,43 @@ function closeCreatureDetail(){
   if(cs&&cs.classList.contains('active'))updateCollection();
 }
 
+/* ★ v1.98: iPhone mở từ icon màn hình chính — bàn phím đóng xong, iOS để trang
+   bị đẩy lên (body position:fixed) nên chỗ chạm lệch khỏi nút Đăng nhập.
+   Bàn phím đóng / ô nhập mất focus → kéo trang về đúng vị trí. */
+(function iosKeyboardFix() {
+  if (!/iPhone|iPad|iPod/i.test(navigator.userAgent) && !(navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform))) return;
+  function reset() {
+    if (window.scrollY || document.documentElement.scrollTop || document.body.scrollTop) {
+      window.scrollTo(0, 0);
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+    }
+  }
+  document.addEventListener('focusout', function(e) {
+    var t = e.target;
+    if (!t || !/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+    setTimeout(function() {
+      var a = document.activeElement;
+      if (!a || !/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) reset();
+    }, 60);
+  }, true);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', function() {
+      if (window.visualViewport.height >= window.innerHeight - 1) reset();
+    });
+  }
+  /* Bấm nút ngay khi bàn phím còn mở: chạm đầu chỉ đóng bàn phím → chạy luôn hành động */
+  document.addEventListener('touchend', function(e) {
+    var btn = e.target && e.target.closest && e.target.closest('#screen-login .btn');
+    var a = document.activeElement;
+    if (!btn || !a || a.tagName !== 'INPUT') return;
+    e.preventDefault();
+    a.blur();
+    reset();
+    btn.click();
+  }, {passive: false});
+})();
+
 /* ===== AUTH ===== */
 function toggleRegister(){
   var l=document.getElementById('login-form'),r=document.getElementById('register-form');
