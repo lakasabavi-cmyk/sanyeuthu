@@ -8,7 +8,7 @@
    DEV_FAKE = "1" để thử ở máy (wrangler dev): mã đăng nhập dạng "dev:<tên>", sổ lưu trong Durable Object. */
 import E from '../sim/arena-engine.js';
 import S from '../js/skills.js';
-import {checkPet, checkGrowth, cleanSkills, checkTeam} from './rules.js';
+import {checkPet, checkGrowth, checkNew, cleanSkills, checkTeam} from './rules.js';
 
 E.setSkills(S.SKILL_CATEGORIES);
 
@@ -89,20 +89,32 @@ async function syncPets(env, user, body) {
   const list = Array.isArray(body && body.pets) ? body.pets.slice(0, 200) : [];
   const db = store(env), now = Date.now(), iso = new Date(now).toISOString();
   const old = {};
-  (await db.pets(user.id)).forEach((r) => { old[r.pet_uid] = r; });
+  let topLv = null;
+  (await db.pets(user.id)).forEach((r) => {
+    old[r.pet_uid] = r;
+    if (!r.pet_uid.startsWith('sample-')) topLv = Math.max(topLv || 0, r.lv);
+  });
+  const real = env.DEV_FAKE !== '1';
   const put = [], flags = [], accepted = [], rejected = [];
+  /* Con đã có trong sổ xét trước, để cấp cao nhất cập nhật rồi mới xét con mới */
+  list.sort((a, b) => (old[String(b && b.uid)] ? 1 : 0) - (old[String(a && a.uid)] ? 1 : 0));
   for (const raw of list) {
     const p = {uid: String(raw.uid || ''), name: String(raw.name || '').slice(0, 40), el: raw.el, rarity: raw.rarity, lv: raw.lv,
                stats: raw.stats && S.STAT_KEYS.reduce((o, k) => { o[k] = raw.stats[k]; return o; }, {})};
     const prev = old[p.uid];
-    const why = checkPet(p) || checkGrowth(prev, p, now);
+    if (real && p.uid.startsWith('sample-')) { rejected.push({uid: p.uid, reason: 'linh thú mẫu chỉ dùng khi thử ở máy'}); continue; }
+    /* Sai trần tuyệt đối: game không bao giờ tạo ra → tính nghi vấn (3 lần thì khóa đấu).
+       Sai tốc độ tăng trưởng / linh thú mới bất thường: chỉ từ chối, sổ giữ bản cũ, không tính nghi vấn. */
+    const bad = checkPet(p);
+    const why = bad || checkGrowth(prev, p, now) || (prev ? null : checkNew(p, topLv));
     if (why) {
       rejected.push({uid: p.uid, reason: why});
       flags.push({user_id: user.id, pet_uid: p.uid, reason: why, data: raw});
-      if (prev) put.push(Object.assign({}, prev, {suspect: (prev.suspect || 0) + 1}));
+      if (prev && bad) put.push(Object.assign({}, prev, {suspect: (prev.suspect || 0) + 1}));
       continue;
     }
     accepted.push(p.uid);
+    if (prev) topLv = Math.max(topLv || 0, p.lv);
     put.push({user_id: user.id, pet_uid: p.uid, name: p.name, el: p.el, rarity: p.rarity, lv: p.lv, stats: p.stats,
               base_lv: prev ? prev.base_lv : p.lv, base_at: prev ? prev.base_at : iso,
               first_seen: prev ? prev.first_seen : iso, updated_at: iso, suspect: prev ? prev.suspect || 0 : 0});
@@ -205,6 +217,7 @@ export class ArenaRoom {
       for (const x of req) {
         const r = ledger[x && x.uid];
         if (!r) return this.send(ws, {t: 'err', msg: 'Linh thú "' + (x && x.uid) + '" chưa có trong sổ. Ghi sổ trước.'});
+        if (this.env.DEV_FAKE !== '1' && r.pet_uid.startsWith('sample-')) return this.send(ws, {t: 'err', msg: 'Linh thú mẫu không được đấu thật'});
         if ((r.suspect || 0) >= 3) return this.send(ws, {t: 'err', msg: (r.name || r.pet_uid) + ' bị khóa đấu vì chỉ số bất thường'});
         team.push({uid: r.pet_uid, name: r.name, el: r.el, lv: r.lv, st: r.stats, skills: cleanSkills(r.el, x.skills)});
       }

@@ -57,7 +57,7 @@ tr.me td{outline:2px solid #ffd54f;outline-offset:-2px}
 </head>
 <body>
 <h1>⚔️ Mô phỏng Đấu trường</h1>
-<div class="sub">Bản thử nghiệm cân bằng · chỉ số mẫu theo luật trần 90/70 · chưa gắn vào game</div>
+<div class="sub">Bản thử nghiệm cân bằng · chỉ số mẫu theo luật trần 90/70</div>
 <div class="tabs">
   <button class="on" data-t="nh">☯ Ngũ Hành 5-5</button>
   <button data-t="dd">⚔️ Đơn Đấu</button>
@@ -168,10 +168,10 @@ tr.me td{outline:2px solid #ffd54f;outline-offset:-2px}
 <div class="pane" id="p-lv">
   <div class="card" id="lv-lobby">
     <h3>🌐 Đấu trực tiếp</h3>
-    <div class="hint" style="margin-bottom:8px">Tạo phòng rồi gửi mã 6 số cho bạn. Bản thử: chưa chống gian lận, chưa xếp hạng.</div>
+    <div class="hint" style="margin-bottom:8px">Tạo phòng rồi gửi mã 6 số cho bạn. Có trọng tài: trận dùng chỉ số trong sổ linh thú trên máy chủ.</div>
     <div class="row"><span class="hint">Tên:</span><input id="lv-name" value="Người chơi" maxlength="16" style="flex:1;padding:8px;border-radius:8px;border:1px solid #ffffff33;background:#0003;color:#fff"></div>
     <label class="row" style="margin-top:8px"><input type="checkbox" id="lv-srv" checked> 🛡️ Máy chủ trọng tài (chống gian lận)</label>
-    <div class="row" style="margin-top:6px"><button class="btn" onclick="srvSync()">📤 Ghi sổ linh thú</button><button class="btn" onclick="srvSync(true)">🧪 Thử gửi chỉ số gian lận</button></div>
+    <div class="row" style="margin-top:6px"><button class="btn" onclick="srvSync()">📤 Ghi sổ linh thú</button><button class="btn" id="lv-cheat" onclick="srvSync(true)">🧪 Thử gửi chỉ số gian lận</button></div>
     <div id="lv-sync" class="hint" style="margin-top:4px">Có trọng tài: trận chỉ dùng chỉ số đã ghi sổ trên máy chủ. Ghi sổ trước khi đấu.</div>
     <div class="row" style="margin-top:8px"><button class="btn main" onclick="lvCreate()">➕ Tạo phòng</button></div>
     <div class="row" style="margin-top:8px"><input id="lv-code" inputmode="numeric" maxlength="6" placeholder="Mã phòng" style="flex:1;padding:8px;border-radius:8px;border:1px solid #ffffff33;background:#0003;color:#fff;letter-spacing:3px"><button class="btn gold" onclick="lvJoinInput()">🚪 Vào phòng</button></div>
@@ -230,11 +230,11 @@ var ROSTER = [[], []];
     if (!c || !E.EL_INFO[c.element]) return;
     var st = c.stats ? {ATK: c.stats.ATK, DEF: c.stats.DEF, HP: c.stats.HP, SPD: c.stats.SPD, SKI: c.stats.SKI} : E.makePet(c.element, 50).st;
     for (var k in st) st[k] = Math.max(10, Math.min(100, st[k] || 10));
-    ROSTER[0].push({id: 'g' + i, el: c.element, name: c.name || 'Linh thú', lv: c.level || 1, st: st, real: true});
+    ROSTER[0].push({id: 'g' + i, uid: c.uid || null, rarity: c.rarity || 'common', el: c.element, name: c.name || 'Linh thú', lv: c.level || 1, st: st, real: true});
   });
   var NAMES = {KIM: ['Kim Hổ', 'Bạch Ưng'], MOC: ['Thanh Lộc', 'Mộc Xà'], THUY: ['Huyền Quy', 'Thủy Long'], HOA: ['Hỏa Hồ', 'Chu Tước'], THO: ['Thạch Ngưu', 'Hoàng Hùng']};
   E.RING.forEach(function(el) {
-    ROSTER[0].push({id: 's' + el, el: el, name: 'Linh thú ' + I[el].name, lv: 0, sample: true});
+    if (!/[?&]game\b/.test(location.search) || !ROSTER[0].some(function(p) { return p.uid; })) ROSTER[0].push({id: 's' + el, el: el, name: 'Linh thú ' + I[el].name, lv: 0, sample: true});
     NAMES[el].forEach(function(nm, j) {
       ROSTER[1].push({id: 'o' + el + j, el: el, name: nm, lv: 0, sample: true, boost: j ? 12 : 0});
     });
@@ -1158,6 +1158,7 @@ function lvPlayers() { var out = []; for (var k in LV.peers) { var p = LV.peers[
 function lvSetMode(m) { if (!LV.host) return; if (SRV.ws) { srvSend({t: 'mode', mode: m}); return; } LV.mode = m; lvSend('mode', {mode: m}); LV.setups = {}; lvRender(); }
 /* Đội của mình lấy từ tab Đơn Đấu (1 con) hoặc Tam Đấu (3 con theo thứ tự) */
 function lvMyTeam() {
+  if (GAME && LV.mode !== 'nh') return gamePicked(LV.mode).map(function(p) { return {name: p.name, el: p.el, st: p.st, lv: p.lv, skills: skIds('me', p.el).slice()}; });
   if (LV.mode === 'dd') return [petOf('me', DD.me, 70, DD.lv.me)];
   if (LV.mode === 'nh') return NH.team[0].map(function(p) { return p ? {name: p.name, el: p.el, st: petSt(p), lv: p.lv || 50, skills: petSkillIds(p).slice()} : null; });
   return TD.me.map(function(e) { return petOf('me', e, 70, 50); });
@@ -1168,6 +1169,7 @@ function lvTeamHtml(team) {
 function lvReady() {
   if (!LV.ch) return;
   nhSync();
+  if (GAME && LV.mode !== 'nh' && gamePicked(LV.mode).length !== (LV.mode === 'dd' ? 1 : 3)) { lvStatus('⚠️ Chọn ' + (LV.mode === 'dd' ? '1 linh thú' : '3 linh thú khác hệ') + ' trước.'); return; }
   if (LV.mode === 'nh' && !nhValid(0)) { lvStatus('⚠️ Bên xanh ở tab ☯ Ngũ Hành 5-5 chưa đủ 5 hệ. Xếp trận xong rồi bấm Sẵn sàng.'); return; }
   var s = {mode: LV.mode, name: lvName(), team: lvMyTeam(), eye: NH.eye[0], manual: LV.mode === 'dd' && document.getElementById('lv-manual').checked};
   if (SRV.ws) { srvSend({t: 'ready', mode: LV.mode, pets: srvReadyPets(), eye: NH.eye[0], manual: s.manual}); lvStatus('⏳ Trọng tài đang kiểm đội…'); return; }
@@ -1183,7 +1185,7 @@ function lvRender(keep) {
   document.getElementById('lv-players').innerHTML = pl.map(function(p) { return '<div>' + (p.host ? '👑 ' : '🙂 ') + p.name + (p.me ? ' (bạn)' : '') + (p.host ? ' · chủ phòng' : '') + '</div>'; }).join('') || '<div class="hint">…</div>';
   document.querySelectorAll('#lv-modes .chip').forEach(function(b) { b.classList.toggle('on', b.getAttribute('data-m') === LV.mode); b.disabled = !LV.host; });
   document.getElementById('lv-manual-row').style.display = LV.mode === 'dd' ? '' : 'none';
-  document.getElementById('lv-team').innerHTML = '<b>Đội của bạn:</b> ' + lvTeamHtml(lvMyTeam()) + '<div class="hint">Đổi linh thú, cấp, chiêu ở tab ' + (LV.mode === 'dd' ? '⚔️ Đơn Đấu' : '🗡️ Tam Đấu') + '.</div>';
+  document.getElementById('lv-team').innerHTML = GAME ? gamePickerHtml() : '<b>Đội của bạn:</b> ' + lvTeamHtml(lvMyTeam()) + '<div class="hint">Đổi linh thú, cấp, chiêu ở tab ' + (LV.mode === 'dd' ? '⚔️ Đơn Đấu' : '🗡️ Tam Đấu') + '.</div>';
   if (LV.mode === 'nh') document.getElementById('lv-team').innerHTML = '<b>Trận của bạn:</b> ' + lvTeamHtml(lvMyTeam()) + '<div class="hint">Xếp 5 linh thú, xoay đỉnh, đặt ⭐ mắt trận ở bên xanh của tab ☯ Ngũ Hành 5-5. Đối thủ không thấy trận của bạn trước khi đánh.</div>';
   if (!keep && !LV.st) lvStatus(pl.length < 2 ? '⏳ Gửi mã <b>' + LV.code + '</b> cho bạn để vào phòng.' : (LV.host ? (LV.setups[1] ? '✅ Đối thủ đã sẵn sàng.' : '⏳ Chờ đối thủ bấm Sẵn sàng.') : '👍 Đã vào phòng. Bấm Sẵn sàng khi xong.'));
 }
@@ -1303,11 +1305,11 @@ async function srvFetch(path, opt) {
 /* Linh thú gửi vào sổ: linh thú thật trong máy (nếu có) + 5 linh thú mẫu dùng ở các tab thử */
 function srvUid(el) { return 'sample-' + el; }
 function srvLedgerPets(cheat) {
-  var out = E.RING.map(function(el) {
+  var out = GAME ? [] : E.RING.map(function(el) {
     return {uid: srvUid(el), name: 'Linh thú ' + I[el].name, el: el, rarity: 'legendary', lv: el === DD.me ? DD.lv.me : 50, stats: E.makePet(el, 70).st};
   });
   (ROSTER[0] || []).forEach(function(p) { if (!p.sample && p.uid) out.push({uid: p.uid, name: p.name, el: p.el, rarity: p.rarity || 'common', lv: p.lv || 1, stats: p.st}); });
-  if (cheat) { var c = out[0]; c.stats = Object.assign({}, c.stats); c.stats[E.STAT_OF[c.el]] = 99; c.lv = 100; }
+  if (cheat && out.length) { var c = out[0]; c.stats = Object.assign({}, c.stats); c.stats[E.STAT_OF[c.el]] = 99; c.lv = 100; }
   return out;
 }
 async function srvSync(cheat) {
@@ -1342,6 +1344,7 @@ async function srvJoin(code) {
 }
 function srvSend(o) { if (SRV.ws && SRV.ws.readyState === 1) SRV.ws.send(JSON.stringify(o)); }
 function srvReadyPets() {
+  if (GAME && LV.mode !== 'nh') return gamePicked(LV.mode).map(function(p) { return {uid: p.uid, skills: skIds('me', p.el)}; });
   if (LV.mode === 'dd') return [{uid: srvUid(DD.me), skills: skIds('me', DD.me)}];
   if (LV.mode === 'td') return TD.me.map(function(e) { return {uid: srvUid(e), skills: skIds('me', e)}; });
   return NH.team[0].map(function(p) { return p ? {uid: p.sample ? srvUid(p.el) : p.uid, skills: petSkillIds(p)} : null; }).filter(Boolean);
@@ -1363,6 +1366,59 @@ function srvStart(m) {
   lvStatus('🛡️ ' + me.name + ' đấu ' + op.name + ' · trọng tài máy chủ');
   duelPlay('lv-arena', me.team[0], op.team[0], res, null, '🔵 ' + me.name + ' · 🔴 ' + op.name);
 }
+/* ================= CHẾ ĐỘ GAME (mở từ nút ⚔️ trong game: arena-sim.html?game) =================
+   Dùng linh thú thật của tài khoản, luôn có trọng tài, ẩn công cụ thử nghiệm. */
+var GAME = /[?&]game\b/.test(location.search) && ROSTER[0].some(function(p) { return p.real && p.uid; });
+var GPICK = {dd: [], td: []};
+function gameReal() { return ROSTER[0].filter(function(p) { return p.real && p.uid; }); }
+function gameById(id) { return ROSTER[0].filter(function(p) { return p.id === id; })[0]; }
+function gamePicked(mode) { return (GPICK[mode] || []).map(gameById).filter(Boolean); }
+function gameTap(id) {
+  var m = LV.mode, a = GPICK[m], p = gameById(id), i = a.indexOf(id);
+  if (i >= 0) a.splice(i, 1);
+  else if (m === 'dd') GPICK.dd = [id];
+  else {
+    var same = a.filter(function(x) { return gameById(x).el === p.el; })[0];
+    if (same) a.splice(a.indexOf(same), 1);
+    a.push(id); if (a.length > 3) a.shift();
+  }
+  lvRender(true);
+}
+function gamePickerHtml() {
+  var m = LV.mode, a = GPICK[m] || [];
+  var list = gameReal().slice().sort(function(x, y) { return (y.lv - x.lv) || (petPower(y) - petPower(x)); });
+  var h = '<div class="hint">' + (m === 'dd' ? 'Chọn 1 linh thú:' : 'Chọn 3 linh thú khác hệ, theo thứ tự ra trận:') + '</div><div class="chips" style="max-height:180px;overflow:auto">';
+  list.forEach(function(p) {
+    var k = a.indexOf(p.id);
+    h += '<button class="chip' + (k >= 0 ? ' on' : '') + '" onclick="gameTap(\'' + p.id + '\')">' + (k >= 0 && m === 'td' ? (k + 1) + '. ' : '') + I[p.el].icon + ' ' + p.name + ' Lv.' + p.lv + '</button>';
+  });
+  h += '</div>';
+  gamePicked(m).forEach(function(p) {
+    h += '<div class="row" style="margin-top:4px">' + I[p.el].icon + ' ' + p.name + ' · ' + skLine('me', p.el) + ' <button class="btn" onclick="skOpen(\'me\',\'' + p.el + '\',function(){lvRender(true)})">✨ Chiêu</button></div>';
+  });
+  return h;
+}
+(function() {
+  if (!GAME) return;
+  document.querySelector('h1').innerHTML = '⚔️ Đấu trường';
+  document.querySelector('.sub').innerHTML = '<a href="../index.html" style="color:#ffe082">← Về game</a> · linh thú thật của bạn · trọng tài máy chủ chống gian lận';
+  document.querySelector('[data-t=cb]').style.display = 'none';
+  document.getElementById('lv-srv').checked = true;
+  document.getElementById('lv-srv').parentNode.style.display = 'none';
+  document.getElementById('lv-cheat').style.display = 'none';
+  try {
+    var uid = localStorage.getItem('yeuthu_last_uid'), sv = JSON.parse(localStorage.getItem('yeuthu_v2:' + uid) || 'null');
+    var nm = sv && sv.user && (sv.user.accountName || sv.user.name);
+    if (nm) document.getElementById('lv-name').value = nm.slice(0, 16);
+  } catch (e) {}
+  var best = {};
+  gameReal().forEach(function(p) { if (!best[p.el] || petPower(p) > petPower(best[p.el])) best[p.el] = p; });
+  var top = gameReal().slice().sort(function(x, y) { return y.lv - x.lv; });
+  if (top[0]) GPICK.dd = [top[0].id];
+  GPICK.td = E.RING.filter(function(el) { return best[el]; }).sort(function(x, y) { return best[y].lv - best[x].lv; }).slice(0, 3).map(function(el) { return best[el].id; });
+  document.querySelector('[data-t=lv]').click();
+  srvSync();
+})();
 </script>
 </body>
 </html>

@@ -16,7 +16,8 @@ export const RULE = {
   lvSlack: 6,       /* cho phép thêm vài cấp bất kể thời gian (2 lần kết quẻ liền nhau) */
   sumPerLv: 17,     /* 1 lần Luyện công: +1 mọi chỉ số (+1 khi Vui) + 2 chỉ số quẻ + tối đa 5 đan = 17, cấp +1 */
   onePerLv: 9,      /* 1 chỉ số tăng tối đa 1+1+2+5 = 9 mỗi cấp */
-  minStat: 10
+  minStat: 10,
+  lvNewSlack: 10    /* linh thú mới: cấp ≤ cấp cao nhất trong sổ + 10 (thú hoang tối đa +6) */
 };
 
 export function weakKey(el) {
@@ -63,6 +64,21 @@ export function checkGrowth(prev, p, now) {
     if (d > 0) sum += d;
   }
   if (sum > RULE.sumPerLv * dLv) return 'tổng chỉ số tăng ' + sum + ' khi chỉ lên ' + dLv + ' cấp';
+  return null;
+}
+
+/* Linh thú MỚI (chưa có trong sổ, khi sổ đã có con khác): phải giống con game sinh ra.
+   - Cấp: thú hoang sinh quanh cấp con mạnh nhất (tối đa +6), Ngọc bội ra Lv.1 → cấp ≤ cấp cao nhất trong sổ + lvNewSlack.
+   - Tổng chỉ số lúc sinh = min(trần độ hiếm lúc sinh, 100 + 4·(cấp−1)); cho thêm 1 lần Luyện công trước khi kịp ghi sổ. */
+const BORN_CAP = {common: 300, rare: 400, legendary: 450};
+export function checkNew(p, topLv) {
+  if (topLv == null) return null;
+  const maxLv = Math.min(100, topLv + RULE.lvNewSlack);
+  if (p.lv > maxLv) return 'linh thú mới Lv.' + p.lv + ' cao hơn mức có thể gặp (tối đa Lv.' + maxLv + ')';
+  const born = Math.min(BORN_CAP[p.rarity], 100 + 4 * (p.lv - 1)) + RULE.sumPerLv;
+  let total = 0;
+  for (const k of S.STAT_KEYS) total += p.stats[k];
+  if (total > born) return 'linh thú mới Lv.' + p.lv + ' có tổng chỉ số ' + total + ' (tối đa ' + born + ')';
   return null;
 }
 
