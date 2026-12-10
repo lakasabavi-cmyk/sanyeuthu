@@ -76,6 +76,7 @@ function createAreaStatusWidget() {
     '<div class="as-row"><span class="as-icon">🐾</span><span class="as-label">Yêu thú:</span><span class="as-val creature" id="as-creatures">2</span></div>'
     + '<div class="as-row"><span class="as-icon">⏱</span><span class="as-label">Reset:</span><span class="as-val reset" id="as-reset">--:--</span></div>'
     + '<div class="as-row as-boost" id="as-boost"></div>'
+    + '<div class="as-row" id="as-zone" style="display:none"></div>'
     + '<button class="as-auto" id="as-auto" style="display:none" onclick="autoStart()">🤖 Tự bắt yêu</button>';
   var hudTr = document.querySelector('.hud-tr');
   if (hudTr) hudTr.insertBefore(el, hudTr.firstChild);
@@ -87,6 +88,8 @@ function updateAreaStatus() {
   if (cr) { var r = Math.max(0, areaCap() - (GS.area.caught + GS.area.escaped)); cr.textContent = r; cr.className = 'as-val creature' + (r <= 0 ? ' empty' : ''); }
   var rs = document.getElementById('as-reset');
   if (typeof boostRender === 'function') boostRender();
+  if (typeof zoneRender === 'function') zoneRender();
+  if (typeof zoneTick === 'function' && typeof ZONE !== 'undefined' && !ZONE.ws) setTimeout(zoneTick, 1500);
   if (rs) { var t = getTimeUntilReset(); if (t <= 0) { rs.textContent = 'Sẵn sàng!'; rs.className = 'as-val reset ready'; } else { rs.textContent = formatResetTime(t); rs.className = 'as-val reset'; } }
 }
 

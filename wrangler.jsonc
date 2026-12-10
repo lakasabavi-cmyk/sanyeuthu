@@ -14,18 +14,22 @@
     "bindings": [
       { "name": "ARENA_ROOM", "class_name": "ArenaRoom" },
       { "name": "DEV_LEDGER", "class_name": "DevLedger" },
-      { "name": "LOBBY", "class_name": "Lobby" }
+      { "name": "LOBBY", "class_name": "Lobby" },
+      { "name": "ZONE", "class_name": "Zone" }
     ]
   },
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["ArenaRoom", "DevLedger"] },
-    { "tag": "v2", "new_sqlite_classes": ["Lobby"] }
+    { "tag": "v2", "new_sqlite_classes": ["Lobby"] },
+    { "tag": "v3", "new_sqlite_classes": ["Zone"] }
   ],
   "vars": {
     "SUPABASE_URL": "https://uowxoiuyviwhlsvrmbbp.supabase.co",
     "SUPABASE_ANON_KEY": "sb_publishable_jQeeEO35my8R_9-Tkq9qdg_WUwDme3M",
     /* "1" chỉ dùng khi thử ở máy (wrangler dev --var DEV_FAKE:1). Bản thật phải là "0". */
-    "DEV_FAKE": "0"
+    "DEV_FAKE": "0",
+    /* Số người dò yêu trong cùng khu vực (~1km) để thả yêu thú siêu cấp. Muốn thử 1 mình: đặt "1" */
+    "BOSS_MIN": "5"
   }
   /* Bí mật: SUPABASE_SERVICE_KEY — đặt trong Cloudflare → Workers → sanyeuthu → Settings → Variables (Secret),
      hoặc: npx wrangler secret put SUPABASE_SERVICE_KEY */

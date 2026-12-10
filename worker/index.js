@@ -2,6 +2,7 @@
    - POST /api/pets/sync   ghi sổ linh thú (đã kiểm luật + giới hạn tăng trưởng)
    - GET  /api/pets        đọc sổ linh thú của mình
    - GET  /api/room/<mã>   WebSocket vào phòng đấu (Durable Object ArenaRoom)
+   - GET  /api/zone/<ô>    WebSocket khu vực ~1km: đếm người, thả yêu thú siêu cấp (Durable Object Zone)
    Trận đấu chỉ dùng chỉ số trong sổ, do máy chủ tự tính; máy khách chỉ gửi mã linh thú,
    bộ chiêu, mắt trận và lựa chọn chiêu khi đấu tay.
    Biến môi trường: SUPABASE_URL, SUPABASE_ANON_KEY (vars) · SUPABASE_SERVICE_KEY (secret)
@@ -144,6 +145,13 @@ export default {
         const user = await userOf(env, bearer(req));
         if (!user) return json({error: 'Chưa đăng nhập'}, 401);
         return json(await store(env).pets(user.id));
+      }
+      const z = path.match(/^\/api\/zone\/(c-?\d{1,5}_-?\d{1,5})$/);
+      if (z) {
+        if (req.headers.get('upgrade') !== 'websocket') return json({error: 'Cần WebSocket'}, 426);
+        const o = req.headers.get('origin');
+        if (o && ORIGINS.indexOf(o) < 0 && o !== url.origin) return json({error: 'Tên miền không được phép'}, 403);
+        return env.ZONE.get(env.ZONE.idFromName(z[1])).fetch(req);
       }
       const m = path.match(/^\/api\/room\/(m?\d{6})$/);
       if (m || path === '/api/lobby') {
@@ -493,5 +501,107 @@ export class Lobby {
     const go = (me, opp) => ({t: 'go', room: 'm' + room, mode: p.mode, opp: opp.name, manual: p.a.manual});
     this.toUser(p.a.uid, go(p.a, p.b)); this.toUser(p.b.uid, go(p.b, p.a));
     this.sync();
+  }
+}
+
+/* ---------- ★ Khu vực & Yêu thú siêu cấp (đợt 1) ----------
+   Mỗi ô bản đồ ~1km (0,01° vĩ/kinh độ) là 1 Durable Object "Zone". Máy khách chỉ gửi mã ô,
+   không gửi toạ độ. Người đang dò yêu trong ô được đếm; đủ BOSS_MIN người thì thả yêu thú
+   siêu cấp, báo live cho mọi người trong ô. Boss chờ BOSS_WAIT_MS cho mọi người kéo đến,
+   hết giờ thì bỏ đi, ô nghỉ BOSS_COOL_MS rồi mới thả con mới.
+   Cấp boss = trung bình cấp linh thú cao nhất (theo sổ trọng tài) của người trong ô. */
+const BOSS_WAIT_MS = 15 * 60000, BOSS_COOL_MS = 30 * 60000, ZONE_STALE_MS = 3 * 60000;
+const BOSS_KIND = {
+  KIM: {name: 'Bạch Kim Hổ Vương', icon: '🐅'}, MOC: {name: 'Thanh Mộc Xà Vương', icon: '🐍'},
+  THUY: {name: 'Huyền Thủy Quy Vương', icon: '🐢'}, HOA: {name: 'Xích Hỏa Điểu Vương', icon: '🦅'},
+  THO: {name: 'Hoàng Thổ Ngưu Vương', icon: '🐂'}
+};
+export class Zone {
+  constructor(ctx, env) {
+    this.ctx = ctx; this.env = env;
+    this.socks = new Map();     /* ws → {uid, name, lv, at} */
+    this.boss = null; this.cool = 0; this.inside = new Set(); this.timer = 0;
+    this.sweep = setInterval(() => this.cleanup(), 30000);
+  }
+  async fetch(req) {
+    const pair = new WebSocketPair(), client = pair[0], ws = pair[1];
+    ws.accept();
+    ws.addEventListener('message', (ev) => { this.onMsg(ws, ev.data).catch((e) => this.send(ws, {t: 'err', msg: String(e && e.message || e)})); });
+    ws.addEventListener('close', () => this.onClose(ws));
+    ws.addEventListener('error', () => this.onClose(ws));
+    return new Response(null, {status: 101, webSocket: client});
+  }
+  min() { const n = parseInt(this.env.BOSS_MIN, 10); return n > 0 ? n : 5; }
+  send(ws, o) { try { ws.send(JSON.stringify(o)); } catch (e) {} }
+  users() { const m = new Map(); for (const s of this.socks.values()) if (s.uid) m.set(s.uid, s); return m; }
+  pubBoss() { const b = this.boss; return b && {id: b.id, el: b.el, name: b.name, icon: b.icon, lv: b.lv, left: Math.max(0, b.until - Date.now()), inside: this.inside.size, need: 5}; }
+  state() {
+    const u = this.users(), boss = this.pubBoss();
+    for (const [ws, s] of this.socks) if (s.uid) this.send(ws, {t: 'zone', n: u.size, min: this.min(), boss, me: !!(boss && this.inside.has(s.uid))});
+  }
+  onClose(ws) {
+    const s = this.socks.get(ws); this.socks.delete(ws);
+    if (s && s.uid && !this.users().has(s.uid)) this.inside.delete(s.uid);
+    this.state();
+  }
+  cleanup() {
+    const now = Date.now();
+    for (const [ws, s] of this.socks) if (now - s.at > ZONE_STALE_MS) { try { ws.close(1000, 'stale'); } catch (e) {} this.socks.delete(ws); }
+    if (this.boss && now >= this.boss.until) this.bossGone('timeout');
+    if (this.socks.size) this.state();
+  }
+  async topLv(uid, hint) {
+    try {
+      const rows = await store(this.env).pets(uid);
+      const lv = rows.filter((r) => !String(r.pet_uid).startsWith('sample-')).reduce((m, r) => Math.max(m, r.lv || 1), 0);
+      if (lv) return lv;
+    } catch (e) {}
+    return this.env.DEV_FAKE === '1' ? Math.max(1, Math.min(100, parseInt(hint, 10) || 1)) : 1;
+  }
+  trySpawn() {
+    const now = Date.now(), u = this.users();
+    if (this.boss || now < this.cool || u.size < this.min()) return;
+    const lvs = [...u.values()].map((s) => s.lv || 1);
+    const el = ['KIM', 'MOC', 'THUY', 'HOA', 'THO'][Math.floor(Math.random() * 5)];
+    this.boss = Object.assign({id: crypto.randomUUID().slice(0, 8), el, lv: Math.round(lvs.reduce((a, b) => a + b, 0) / lvs.length), at: now, until: now + BOSS_WAIT_MS}, BOSS_KIND[el]);
+    this.inside.clear();
+    clearTimeout(this.timer); this.timer = setTimeout(() => this.bossGone('timeout'), BOSS_WAIT_MS + 500);
+    for (const ws of this.socks.keys()) this.send(ws, {t: 'boss', boss: this.pubBoss()});
+  }
+  bossGone(why) {
+    if (!this.boss) return;
+    const b = this.boss; this.boss = null; this.inside.clear(); this.cool = Date.now() + BOSS_COOL_MS; clearTimeout(this.timer);
+    for (const ws of this.socks.keys()) this.send(ws, {t: 'bossgone', id: b.id, why, name: b.name});
+    this.state();
+  }
+  async onMsg(ws, data) {
+    let m; try { m = JSON.parse(data); } catch (e) { return; }
+    let s = this.socks.get(ws);
+    if (m.t === 'hello') {
+      const user = await userOf(this.env, m.token);
+      if (!user) return this.send(ws, {t: 'err', msg: 'Đăng nhập không hợp lệ'});
+      s = {uid: user.id, name: clean(m.name) || 'Thiên sư', lv: await this.topLv(user.id, m.lv), at: Date.now()};
+      this.socks.set(ws, s);
+      this.trySpawn();
+      return this.state();
+    }
+    if (!s) return;
+    s.at = Date.now();
+    if (m.t === 'ping') { this.trySpawn(); return; }
+    if (m.t === 'join') {
+      if (!this.boss || m.id !== this.boss.id) return this.send(ws, {t: 'err', msg: 'Yêu thú siêu cấp đã rời đi'});
+      this.inside.add(s.uid);
+      return this.state();
+    }
+    if (m.t === 'leave') { this.inside.delete(s.uid); return this.state(); }
+    /* Thử ở máy: thêm người chơi ảo */
+    if (m.t === 'bots' && this.env.DEV_FAKE === '1') {
+      for (let i = 0; i < Math.min(10, m.n || 4); i++) {
+        const fake = {send() {}, close() {}};
+        this.socks.set(fake, {uid: 'bot-' + i, name: 'Thiên sư ảo ' + (i + 1), lv: 10 + i * 7, at: Date.now() + 3600000});
+      }
+      this.trySpawn();
+      return this.state();
+    }
   }
 }

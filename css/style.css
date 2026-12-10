@@ -2336,3 +2336,14 @@ button.loot-cell{font:inherit;color:#fff;cursor:pointer}
 #auto-ov .au-log{margin-top:14px;text-align:left;font-size:11px;max-height:34vh;overflow:auto}
 #auto-ov .au-item{padding:5px 0;border-top:1px solid #ffffff14}
 #auto-ov .au-stop{margin-top:16px;border:1px solid #ef5350;background:transparent;color:#ef9a9a;border-radius:12px;padding:10px 22px;font-size:14px;font-weight:700}
+#zone-boss{position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 64px);z-index:9000;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;
+  background:linear-gradient(135deg,rgba(60,10,20,.92),rgba(30,10,50,.92));border:2px solid #ff5252;box-shadow:0 0 22px rgba(255,82,82,.55);color:#fff;animation:zbPulse 1.6s ease-in-out infinite}
+@keyframes zbPulse{50%{box-shadow:0 0 36px rgba(255,82,82,.85)}}
+#zone-boss .zb-ico{font-size:38px;filter:drop-shadow(0 0 8px #ff8a80)}
+#zone-boss .zb-main{flex:1;min-width:0}
+#zone-boss .zb-title{font-size:12px;font-weight:800;color:#ff8a80}
+#zone-boss .zb-name{font-size:15px;font-weight:800;color:#ffe082}
+#zone-boss .zb-sub{font-size:11px;opacity:.9}
+#zone-boss .zb-btn{border:0;border-radius:12px;padding:8px 10px;font-weight:800;font-size:13px;color:#fff;background:linear-gradient(135deg,#ff5252,#ff9800);line-height:1.15}
+#zone-boss .zb-btn.in{background:linear-gradient(135deg,#43a047,#00897b)}
+#zone-boss .zb-btn small{font-weight:600;font-size:10px;opacity:.8}
