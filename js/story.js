@@ -265,7 +265,7 @@ var STORY_SLIDES = [
         + '<text x="' + t[2] + '" y="' + (t[3] + (i === 2 ? -27 : 34)) + '" fill="' + ST_INK + '" font-size="9" font-weight="700" text-anchor="middle">' + t[0] + '</text></g>';
     });
     return stSvg(s);
-  }, text: 'Tương truyền ở kinh thành <b>Thăng Long</b>, bốn vị thần trấn giữ bốn phương để yêu khí không lọt vào. Phương Bắc có đền <b>Trấn Vũ</b> (Quán Thánh) với rùa rắn, hành Thủy. Phương Đông có đền <b>Bạch Mã</b> với ngựa trắng, hành Mộc. Phương Nam có đền <b>Kim Liên</b> với sen vàng, hành Hỏa. Phương Tây có đền <b>Voi Phục</b>, hành Kim. Ở giữa là đất rồng, hành Thổ.'},
+  }, text: 'Phục Yêu môn đưa các linh thú về kinh thành <b>Thăng Long</b>, đặt mỗi hành một linh thú trấn giữ một phương, gọi là <b>Thăng Long Tứ Trấn</b>. Bắc là đền <b>Trấn Vũ</b> (Quán Thánh), hành Thủy. Đông là đền <b>Bạch Mã</b>, hành Mộc. Nam là đền <b>Kim Liên</b>, hành Hỏa. Tây là đền <b>Voi Phục</b>, hành Kim. Giữa là <b>Núi Nùng</b> / <b>Điện Kính Thiên</b>, thế đất rồng thiêng, hành Thổ. Năm hành nối nhau thành trận, yêu khí không lọt vào kinh thành.'},
 
   /* 11 · Ngọc bội từ trên giáng xuống, 5 mảnh ngọc từ ngoài màn hình bay vào vây quanh */
   {chap: 'Truyền thuyết', art: function() {
@@ -277,7 +277,7 @@ var STORY_SLIDES = [
       s += '<g class="s11-gem" style="--fx:' + (Math.cos(a) * 300).toFixed(0) + 'px;--fy:' + (Math.sin(a) * 260).toFixed(0) + 'px;animation-delay:' + (1.2 + i * 0.25) + 's"><circle cx="' + (160 + Math.cos(a) * 82).toFixed(0) + '" cy="' + (95 + Math.sin(a) * 72).toFixed(0) + '" r="11" fill="' + ST_EL[k] + '" stroke="#fff" stroke-width="1.5"/></g>';
     });
     return stSvg(s, '<radialGradient id="s11G"><stop offset="0" stop-color="#69f0ae" stop-opacity=".45"/><stop offset="1" stop-color="#69f0ae" stop-opacity="0"/></radialGradient>');
-  }, text: 'Sau trận đại loạn, các linh thú chìm vào giấc ngủ trong <b>Ngũ Hành Bội</b>, miếng ngọc bội có năm lỗ. Sư phụ trao cho bạn, <b>truyền nhân cuối cùng của Phục Yêu môn</b>, ngọc bội ấy cùng 5 mảnh ngọc. Nhiệm vụ của bạn: phong ấn yêu thú, thu hồi các quẻ đã thất lạc và ghép lại <b>Thiên Cơ La Kinh</b>.'}
+  }, text: 'Nhưng mảnh La Kinh còn thất lạc, yêu khí mỗi năm một dày. Trận Tứ Trấn yếu dần, các linh thú kiệt sức, rút về ngủ trong <b>Ngũ Hành Bội</b>, miếng ngọc bội có năm lỗ. Sư phụ trao cho bạn, <b>truyền nhân cuối cùng của Phục Yêu môn</b>, ngọc bội ấy cùng 5 mảnh ngọc. Nhiệm vụ của bạn: đánh thức linh thú, phong ấn yêu thú, thu hồi các quẻ thất lạc, ghép lại <b>Thiên Cơ La Kinh</b> và dựng lại trận trấn Thăng Long.'}
 ];
 
 /* ★ v1.82: âm thanh từng cảnh [giây, tên, tham số] — khớp với hoạt cảnh */
