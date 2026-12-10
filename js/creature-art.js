@@ -248,7 +248,8 @@ function renderCreatureDetail(creature, idx) {
   /* ★ Tu Luyện ★ */
   var actionHtml = '<div class="action-btns">'
     + '<button class="action-btn training-btn" onclick="openTranPhap(' + idx + ')">☯ Trận Pháp</button>'
-    + '</div>';
+    + '</div>'
+    + '<div class="action-btns"><button class="action-btn recall-btn" onclick="recallOne(' + idx + ')">🌀 Thu hồi linh khí</button></div>';
 
   /* ★ Trả về — 1 lần duy nhất ★ */
   return artHtml

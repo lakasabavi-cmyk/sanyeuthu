@@ -245,6 +245,8 @@ function updateCollection(){
   for(var i=0;i<f.length;i++){
     grid.innerHTML+=renderCreatureCard(f[i], creatures.indexOf(f[i]));
   }
+  /* ★ v1.99: thu hồi nhiều linh thú → nhận lại 2/3 nguyên liệu */
+  grid.innerHTML+='<button class="coll-recall" onclick="recallOpen()">🌀 Thu hồi linh khí</button>';
 }
 
 function filterCollection(el,btn){

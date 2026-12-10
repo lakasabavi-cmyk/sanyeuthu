@@ -72,6 +72,7 @@ function eyeOpenBox(idx) {
   if (!c || !eyeBoxCount()) return;
   if (!confirm('Dùng 1 🧿 Linh Nhãn để mở hộp mắt mới cho ' + c.name + '?\n\nĐôi mắt hiện tại sẽ mất vĩnh viễn. Mắt mới hoàn toàn ngẫu nhiên và có thể xấu hơn — không bảo toàn, không hoàn lại.')) return;
   eyeBoxAdd(-1);
+  c.eyeRolls = (c.eyeRolls || 0) + 1;   /* ★ v1.99: để Thu hồi linh khí trả lại 2/3 Linh Nhãn */
   c.eyes = eyeRoll(EYE_BOX_BOOST);
   saveState();
   /* ★ v1.82: hồi hộp ~1,6 giây (hộp rung, tim đập) rồi mới lộ mắt mới */

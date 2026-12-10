@@ -1653,8 +1653,6 @@ body.toast-on .search-overlay{visibility:hidden}
 .jd-name:focus{border-color:#7dffb3;box-shadow:0 0 0 3px rgba(125,255,179,.2)}
 .jd-name:disabled{opacity:.5}
 .jd-actions .jd-auto{flex:1}
-.jd-recycle{flex:1;padding:10px;border:none;border-radius:12px;font-weight:800;font-size:14px;cursor:pointer;background:linear-gradient(135deg,#43e97b,#38f9d7);color:#063322}
-.jd-recycle small{font-weight:700;opacity:.75;font-size:11px}
 .jrc-bar{position:relative;height:22px;border-radius:11px;background:rgba(255,255,255,.1);overflow:hidden;margin-bottom:10px}
 .jrc-fill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#43e97b,#38f9d7);transition:width .3s}
 .jrc-bar span{position:relative;display:block;text-align:center;font-size:12px;font-weight:800;line-height:22px}
@@ -2315,3 +2313,8 @@ button.loot-cell{font:inherit;color:#fff;cursor:pointer}
 .stats-budget b.up{color:#7CFFB2}.stats-budget b.down{color:#ff8a80}
 .stats-hint{font-size:10.5px;color:#9aa;line-height:1.45;margin-top:8px;text-align:left}
 .tp-gains{margin-top:6px;font-size:13px;color:#ffe082}.tp-gains.dim{color:#999}
+
+/* ★ v1.99: Thu hồi linh khí */
+.coll-recall{grid-column:1/-1;margin:10px 0 4px;padding:12px;border:1.5px dashed rgba(129,212,250,.55);border-radius:14px;background:rgba(41,182,246,.1);color:#b3e5fc;font-weight:800;font-size:14px;cursor:pointer}
+.coll-recall:active{transform:scale(.97)}
+.recall-btn{background:linear-gradient(135deg,#4fc3f7,#7e57c2)!important;color:#fff!important}
