@@ -12,8 +12,10 @@ function showScreen(id){
   if(id==='screen-ar'){applyDisplayMode(GS.displayMode||'auto');initGPS();updateHUD();petRingRender();}
   if(id==='screen-profile'){updateProfile();if(typeof queFillProfile==='function')queFillProfile();}
   if(id==='screen-que'&&typeof queRender==='function')queRender();
+  if(id!=='screen-collection'&&typeof EYE_PICK!=='undefined'&&EYE_PICK){EYE_PICK=false;}
   if(id==='screen-collection')updateCollection();
   if(id==='screen-pills')updatePillBag();
+  if(id==='screen-jade'&&typeof jadeRefresh==='function'){if(typeof jadeEnsure==='function')jadeEnsure();jadeRefresh();}
 }
 
 var _toastTimer=null;
@@ -218,10 +220,15 @@ function updateCollection(){
   var creatures=GS.collection||[];
   countEl.textContent=creatures.length+' con';
   if(typeof squadStripRefresh==='function')squadStripRefresh();
-  if(typeof jadeRefresh==='function'){if(typeof jadeEnsure==='function')jadeEnsure();jadeRefresh();}
+  if(typeof eyePickBanner==='function')eyePickBanner();
+  if(typeof jadeEnsure==='function')jadeEnsure();
+  var jsub=document.getElementById('jade-open-sub');
+  if(jsub&&typeof jadePendants==='function')jsub.textContent=jadeTotal()+' mảnh · 💠 '+jadePendants()+' ngọc bội'+(jadeCanSummon()?' · gọi được linh thú!':'');
+  var jbtn=document.getElementById('btn-jade-open');
+  if(jbtn&&typeof jadeCanSummon==='function')jbtn.classList.toggle('ready',jadeCanSummon());
 
   if(!creatures.length){
-    grid.innerHTML='<div class="coll-empty"><div class="coll-empty-icon">🪬</div><div class="coll-empty-text">Chưa có linh thú nào!</div><div class="coll-empty-hint">Đặt đủ 5 mảnh ngọc vào Ngũ Hành Bội rồi ghép để gọi linh thú</div></div>';
+    grid.innerHTML='<div class="coll-empty"><div class="coll-empty-icon">🪬</div><div class="coll-empty-text">Chưa có linh thú nào!</div><div class="coll-empty-hint">Mở 💠 Ngọc bội trong Hồ Lô › Bảo vật để gọi linh thú</div></div>';
     return;
   }
 
@@ -252,6 +259,7 @@ function showCreatureDetail(idx){
   modal.id='coll-detail';
   modal.innerHTML=renderCreatureDetail(c, idx);
   document.body.appendChild(modal);
+  if(typeof eyePickAfterDetail==='function')eyePickAfterDetail(idx);
 }
 
 function closeCreatureDetail(){
@@ -422,4 +430,4 @@ function pwaBarClose(forever) {
 }
 
 setTimeout(pwaBar, 1500);
-console.log('🔮 THIÊN SƯ PHỤC YÊU v1.90');
+console.log('🔮 THIÊN SƯ PHỤC YÊU v1.97');

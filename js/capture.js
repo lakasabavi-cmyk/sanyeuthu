@@ -19,7 +19,7 @@ function doCapture(){
     showToast('Đưa yêu thú vào vòng lưỡng nghi của gương!');
     return;
   }
-  /* ★ Thú cưng đang ở chính giữa vòng ra trận ★ */
+  /* ★ Thú cưng đang ở chính giữa Linh thú trận pháp ★ */
   var pet=squadSelected();
   var why=squadCannotFight(pet);
   if(why){showToast(why,3500);return;}

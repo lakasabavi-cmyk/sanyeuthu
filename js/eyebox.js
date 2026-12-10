@@ -46,10 +46,9 @@ function eyeAttr(c) {
   return e ? e.t + '|' + e.iris + '|' + e.iris2 + '|' + e.v : '';
 }
 
-/* ★ v1.74: Yêu Nhãn phẩm thấp nhất đang có (thay đan dược) */
-function eyeCheapestPill() { return typeof lootLowest === 'function' ? lootLowest('nhan', 1) : 0; }
-/* Phẩm nhãn → mức tăng cơ hội mắt đẹp (tương đương phẩm đan cũ) */
-var EYE_NHAN_BOOST = [0, 1, 3, 5, 8, 11];
+/* ★ v1.97: mở hộp mắt cần 1 Hộp Yêu Nhãn (ghép từ 5 Yêu Nhãn 5 hệ).
+   Hộp quý (5 viên cực hiếm) nên nhích cơ hội mắt đẹp như Yêu Nhãn phẩm Địa cũ. */
+var EYE_BOX_BOOST = 5;
 
 function eyeRenderPanel(idx) {
   return '<div class="eye-panel" id="eye-panel">' + eyeRenderPanelInner(idx) + '</div>';
@@ -59,10 +58,10 @@ function eyeRenderPanelInner(idx) {
   var c = GS.collection && GS.collection[idx];
   if (!c) return '';
   eyeGet(c);
-  var pt = eyeCheapestPill();
-  var btn = pt
-    ? '<button class="eye-btn" onclick="eyeOpenBox(' + idx + ')">🎁 Mở hộp mắt mới<small>Hiến 1 ' + LOOT_TYPES.nhan.icon + ' ' + lootQName('nhan', pt) + ' (còn ' + lootCount('nhan', pt) + ')</small></button>'
-    : '<button class="eye-btn" disabled>🎁 Mở hộp mắt mới<small>Cần 1 Yêu Nhãn — cực hiếm, hoặc đổi 50 Yêu Đan trong Hồ Lô</small></button>';
+  var nb = typeof eyeBoxCount === 'function' ? eyeBoxCount() : 0;
+  var btn = nb
+    ? '<button class="eye-btn" onclick="eyeOpenBox(' + idx + ')">🎁 Mở hộp mắt mới<small>Dùng 1 🧿 Linh Nhãn (còn ' + nb + ')</small></button>'
+    : '<button class="eye-btn" disabled>🎁 Mở hộp mắt mới<small>Cần 1 🧿 Linh Nhãn — ghép 5 Yêu Nhãn 5 hệ trong Hồ Lô › Nguyên liệu</small></button>';
   return '<div class="eye-head"><span class="eye-name">👀 Hộp mắt bí ẩn</span></div>'
     + btn
     + '<div class="eye-note">Mở hộp là bốc ngẫu nhiên một đôi mắt mới. Đôi mắt hiện tại sẽ mất, mắt mới có thể đẹp hơn hoặc xấu hơn — không bảo toàn.</div>';
@@ -70,11 +69,10 @@ function eyeRenderPanelInner(idx) {
 
 function eyeOpenBox(idx) {
   var c = GS.collection && GS.collection[idx];
-  var pt = eyeCheapestPill();
-  if (!c || !pt) return;
-  if (!confirm('Hiến 1 ' + lootQName('nhan', pt) + ' để mở hộp mắt mới cho ' + c.name + '?\n\nĐôi mắt hiện tại sẽ mất vĩnh viễn. Mắt mới hoàn toàn ngẫu nhiên và có thể xấu hơn — không bảo toàn, không hoàn lại.')) return;
-  if (!lootRemove('nhan', pt)) return;
-  c.eyes = eyeRoll(EYE_NHAN_BOOST[pt]);
+  if (!c || !eyeBoxCount()) return;
+  if (!confirm('Dùng 1 🧿 Linh Nhãn để mở hộp mắt mới cho ' + c.name + '?\n\nĐôi mắt hiện tại sẽ mất vĩnh viễn. Mắt mới hoàn toàn ngẫu nhiên và có thể xấu hơn — không bảo toàn, không hoàn lại.')) return;
+  eyeBoxAdd(-1);
+  c.eyes = eyeRoll(EYE_BOX_BOOST);
   saveState();
   /* ★ v1.82: hồi hộp ~1,6 giây (hộp rung, tim đập) rồi mới lộ mắt mới */
   var box = document.getElementById('eye-panel');

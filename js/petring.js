@@ -74,14 +74,14 @@ function squadToggle(idx) {
   if (at >= 0) {
     GS.squad.splice(at, 1);
     if (GS.squadSel >= GS.squad.length) GS.squadSel = Math.max(0, GS.squad.length - 1);
-    showToast('Đã gỡ ' + c.name + ' khỏi vòng ra trận (' + GS.squad.length + '/' + SQUAD_MAX + ')', 2500);
+    showToast('Đã gỡ ' + c.name + ' khỏi Linh thú trận pháp (' + GS.squad.length + '/' + SQUAD_MAX + ')', 2500);
   } else {
     if (GS.squad.length >= SQUAD_MAX) {
-      showToast('Vòng ra trận đã đủ ' + SQUAD_MAX + ' thú. Gỡ bớt một thú trước đã!', 3000);
+      showToast('Linh thú trận pháp đã đủ ' + SQUAD_MAX + ' thú. Gỡ bớt một thú trước đã!', 3000);
       return;
     }
     GS.squad.push(uid);
-    showToast('⚔️ Đã nạp ' + c.name + ' vào vòng ra trận (' + GS.squad.length + '/' + SQUAD_MAX + ')', 2500);
+    showToast('⚔️ Đã nạp ' + c.name + ' vào Linh thú trận pháp (' + GS.squad.length + '/' + SQUAD_MAX + ')', 2500);
   }
   saveState();
   var p = document.getElementById('squad-panel');
@@ -91,7 +91,7 @@ function squadToggle(idx) {
   petRingRender(true);
 }
 
-/* ★ v1.68: Dải 8 ô vòng ra trận trong màn Linh Thú (trên Ngũ Hành Bội).
+/* ★ v1.68: Dải 8 ô Linh thú trận pháp trong màn Linh Thú (trên Ngũ Hành Bội).
    Ô có thú: chạm ảnh để xem chi tiết, ✕ để gỡ. Gỡ bớt mới có chỗ nạp thú khác. */
 function squadStripInner() {
   squadEnsure();
@@ -103,15 +103,15 @@ function squadStripInner() {
     var e = typeof careGet === 'function' ? Math.round(careGet(c).energy) : 100;
     h += '<div class="sq-cell" style="--el:' + (el.color || '#fff') + '">'
       + '<button class="sq-ava" onclick="showCreatureDetail(' + idx + ')" title="' + c.name + '">' + renderCreatureArt(c, 44) + '</button>'
-      + '<button class="sq-x" onclick="squadToggle(' + idx + ')" title="Gỡ khỏi vòng">✕</button>'
+      + '<button class="sq-x" onclick="squadToggle(' + idx + ')" title="Gỡ khỏi trận pháp">✕</button>'
       + '<div class="sq-name">' + c.name + '</div>'
       + '<div class="sq-meta">' + el.icon + ' Lv.' + c.level + ' <span class="' + (e < petEnergyCost(c) ? 'low' : '') + '">⚡' + e + '</span></div>'
       + '</div>';
   }
-  var hint = n >= SQUAD_MAX ? 'Vòng đã đủ ' + SQUAD_MAX + ' thú. Chạm ✕ để gỡ bớt rồi mới nạp được thú khác.'
+  var hint = n >= SQUAD_MAX ? 'Trận pháp đã đủ ' + SQUAD_MAX + ' thú. Chạm ✕ để gỡ bớt rồi mới nạp được thú khác.'
     : !(GS.collection || []).length ? 'Chưa có linh thú. Ghép Ngũ Hành Bội bên dưới để gọi linh thú.'
     : 'Còn ' + (SQUAD_MAX - n) + ' chỗ trống. Chạm ➕ trên thẻ linh thú bên dưới để nạp.';
-  return '<div class="sq-head"><span>⚔️ Vòng ra trận</span><small>' + n + '/' + SQUAD_MAX + '</small></div>'
+  return '<div class="sq-head"><span>⚔️ Linh thú trận pháp</span><small>' + n + '/' + SQUAD_MAX + '</small></div>'
     + '<div class="sq-grid">' + h + '</div><div class="sq-hint">' + hint + '</div>';
 }
 
@@ -137,9 +137,9 @@ function squadPanelInner(idx) {
   squadEnsure();
   var inRing = squadIndexOf(c) >= 0, n = GS.squad.length;
   var full = !inRing && n >= SQUAD_MAX;
-  return '<div class="squad-head">⚔️ Vòng ra trận <span>' + n + '/' + SQUAD_MAX + '</span></div>'
+  return '<div class="squad-head">⚔️ Linh thú trận pháp <span>' + n + '/' + SQUAD_MAX + '</span></div>'
     + '<button class="squad-btn' + (inRing ? ' on' : '') + (full ? ' full' : '') + '" onclick="squadToggle(' + idx + ')">'
-    + (inRing ? '✅ Đang trong vòng — chạm để gỡ' : full ? 'Vòng đã đủ ' + SQUAD_MAX + ' thú' : '➕ Nạp vào vòng ra trận')
+    + (inRing ? '✅ Đang trong trận pháp — chạm để gỡ' : full ? 'Trận pháp đã đủ ' + SQUAD_MAX + ' thú' : '➕ Nạp vào Linh thú trận pháp')
     + '</button>'
     + '<div class="squad-note">Mỗi lần ra trận bắt yêu tốn ⚡' + SQUAD_ENERGY_COST + ' Thể lực. Thú khắc hệ yêu thú và cấp cao hơn thì dễ bắt hơn.</div>';
 }
@@ -228,7 +228,7 @@ function petRingInfo() {
   if (!info) return;
   var c = squadSelected();
   if (!c) {
-    info.innerHTML = (GS.collection || []).length ? 'Vòng ra trận trống — vào 🐾 Linh Thú để nạp linh thú'
+    info.innerHTML = (GS.collection || []).length ? 'Linh thú trận pháp trống — vào 🐾 Linh Thú để nạp linh thú'
       : 'Chưa có linh thú — vào 🐾 Linh Thú ghép Ngũ Hành Bội để gọi linh thú';
     return;
   }
@@ -363,7 +363,7 @@ function petRingLaunch() {
 
 /* Kiểm tra thú có ra trận được không; trả về lời nhắc nếu không */
 function squadCannotFight(c) {
-  if (!c) return (GS.collection || []).length ? 'Vòng ra trận trống! Vào 🐾 Linh Thú để nạp linh thú.' : 'Chưa có linh thú! Vào 🐾 Linh Thú ghép Ngũ Hành Bội để gọi linh thú.';
+  if (!c) return (GS.collection || []).length ? 'Linh thú trận pháp trống! Vào 🐾 Linh Thú để nạp linh thú.' : 'Chưa có linh thú! Vào 🐾 Linh Thú ghép Ngũ Hành Bội để gọi linh thú.';
   if (typeof careTrainMod === 'function' && careTrainMod(c).block) return '💤 ' + c.name + ' đang ngủ đông. Cho ăn uống rồi mới ra trận được!';
   if (typeof careGet === 'function' && careGet(c).energy < petEnergyCost(c)) return '😴 ' + c.name + ' mệt rồi (⚡ dưới ' + petEnergyCost(c) + '). Xoay vòng chọn thú khác!';
   return '';

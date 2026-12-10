@@ -172,8 +172,8 @@ function renderCreatureCard(creature, idx) {
   html += '<div class="coll-card-name">' + creature.name + '</div>';
   html += '<div class="coll-card-el" style="background:' + el.bg + '">' + el.icon + ' ' + el.name + '</div>';
   html += '<div class="coll-card-lvl">Lv.' + creature.level + '</div>';
-  if (typeof squadIndexOf === 'function' && squadIndexOf(creature) >= 0) html += '<div class="coll-card-squad" title="Trong vòng ra trận">⚔️</div>';
-  else if (typeof squadQuickAdd === 'function' && GS.squad && GS.squad.length < SQUAD_MAX) html += '<button class="coll-card-add" onclick="squadQuickAdd(event,' + idx + ')" title="Nạp vào vòng ra trận">➕</button>';
+  if (typeof squadIndexOf === 'function' && squadIndexOf(creature) >= 0) html += '<div class="coll-card-squad" title="Trong Linh thú trận pháp">⚔️</div>';
+  else if (typeof squadQuickAdd === 'function' && GS.squad && GS.squad.length < SQUAD_MAX) html += '<button class="coll-card-add" onclick="squadQuickAdd(event,' + idx + ')" title="Nạp vào Linh thú trận pháp">➕</button>';
   html += '</div>';
   return html;
 }
@@ -187,7 +187,8 @@ function renderCreatureDetail(creature, idx) {
   var realm = (typeof getRealm === 'function') ? getRealm(creature.level) : {icon:'🌀', name:'Luyện Khí'};
 
   /* Art */
-  var artHtml = '<div class="coll-detail-art" style="margin-bottom:12px">' + renderCreatureArt(creature, 180, typeof careMood === 'function' ? careMood(creature) : '') + '</div>';
+  var artHtml = '<div class="coll-detail-art" style="margin-bottom:12px"' + (typeof petPlayOpen === 'function' && idx !== undefined ? ' onclick="petPlayOpen(' + idx + ')" title="Chạm để chơi cùng linh thú"' : '') + '>' + renderCreatureArt(creature, 180, typeof careMood === 'function' ? careMood(creature) : '')
+    + (typeof petPlayOpen === 'function' && idx !== undefined ? '<span class="pp-open">⛶ Chơi</span>' : '') + '</div>';
 
   /* Stats */
   var statsHtml = '';

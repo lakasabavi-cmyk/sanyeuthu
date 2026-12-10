@@ -9,9 +9,19 @@
    - Đặt đủ 5 mảnh (bất kỳ) vào 5 lỗ rồi ghép → 1 linh thú ngẫu nhiên:
      · hệ nào chiếm nhiều mảnh thì linh thú dễ thuộc hệ đó;
      · đủ 5 hệ khác nhau thì dễ ra linh thú hiếm hơn.
-   - Linh thú mới thức tỉnh ở cấp 1, tự vào vòng ra trận nếu còn chỗ.
+   - Linh thú mới thức tỉnh ở cấp 1, tự vào Linh thú trận pháp nếu còn chỗ.
    Tỉ lệ cụ thể không hiển thị cho người chơi.
+   ★ v1.97: chuỗi giống Yêu Nhãn — 5 lỗ phải đủ 5 hệ KHÁC NHAU (= 1 Ngọc bội
+     Ngũ Hành), không được trùng hệ. Ngọc bội nguyên vẹn (GS.pendant, rơi rất
+     hiếm / quà tân thủ) chạm là gọi linh thú luôn. Thừa hệ nào thì đổi
+     2 mảnh hệ đó lấy 1 mảnh hệ khác.
    ============================================================ */
+var JADE_SWAP = 2;
+function jadePendants() { return GS.pendant || 0; }
+/* ★ v1.97b: ghép 5 mảnh 5 hệ → 1 💠 Ngọc bội (cất vào Hồ Lô › Bảo vật);
+   mở Ngọc bội (đặt tên) mới gọi linh thú. */
+function jadeCanSummon() { return jadePendants() > 0; }
+function jadeCanCraft() { return JADE_KEYS.every(function(k) { return jadeCount(k) > 0; }); }
 
 var JADE_KEYS = ['KIM', 'MOC', 'THUY', 'HOA', 'THO'];
 var JADE_DROP = {common: 0.3, rare: 0.5, legendary: 1};
@@ -24,11 +34,17 @@ var JADE = {sel: []};
 function jadeCount(el) { return (GS.jade && GS.jade[el]) || 0; }
 function jadeTotal() { return JADE_KEYS.reduce(function(n, k) { return n + jadeCount(k); }, 0); }
 
-/* Tặng 5 mảnh (1 mỗi hệ) cho tài khoản chưa có ngọc bội */
+/* Quà tân thủ (lần đăng nhập đầu, tài khoản chưa có ngọc bội):
+   ★ v1.97: 5 mảnh ngọc hệ ngẫu nhiên + 2 Ngọc bội nguyên vẹn (gọi ngay 2 linh thú)
+   + 3 🧿 Linh Nhãn để mở 3 hộp mắt. */
+var JADE_STARTER_PENDANTS = 2;
 function jadeEnsure() {
   if (!GS.user) return;
   if (!GS.jade) {
-    GS.jade = {KIM: 1, MOC: 1, THUY: 1, HOA: 1, THO: 1};
+    GS.jade = {KIM: 0, MOC: 0, THUY: 0, HOA: 0, THO: 0};
+    for (var s = 0; s < 5; s++) GS.jade[JADE_KEYS[Math.floor(Math.random() * 5)]]++;
+    GS.pendant = (GS.pendant || 0) + JADE_STARTER_PENDANTS;
+    GS.eyeBox = (GS.eyeBox || 0) + 3;
     GS._jadeIntro = true;
     saveState();
   }
@@ -71,11 +87,11 @@ function jadeDropOnCapture(creature, pet) {
   }
   var html = out.length ? '<br><span style="color:#9ff0c8;font-size:12px">Rơi ra: ' + out.join(', ') + '</span>' : '';
   if (Math.random() < R.pendant) {
-    JADE_KEYS.forEach(function(k) { jadeAdd(k, 1); });
+    GS.pendant = (GS.pendant || 0) + 1;
     GS.pendantDrops = (GS.pendantDrops || 0) + 1;
     if (typeof lootFxPush === 'function') lootFxPush('💠', '#ffd54f', true);
     if (typeof SFX !== 'undefined') SFX.play('reveal');
-    html += '<br><span style="color:#ffd54f;font-size:13px;font-weight:700">✨ RẤT HIẾM: 💠 Ngọc bội Ngũ Hành nguyên vẹn! (+1 mảnh mỗi hệ, đủ ghép 1 linh thú)</span>';
+    html += '<br><span style="color:#ffd54f;font-size:13px;font-weight:700">✨ RẤT HIẾM: 💠 Ngọc bội Ngũ Hành nguyên vẹn! (mở trong Hồ Lô › Bảo vật để gọi linh thú)</span>';
   }
   return html;
 }
@@ -87,27 +103,150 @@ function jadeAvail(el) {
 }
 
 function jadePick(el) {
+  if (JADE.swap) { jadeSwapFrom(el); return; }
+  if (JADE.loadPend) JADE.loadPend = false;
   if (JADE.sel.length >= 5) { showToast('5 lỗ ngọc bội đã đầy. Chạm vào một lỗ để gỡ mảnh.', 2500); return; }
+  if (JADE.sel.indexOf(el) >= 0) { showToast('Đã có mảnh ' + ELEMENTS[el].name + '. Ngọc bội cần đủ 5 hệ khác nhau — thừa thì ⇄ đổi hệ 2 lấy 1.', 2800); return; }
   if (jadeAvail(el) <= 0) { showToast('Hết mảnh ngọc ' + ELEMENTS[el].name + '. Phục yêu hệ ' + ELEMENTS[el].name + ' để có thêm!', 2800); return; }
   JADE.sel.push(el);
   jadeRefresh();
 }
 
 function jadeUnpick(i) {
-  JADE.sel.splice(i, 1);
+  if (JADE.loadPend) JADE.loadPend = false;
+  else JADE.sel.splice(i, 1);
   jadeRefresh();
 }
 
-/* Tự điền: ưu tiên đủ 5 hệ khác nhau, thiếu thì lấy hệ còn nhiều mảnh nhất */
-function jadeAutoFill() {
-  JADE.sel = [];
-  JADE_KEYS.forEach(function(k) { if (jadeCount(k) > 0 && JADE.sel.length < 5) JADE.sel.push(k); });
-  while (JADE.sel.length < 5) {
-    var best = null;
-    JADE_KEYS.forEach(function(k) { if (jadeAvail(k) > 0 && (!best || jadeAvail(k) > jadeAvail(best))) best = k; });
-    if (!best) break;
-    JADE.sel.push(best);
+/* ★ v1.97: nút giữa ngọc bội — "Nạp" tự nạp nguyên liệu, nạp xong thành "Ghép".
+   Ưu tiên 1 Ngọc bội nguyên vẹn; không có thì lấy 5 mảnh 5 hệ (giữ mảnh đã đặt). */
+function jadeLoaded() { return JADE.sel.length === 5; }
+function jadePendantTap() {
+  if (JADE.busy || JADE.loadPend) return;
+  if (JADE.swap) { JADE.swap = false; JADE.from = ''; }
+  if (jadeLoaded()) { jadeCraft(); return; }
+  var sel = JADE.sel.slice();
+  JADE_KEYS.forEach(function(k) { if (sel.indexOf(k) < 0 && jadeCount(k) > 0) sel.push(k); });
+  if (sel.length !== 5) {
+    var p = document.getElementById('jd-pendant');
+    if (p) { p.classList.remove('nope'); void p.offsetWidth; p.classList.add('nope'); }
+    var miss = JADE_KEYS.filter(function(k) { return jadeCount(k) <= 0; }).map(function(k) { return ELEMENTS[k].name; });
+    showToast('Thiếu nguyên liệu! Cần đủ 5 mảnh 5 hệ (thiếu mảnh ' + miss.join(', ') + '). Thừa hệ nào thì ⇄ đổi 2 lấy 1.', 3500);
+    if (typeof SFX !== 'undefined') SFX.play('fail');
+    jadeRefresh();
+    return;
   }
+  JADE.sel = sel;
+  if (typeof SFX !== 'undefined') SFX.play('chime', 2);
+  jadeRefresh();
+}
+
+/* Ghép 5 mảnh → 1 Ngọc bội: vòng xoay ngắn, lóe sáng, ngọc bội vào Bảo vật */
+function jadeCraft() {
+  if (JADE.busy || JADE.sel.length !== 5) return;
+  var dup = JADE.sel.some(function(k, i) { return JADE.sel.indexOf(k) !== i; });
+  if (dup || JADE.sel.some(function(k) { return jadeCount(k) < 1; })) { JADE.sel = []; jadeRefresh(); return; }
+  JADE.sel.forEach(function(k) { GS.jade[k]--; });
+  GS.pendant = jadePendants() + 1;
+  saveState();
+  JADE.busy = true;
+  var disc = document.getElementById('jd-disc');
+  if (disc) disc.classList.add('fusing');
+  if (typeof SFX !== 'undefined') SFX.play('suspense', 1.3);
+  setTimeout(function() {
+    var fl = document.createElement('div');
+    fl.className = 'jade-flash';
+    document.body.appendChild(fl);
+    setTimeout(function() { fl.remove(); }, 900);
+    if (disc) disc.classList.remove('fusing');
+    JADE.busy = false;
+    JADE.sel = [];
+    jadeRefresh();
+    if (typeof SFX !== 'undefined') SFX.play('reveal');
+    var fx = document.createElement('div');
+    fx.id = 'jade-fx';
+    fx.className = 'jade-fx reveal r-rare';
+    fx.innerHTML = '<div class="jfx-rays"></div><div class="jfx-reveal">'
+      + '<div class="jfx-art jfx-pend">' + jadePendantSvg() + '</div>'
+      + '<div class="jfx-title">Ngọc bội Ngũ Hành đã thành!</div>'
+      + '<div class="jfx-name">💠 +1 Ngọc bội</div>'
+      + '<div class="jfx-note">Đã cất vào Hồ Lô › Bảo vật (có ' + jadePendants() + '). Mở ngọc bội để gọi linh thú.</div>'
+      + '<button class="jfx-ok" id="jfx-open" onclick="jadeCraftDone(true)">Mở ngay</button>'
+      + '<button class="jfx-later" onclick="jadeCraftDone(false)">Để sau</button>'
+      + '</div>';
+    document.body.appendChild(fx);
+  }, 1300);
+}
+function jadeCraftDone(open) {
+  var fx = document.getElementById('jade-fx');
+  if (fx) fx.remove();
+  if (open) jadeOpenPendant();
+}
+
+/* ---------- Mở Ngọc bội: đặt tên → linh thú thức tỉnh ---------- */
+function jadeOpenPendant() {
+  if (JADE.busy) return;
+  if (jadePendants() <= 0) { showToast('Chưa có 💠 Ngọc bội. Ghép 5 mảnh ngọc 5 hệ trong Hồ Lô › Nguyên liệu ghép.', 3000); return; }
+  var old = document.getElementById('pn-modal');
+  if (old) old.remove();
+  var m = document.createElement('div');
+  m.id = 'pn-modal';
+  m.className = 'pn-modal';
+  m.innerHTML = '<div class="pn-box"><div class="pn-ico">' + jadePendantSvg() + '</div>'
+    + '<div class="pn-title">Mở 💠 Ngọc bội</div>'
+    + '<div class="pn-text">Linh thú sắp thức tỉnh! Đặt tên cho nó — để trống thì nhận tên ngẫu nhiên.</div>'
+    + '<input class="pn-input" id="pn-input" maxlength="16" placeholder="Tên linh thú (tùy chọn)" autocomplete="off">'
+    + '<div class="pn-btns"><button class="pn-cancel" onclick="jadeOpenCancel()">Để sau</button>'
+    + '<button class="pn-ok" id="pn-ok" onclick="jadeOpenConfirm()">Gọi linh thú</button></div></div>';
+  document.body.appendChild(m);
+  var inp = m.querySelector('#pn-input');
+  inp.addEventListener('keydown', function(e) { if (e.key === 'Enter') jadeOpenConfirm(); });
+  if (typeof SFX !== 'undefined') SFX.play('click');
+}
+function jadeOpenCancel() { var m = document.getElementById('pn-modal'); if (m) m.remove(); }
+function jadeOpenConfirm() {
+  var inp = document.getElementById('pn-input');
+  JADE.name = inp ? inp.value : '';
+  jadeOpenCancel();
+  if (jadePendants() <= 0 || JADE.busy) return;
+  JADE.fromPend = true;
+  JADE.sel = []; JADE.swap = false; JADE.from = '';
+  JADE.loadPend = true;
+  if (typeof showScreen === 'function') showScreen('screen-jade');
+  jadeRefresh();
+  setTimeout(jadeFuse, 350);
+}
+
+/* Tự điền: mỗi hệ 1 mảnh (nếu có) */
+function jadeAutoFill() {
+  JADE.swap = false; JADE.from = '';
+  JADE.sel = [];
+  JADE_KEYS.forEach(function(k) { if (jadeCount(k) > 0) JADE.sel.push(k); });
+  var miss = JADE_KEYS.filter(function(k) { return jadeCount(k) <= 0; });
+  if (miss.length) showToast('Còn thiếu mảnh ' + miss.map(function(k) { return ELEMENTS[k].name; }).join(', ') + ' — ⇄ đổi hệ 2 lấy 1 hoặc phục yêu hệ đó.', 3000);
+  jadeRefresh();
+}
+
+/* ---------- ★ v1.97: Đổi hệ mảnh ngọc 2 → 1 ---------- */
+function jadeSwapToggle() {
+  JADE.swap = !JADE.swap; JADE.from = '';
+  if (JADE.swap) { JADE.sel = []; JADE.loadPend = false; }
+  jadeRefresh();
+}
+function jadeSwapFrom(el) {
+  if (jadeCount(el) < JADE_SWAP) { showToast('Cần ít nhất ' + JADE_SWAP + ' mảnh ' + ELEMENTS[el].name + ' để đổi hệ.', 2400); JADE.from = ''; }
+  else JADE.from = JADE.from === el ? '' : el;
+  jadeRefresh();
+}
+function jadeSwapTo(to) {
+  var from = JADE.from;
+  if (!from || from === to || jadeCount(from) < JADE_SWAP) return;
+  jadeAdd(from, -JADE_SWAP);
+  jadeAdd(to, 1);
+  if (jadeCount(from) < JADE_SWAP) JADE.from = '';
+  saveState();
+  if (typeof SFX !== 'undefined') SFX.play('chime', 1);
+  showToast('⇄ Đổi ' + JADE_SWAP + ' mảnh ' + ELEMENTS[from].name + ' lấy 1 mảnh ' + ELEMENTS[to].name, 2400);
   jadeRefresh();
 }
 
@@ -136,8 +275,9 @@ function jadePendantSvg() {
 
 function jadePanelInner() {
   var holes = '';
+  var shown = JADE.loadPend && jadePendants() > 0 ? JADE_KEYS : JADE.sel;
   for (var i = 0; i < 5; i++) {
-    var k = JADE.sel[i];
+    var k = shown[i];
     if (k) {
       var e = ELEMENTS[k];
       holes += '<button class="jd-hole on" style="--jc:' + e.color + '" onclick="jadeUnpick(' + i + ')" title="Gỡ mảnh ' + e.name + '">' + e.icon + '</button>';
@@ -147,27 +287,36 @@ function jadePanelInner() {
   }
   var chips = JADE_KEYS.map(function(k) {
     var e = ELEMENTS[k], n = jadeAvail(k);
-    return '<button class="jd-chip' + (n <= 0 ? ' none' : '') + '" style="--jc:' + e.color + '" onclick="jadePick(\'' + k + '\')">'
+    var off = JADE.swap ? jadeCount(k) < JADE_SWAP : (n <= 0 || JADE.sel.indexOf(k) >= 0);
+    return '<button class="jd-chip' + (off ? ' none' : '') + (JADE.from === k ? ' sel' : '') + '" style="--jc:' + e.color + '" onclick="jadePick(\'' + k + '\')">'
       + '<span class="jd-gem">' + e.icon + '</span><span>' + e.name + '</span><b>×' + n + '</b></button>';
   }).join('');
-  var ready = JADE.sel.length === 5;
-  var distinct = ready && JADE_KEYS.every(function(k) { return JADE.sel.indexOf(k) >= 0; });
-  var hint = !jadeTotal() && !JADE.sel.length ? 'Chưa có mảnh ngọc. Phục yêu hoặc hoàn ngọc linh thú thừa để có mảnh.'
-    : ready ? (distinct ? '✨ Đủ ngũ hành — chạm ngọc bội để ghép. Linh khí hòa hợp, dễ gọi thú hiếm.' : 'Chạm ngọc bội để ghép. Hệ chiếm nhiều mảnh thì linh thú dễ thuộc hệ đó.')
-    : 'Chạm mảnh ngọc để đặt vào lỗ (' + JADE.sel.length + '/5).';
+  var pend = jadePendants();
+  var ready = jadeLoaded() || !!JADE.loadPend;
+  var hint = JADE.swap ? (JADE.from ? 'Chọn hệ muốn nhận: đổi ' + JADE_SWAP + ' mảnh ' + ELEMENTS[JADE.from].name + ' lấy 1 mảnh.' : 'Chạm hệ có từ ' + JADE_SWAP + ' mảnh trở lên để đổi sang hệ khác (' + JADE_SWAP + ' → 1).')
+    : JADE.loadPend ? '💠 Ngọc bội đang thức tỉnh linh thú…'
+    : ready ? '✨ Đã nạp đủ 5 mảnh 5 hệ — chạm <b>Ghép</b> để tạo 1 💠 Ngọc bội.'
+    : 'Chạm <b>Nạp</b> để tự nạp 5 mảnh 5 hệ, rồi <b>Ghép</b> thành 1 💠 Ngọc bội (cất vào Hồ Lô › Bảo vật). Có thể chạm từng mảnh để đặt tay.';
+  var swapRow = '';
+  if (JADE.swap && JADE.from) {
+    swapRow = '<div class="jd-swap-to">' + JADE_KEYS.filter(function(k) { return k !== JADE.from; }).map(function(k) {
+      var e = ELEMENTS[k];
+      return '<button class="loot-ex ok" style="--lc:' + e.color + '" onclick="jadeSwapTo(\'' + k + '\')"><b>' + e.icon + '</b><span>' + e.name + '</span></button>';
+    }).join('') + '</div>';
+  }
   var dust = GS.jadeDust || 0;
-  return '<div class="jd-head"><span>🪬 Ngũ Hành Bội</span><small>' + jadeTotal() + ' mảnh</small></div>'
+  return '<div class="jd-head"><span>🪬 Ngũ Hành Bội</span><small>' + jadeTotal() + ' mảnh · 💠 ' + pend + ' ngọc bội</small></div>'
     + '<div class="jd-disc' + (ready ? ' ready' : '') + '" id="jd-disc">'
     + '<div class="jd-aura"></div>'
     + '<div class="jd-holes" id="jd-holes">' + holes + '</div>'
-    + '<button class="jd-pendant" id="jd-pendant" onclick="jadeFuse()" title="' + (ready ? 'Chạm để ghép ngọc bội' : 'Đặt đủ 5 mảnh rồi chạm để ghép') + '">' + jadePendantSvg() + '</button>'
+    + '<button class="jd-pendant' + (ready ? ' go' : '') + '" id="jd-pendant" onclick="jadePendantTap()" title="' + (ready ? 'Chạm để ghép' : 'Chạm để nạp nguyên liệu') + '">' + jadePendantSvg() + '<span class="jd-label">' + (ready ? 'Ghép' : 'Nạp') + '</span></button>'
     + '<div class="jd-sparks" id="jd-sparks"></div>'
     + '</div>'
-    + '<input class="jd-name" id="jd-name" maxlength="16" placeholder="Đặt tên linh thú (để trống: tên ngẫu nhiên)" value="' + (JADE.name || '').replace(/"/g, '&quot;') + '" oninput="JADE.name=this.value">'
     + '<div class="jd-chips">' + chips + '</div>'
+    + swapRow
     + '<div class="jd-hint">' + hint + '</div>'
     + '<div class="jd-actions">'
-    + '<button class="jd-auto" onclick="jadeAutoFill()"' + (jadeTotal() < 5 ? ' disabled' : '') + '>Tự điền</button>'
+    + '<button class="jd-auto jd-swap' + (JADE.swap ? ' on' : '') + '" onclick="jadeSwapToggle()">⇄ Đổi hệ ' + JADE_SWAP + ':1</button>'
     + '<button class="jd-recycle" onclick="jadeRecycleOpen()">♻️ Hoàn ngọc' + (dust ? ' <small>' + dust + '/20</small>' : '') + '</button>'
     + '</div>';
 }
@@ -203,18 +352,19 @@ function jadeRoll(sel) {
 
 function jadeFuse() {
   if (JADE.busy) return;
-  if (JADE.sel.length !== 5) {
-    var p = document.getElementById('jd-pendant');
-    if (p) { p.classList.remove('nope'); void p.offsetWidth; p.classList.add('nope'); }
-    showToast(jadeTotal() < 5 && !JADE.sel.length ? 'Chưa đủ mảnh ngọc. Phục yêu hoặc ♻️ hoàn ngọc linh thú thừa.' : 'Đặt đủ 5 mảnh vào 5 lỗ rồi chạm ngọc bội để ghép.', 2600);
-    return;
+  var usePendant = !!JADE.loadPend && jadePendants() > 0;
+  JADE.loadPend = false;
+  if (!usePendant) { showToast('Chưa có 💠 Ngọc bội để mở.', 2400); jadeRefresh(); return; }
+  GS.pendant--;
+  var sel = JADE_KEYS.slice();
+  /* 5 lỗ sáng đủ ngũ hành cho hoạt cảnh (không đụng tới mảnh lẻ) */
+  var hs = document.querySelectorAll('#jd-holes .jd-hole');
+  for (var h = 0; h < hs.length && h < 5; h++) {
+    var e = ELEMENTS[sel[h]];
+    hs[h].className = 'jd-hole on';
+    hs[h].style.setProperty('--jc', e.color);
+    hs[h].textContent = e.icon;
   }
-  for (var i = 0; i < JADE_KEYS.length; i++) {
-    var k = JADE_KEYS[i], need = JADE.sel.filter(function(x) { return x === k; }).length;
-    if (jadeCount(k) < need) { JADE.sel = []; jadeRefresh(); return; }
-  }
-  var sel = JADE.sel.slice();
-  sel.forEach(function(k) { GS.jade[k]--; });
   var pet = jadeRoll(sel);
   var nick = (JADE.name || '').trim().slice(0, 16);
   pet.name = nick || jadeRandomName();
@@ -291,7 +441,7 @@ function jadeReveal(pet, inRing) {
     + '<div class="jfx-name">' + pet.name + '</div>'
     + '<div class="jfx-species">' + pet.emoji + ' ' + (pet.species || pet.name) + '</div>'
     + '<div class="jfx-tags"><span style="background:' + el.bg + '">' + el.icon + ' ' + el.name + '</span><span class="r-' + pet.rarity + '">' + rar + '</span><span>Lv.1</span></div>'
-    + '<div class="jfx-note">' + (inRing ? '⚔️ Đã vào vòng ra trận' : 'Vòng ra trận đã đủ 8 — gỡ bớt để nạp thú mới') + '</div>'
+    + '<div class="jfx-note">' + (inRing ? '⚔️ Đã vào Linh thú trận pháp' : 'Linh thú trận pháp đã đủ 8 — gỡ bớt để nạp thú mới') + '</div>'
     + '<button class="jfx-ok" onclick="jadeCloseFusion()">Nhận linh thú</button>'
     + '</div>';
   document.body.appendChild(fx);
@@ -306,13 +456,15 @@ function jadeCloseFusion() {
   jadeRefresh();
   if (typeof updateCollection === 'function') updateCollection();
   if (typeof petRingRender === 'function') petRingRender(true);
+  /* ★ v1.97b: mở từ Ngọc bội → về trang Linh Thú xem linh thú mới */
+  if (JADE.fromPend) { JADE.fromPend = false; if (typeof showScreen === 'function') showScreen('screen-collection'); }
 }
 
 /* ---------- ♻️ Hoàn ngọc: linh thú thừa → mảnh ngọc ----------
    Mỗi cấp linh thú = 1 điểm linh khí (thú cấp 2 = 2 thú cấp 1).
    Đủ 20 điểm → 1 mảnh ngọc; điểm lẻ được giữ cho lần sau.
    Mảnh nhận được thuộc hệ chiếm nhiều điểm nhất trong các thú đã chọn.
-   Thú đang trong vòng ra trận phải gỡ ra trước mới hoàn ngọc được. */
+   Thú đang trong Linh thú trận pháp phải gỡ ra trước mới hoàn ngọc được. */
 var JADE_RECYCLE_PTS = 20;
 var JADE_RC = {sel: {}};
 
@@ -373,9 +525,9 @@ function jadeRecycleRender() {
   ov.innerHTML = '<div class="tp-box jrc-box">'
     + '<button class="tp-x" onclick="jadeRecycleClose()">✕</button>'
     + '<div class="tp-title">♻️ Hoàn ngọc linh thú</div>'
-    + '<div class="tp-sub">Trả linh thú thừa về Ngũ Hành Bội. Mỗi cấp = 1 điểm linh khí; đủ ' + JADE_RECYCLE_PTS + ' điểm thành 1 mảnh ngọc (thú Lv.2 bằng 2 thú Lv.1). Mảnh thuộc hệ chiếm nhiều điểm nhất. Thú trong vòng ra trận không hiện ở đây.</div>'
+    + '<div class="tp-sub">Trả linh thú thừa về Ngũ Hành Bội. Mỗi cấp = 1 điểm linh khí; đủ ' + JADE_RECYCLE_PTS + ' điểm thành 1 mảnh ngọc (thú Lv.2 bằng 2 thú Lv.1). Mảnh thuộc hệ chiếm nhiều điểm nhất. Thú trong Linh thú trận pháp không hiện ở đây.</div>'
     + '<div class="jrc-bar"><div class="jrc-fill" style="width:' + Math.min(100, (k.total % JADE_RECYCLE_PTS) / JADE_RECYCLE_PTS * 100 + (k.frags ? 0 : 0)) + '%"></div><span>Linh khí ' + k.total + (k.frags ? ' → ' + k.frags + ' mảnh' : '/' + JADE_RECYCLE_PTS) + '</span></div>'
-    + (list.length ? '<div class="jrc-grid">' + cards + '</div>' : '<div class="jd-hint">Không có linh thú nào ngoài vòng ra trận.</div>')
+    + (list.length ? '<div class="jrc-grid">' + cards + '</div>' : '<div class="jd-hint">Không có linh thú nào ngoài Linh thú trận pháp.</div>')
     + '<div class="jd-hint">' + res + '</div>'
     + '<button class="tp-go" onclick="jadeRecycleDo()"' + (n ? '' : ' disabled') + '>♻️ Hoàn ngọc ' + n + ' linh thú</button>'
     + '</div>';
@@ -419,8 +571,8 @@ function jadeIntroToast() {
 function jadeIntroShow() {
   if (document.getElementById('story') || document.getElementById('tour')) { window._jadeIntroWait = true; return; }
   if (!(GS.collection || []).length) {
-    showToast('🪬 Sư phụ trao bạn Ngũ Hành Bội cùng 5 mảnh ngọc. Vào 🐾 Linh Thú để ghép ngọc gọi linh thú đầu tiên!', 6500);
+    showToast('🪬 Quà sư phụ: 2 💠 Ngọc bội (gọi ngay 2 linh thú), 5 mảnh ngọc và 3 🧿 Linh Nhãn. Mở Hồ Lô › Bảo vật, chạm Ngọc bội để gọi linh thú!', 7500);
   } else {
-    showToast('🪬 Sư phụ trao bạn Ngũ Hành Bội cùng 5 mảnh ngọc. Ghép trong 🐾 Linh Thú để gọi thêm linh thú!', 6000);
+    showToast('🪬 Quà sư phụ: 2 💠 Ngọc bội, 5 mảnh ngọc và 3 🧿 Linh Nhãn — xem trong Hồ Lô › Bảo vật.', 7000);
   }
 }

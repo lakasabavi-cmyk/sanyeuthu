@@ -40,8 +40,8 @@
       <button class="btn btn-primary" onclick="handleRegister()">Tạo tài khoản</button>
       <div class="toggle-text">Đã có tài khoản? <a onclick="toggleRegister()">Đăng nhập</a></div>
     </div>
-    <div class="login-version">v1.90</div>
-    <div class="dev-mark"><img src="img/dev-logo.png" alt="Logo nhà phát triển" width="22" height="22"></div>
+    <div class="login-version">v1.97</div>
+    <div class="dev-mark"><img src="img/dev-logo.png" alt="Logo LAF dev" width="22" height="22"><span>LAF dev</span></div>
   </div>
 </div>
 
@@ -94,7 +94,7 @@
     <button class="sn-btn" id="btn-logout" onclick="logoutOpen()" title="Đăng xuất"><span><svg class="logout-ico" viewBox="0 0 24 24" fill="none" stroke="#ffd700" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></span></button>
   </div>
 
-  <!-- ⚔️ Vòng bán cầu chọn thú cưng ra trận (tối đa 8). Vuốt ngang để xoay; thú ở đỉnh vòng ra trận -->
+  <!-- ⚔️ Vòng bán cầu chọn thú cưng ra trận (tối đa 8). Vuốt ngang để xoay; thú ở đỉnh Linh thú trận pháp -->
   <div class="ar-bottom">
     <div class="pet-ring" id="pet-ring">
       <div class="pr-info" id="pr-info"></div>
@@ -281,6 +281,12 @@
   <div class="coll-header">
     <div class="coll-title">🐾 Linh Thú</div>
     <div class="coll-count" id="coll-count">0 con</div>
+  </div>
+  <!-- ⚔️ 8 linh thú trong Linh thú trận pháp -->
+  <div class="squad-strip" id="squad-strip"></div>
+  <!-- ★ v1.97: danh sách linh thú hiện có -->
+  <div class="coll-list-head">
+    <div class="coll-list-title">📜 Linh thú hiện có</div>
     <div class="coll-filter">
       <button class="coll-fb active" onclick="filterCollection('all',this)">Tất cả</button>
       <button class="coll-fb" onclick="filterCollection('KIM',this)">⚔️</button>
@@ -290,11 +296,18 @@
       <button class="coll-fb" onclick="filterCollection('THO',this)">🏔️</button>
     </div>
   </div>
-  <!-- ⚔️ 8 linh thú trong vòng ra trận -->
-  <div class="squad-strip" id="squad-strip"></div>
-  <!-- 🪬 Ngũ Hành Bội: ghép 5 mảnh ngọc gọi linh thú -->
-  <div class="jade-panel" id="jade-panel"></div>
   <div class="coll-grid" id="coll-grid"></div>
+</div>
+
+<!-- ==================== ★ v1.97: NGŨ HÀNH BỘI (trang ghép riêng) ==================== -->
+<div id="screen-jade" class="screen">
+  <button class="btn-back" onclick="showScreen('screen-pills')">←</button>
+  <div class="coll-header">
+    <div class="coll-title">🪬 Ngũ Hành Bội</div>
+    <div class="coll-count">Ghép 5 mảnh ngọc 5 hệ → 1 💠 Ngọc bội</div>
+  </div>
+  <!-- 🪬 Ngũ Hành Bội: nạp nguyên liệu rồi ghép gọi linh thú -->
+  <div class="jade-panel" id="jade-panel"></div>
 </div>
 
 <!-- ==================== PILLS BAG ==================== -->
@@ -324,6 +337,7 @@
 <script src="js/capture.js"></script>
 <script src="js/alchemy.js"></script>
 <script src="js/loot.js"></script>
+<script src="js/holo.js"></script>
 <script src="js/gameflow.js"></script>
 <script src="js/bagua.js"></script>
 <script src="js/creature-art.js"></script>
@@ -335,6 +349,7 @@
 <script src="js/yeu-3d.js"></script>
 <script src="js/eyebox.js"></script>
 <script src="js/care.js"></script>
+<script src="js/petplay.js"></script>
 <script src="js/jade.js"></script>
 <script src="js/tranphap.js"></script>
 <script src="js/petring.js"></script>

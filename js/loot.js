@@ -11,6 +11,10 @@
    ★ v1.75: Yêu Nhãn cực hiếm — đổi 50 Yêu Đan = 1 Yêu Nhãn cùng phẩm, nên
      tỉ lệ rơi theo đúng tỉ giá: số Yêu Đan mỗi lần phong ấn / 50
      (2%, huyền thoại 4%). Người chơi phải chọn giữa khỏe (thắp hào) và đẹp (đổi mắt).
+   ★ v1.97: Yêu Nhãn đổi từ 5 phẩm sang 5 HỆ (Kim Mộc Thủy Hỏa Thổ), rơi theo
+     hệ của yêu bị phong ấn. Đủ 5 Yêu Nhãn 5 hệ → ghép 1 📦 Hộp Yêu Nhãn; mở
+     hộp mắt cần 1 Hộp. Đổi hệ: 3 Yêu Nhãn hệ này → 1 Yêu Nhãn hệ khác.
+     Yêu Nhãn phẩm cũ (mỗi viên vốn mở được 1 hộp mắt) quy đổi thành 1 Hộp.
    ============================================================ */
 
 var LOOT_Q = [
@@ -33,7 +37,8 @@ var LOOT_TABLE = [
   [15, {1: 45, 2: 45, 3: 10}],
   [0,  {1: 85, 2: 15}]
 ];
-var LOOT_NHAN_PRICE = 50;   /* 50 Yêu Đan = 1 Yêu Nhãn cùng phẩm */
+var LOOT_NHAN_PRICE = 50;   /* 50 Yêu Đan = 1 Yêu Nhãn (hệ ngẫu nhiên) */
+var NHAN_DROP = 0.05;       /* ★ v1.97: 5% mỗi lần phong ấn, yêu huyền thoại 10% */
 var LOOT_MISS_RATE = 0.3;
 
 function lootQName(type, q) { return LOOT_TYPES[type].name + ' ' + LOOT_Q[q].name; }
@@ -62,18 +67,75 @@ function lootLowest(type, minQ) {
   return 0;
 }
 
-/* Chuyển đan dược cũ sang Yêu Đan + tặng 2 Yêu Nhãn Phàm (một lần) */
+/* ---------- ★ v1.97: Yêu Nhãn theo hệ & Hộp Yêu Nhãn ---------- */
+var NHAN_KEYS = ['KIM', 'MOC', 'THUY', 'HOA', 'THO'];
+var NHAN_SWAP = 3;            /* 3 Yêu Nhãn hệ này → 1 Yêu Nhãn hệ khác */
+var NHAN_BOX = '🧿';   /* ★ v1.97b: Hộp Yêu Nhãn đổi tên thành Linh Nhãn */
+function nhanCount(el) { return (GS.nhanEl && GS.nhanEl[el]) || 0; }
+function nhanTotal() { return NHAN_KEYS.reduce(function(n, k) { return n + nhanCount(k); }, 0); }
+function nhanAdd(el, n) {
+  if (!GS.nhanEl) GS.nhanEl = {};
+  GS.nhanEl[el] = Math.max(0, (GS.nhanEl[el] || 0) + (n || 1));
+}
+function eyeBoxCount() { return GS.eyeBox || 0; }
+function eyeBoxAdd(n) { GS.eyeBox = Math.max(0, (GS.eyeBox || 0) + n); }
+function nhanCanFuse() { return NHAN_KEYS.every(function(k) { return nhanCount(k) > 0; }); }
+function nhanName(el) { return 'Yêu Nhãn ' + ((ELEMENTS[el] && ELEMENTS[el].name) || el); }
+function nhanTag(el) {
+  var E = ELEMENTS[el] || {};
+  return '<span style="color:' + (E.color || '#fff') + '">👁️ ' + nhanName(el) + '</span>';
+}
+
+/* Chuyển đan dược cũ sang Yêu Đan (một lần); Yêu Nhãn phẩm cũ → Hộp Yêu Nhãn */
 function lootEnsure() {
-  if (!GS.user || GS.lootV) return;
-  var map = [0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 5];
-  for (var t in (GS.pills || {})) {
-    var n = GS.pills[t];
-    if (n > 0) lootAdd('dan', map[Math.max(1, Math.min(11, +t))], n);
+  if (!GS.user) return;
+  if (typeof holoTestFill === 'function') holoTestFill();
+  if (!GS.lootV) {
+    var map = [0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 5];
+    var oldAcc = !!GS.pills;
+    for (var t in (GS.pills || {})) {
+      var n = GS.pills[t];
+      if (n > 0) lootAdd('dan', map[Math.max(1, Math.min(11, +t))], n);
+    }
+    delete GS.pills;
+    if (oldAcc) lootAdd('nhan', 1, 2);   /* quà đền bù cũ cho tài khoản dùng đan dược */
+    GS.lootV = 1;
+    saveState();
   }
-  delete GS.pills;
-  lootAdd('nhan', 1, 2);
-  GS.lootV = 1;
+  if (GS.loot && GS.loot.nhan) {
+    var boxes = lootTotal('nhan');
+    delete GS.loot.nhan;
+    if (boxes) eyeBoxAdd(boxes);
+    saveState();
+  }
+}
+
+function nhanFuse() {
+  if (!nhanCanFuse()) { showToast('Cần đủ 5 Yêu Nhãn của 5 hệ: Kim, Mộc, Thủy, Hỏa, Thổ.', 2800); return; }
+  NHAN_KEYS.forEach(function(k) { nhanAdd(k, -1); });
+  eyeBoxAdd(1);
   saveState();
+  if (typeof SFX !== 'undefined') SFX.play('reveal');
+  showToast(NHAN_BOX + ' Ngũ hành hội tụ — ghép được 1 Linh Nhãn! (có ' + eyeBoxCount() + ')', 3000);
+  updatePillBag();
+}
+
+var LOOT_NX = {from: ''};
+function nhanPickFrom(el) {
+  if (nhanCount(el) < NHAN_SWAP) { showToast('Cần ít nhất ' + NHAN_SWAP + ' ' + nhanName(el) + ' để đổi hệ.', 2400); LOOT_NX.from = ''; }
+  else LOOT_NX.from = LOOT_NX.from === el ? '' : el;
+  updatePillBag();
+}
+function nhanSwap(to) {
+  var from = LOOT_NX.from;
+  if (!from || from === to || nhanCount(from) < NHAN_SWAP) return;
+  nhanAdd(from, -NHAN_SWAP);
+  nhanAdd(to, 1);
+  if (nhanCount(from) < NHAN_SWAP) LOOT_NX.from = '';
+  saveState();
+  if (typeof SFX !== 'undefined') SFX.play('chime', 1);
+  showToast('⇄ Đổi ' + NHAN_SWAP + ' ' + nhanName(from) + ' lấy 1 ' + nhanName(to), 2400);
+  updatePillBag();
 }
 
 /* ---------- Rơi đồ ---------- */
@@ -104,12 +166,19 @@ function lootOnCapture(c) {
   var got = [];
   var nd = c.rarity === 'legendary' ? 2 : 1;
   for (var i = 0; i < nd; i++) got.push(['dan', lootRollQ(c)]);
-  if (Math.random() < nd / LOOT_NHAN_PRICE) got.push(['nhan', lootRollQ(c)]);
   got.forEach(function(g) {
     lootAdd(g[0], g[1], 1);
     lootFxPush(LOOT_TYPES[g[0]].icon, LOOT_Q[g[1]].color, g[1] >= 5);
   });
-  return '<br><span style="font-size:12px">Yêu vật: ' + got.map(function(g) { return lootTag(g[0], g[1]); }).join(', ') + '</span>';
+  var tags = got.map(function(g) { return lootTag(g[0], g[1]); });
+  /* ★ v1.97: Yêu Nhãn cực hiếm, mang hệ của yêu bị phong ấn */
+  if (Math.random() < NHAN_DROP * nd) {
+    var nel = NHAN_KEYS.indexOf(c.element) >= 0 ? c.element : NHAN_KEYS[Math.floor(Math.random() * 5)];
+    nhanAdd(nel, 1);
+    lootFxPush('👁️', (ELEMENTS[nel] || {}).color, true);
+    tags.push(nhanTag(nel));
+  }
+  return '<br><span style="font-size:12px">Yêu vật: ' + tags.join(', ') + '</span>';
 }
 
 /* Đánh hụt: mảnh vụn yêu khí */
@@ -187,24 +256,59 @@ function lootFly(el, cb) {
 }
 
 /* ---------- Đổi Yêu Đan → Yêu Nhãn ---------- */
-function lootExchange(q) {
-  if (lootCount('dan', q) < LOOT_NHAN_PRICE) {
-    showToast('Cần ' + LOOT_NHAN_PRICE + ' ' + lootQName('dan', q) + ' (đang có ' + lootCount('dan', q) + ')', 2600);
+/* ★ v1.97: 50 Yêu Đan (lấy phẩm thấp trước) → 1 Yêu Nhãn hệ ngẫu nhiên */
+function lootExchange() {
+  var have = lootTotal('dan');
+  if (have < LOOT_NHAN_PRICE) {
+    showToast('Cần ' + LOOT_NHAN_PRICE + ' Yêu Đan (đang có ' + have + ')', 2600);
     return;
   }
-  if (!confirm('Đổi ' + LOOT_NHAN_PRICE + ' ' + lootQName('dan', q) + ' lấy 1 ' + lootQName('nhan', q) + '?\n\n'
+  if (!confirm('Đổi ' + LOOT_NHAN_PRICE + ' Yêu Đan (lấy phẩm thấp trước) lấy 1 Yêu Nhãn hệ ngẫu nhiên?\n\n'
     + LOOT_NHAN_PRICE + ' Yêu Đan đủ thắp ' + LOOT_NHAN_PRICE + ' hào trận pháp (khoảng ' + LOOT_NHAN_PRICE + ' cấp cho linh thú). Khỏe hay đẹp — chọn kỹ nhé!')) return;
-  GS.loot.dan[q] -= LOOT_NHAN_PRICE;
-  if (GS.loot.dan[q] <= 0) delete GS.loot.dan[q];
-  lootAdd('nhan', q, 1);
+  var left = LOOT_NHAN_PRICE;
+  for (var q = 1; q <= 5 && left > 0; q++) {
+    var take = Math.min(left, lootCount('dan', q));
+    if (take) { GS.loot.dan[q] -= take; if (GS.loot.dan[q] <= 0) delete GS.loot.dan[q]; left -= take; }
+  }
+  var el = NHAN_KEYS[Math.floor(Math.random() * NHAN_KEYS.length)];
+  nhanAdd(el, 1);
   saveState();
-  showToast('👁️ Đã đổi được 1 ' + lootQName('nhan', q) + '!', 3000);
+  showToast('👁️ Đã đổi được 1 ' + nhanName(el) + '!', 3000);
   updatePillBag();
 }
 
 /* ---------- Túi Hồ Lô Bảo Vật ---------- */
+function renderNhanGroup() {
+  var cells = '';
+  NHAN_KEYS.forEach(function(k) {
+    var E = ELEMENTS[k], n = nhanCount(k);
+    cells += '<button class="loot-cell nhan-cell' + (n ? '' : ' none') + (LOOT_NX.from === k ? ' sel' : '') + '" style="--lc:' + E.color + '" onclick="nhanPickFrom(\'' + k + '\')">'
+      + '<div class="loot-ico">👁️</div><div class="loot-q">' + E.icon + ' ' + E.name + '</div><div class="loot-n">×' + n + '</div></button>';
+  });
+  var ok = nhanCanFuse();
+  var html = '<div class="loot-group"><div class="loot-head">👁️ Yêu Nhãn <small>Cực hiếm — rơi theo hệ của yêu</small></div>'
+    + '<div class="loot-row">' + cells + '</div>'
+    + '<button class="nhan-fuse' + (ok ? ' ok' : '') + '" onclick="nhanFuse()">' + NHAN_BOX + ' Ghép 5 Yêu Nhãn 5 hệ → 1 Linh Nhãn'
+    + '<small>Đang có ' + eyeBoxCount() + ' hộp · dùng để mở hộp mắt linh thú</small></button>';
+  if (LOOT_NX.from) {
+    var F = ELEMENTS[LOOT_NX.from];
+    html += '<div class="loot-ex-head">⇄ Đổi ' + NHAN_SWAP + ' Yêu Nhãn ' + F.icon + ' ' + F.name + ' lấy 1 Yêu Nhãn hệ:</div><div class="loot-row nhan-to">';
+    NHAN_KEYS.forEach(function(k) {
+      if (k === LOOT_NX.from) return;
+      var E = ELEMENTS[k];
+      html += '<button class="loot-ex ok" style="--lc:' + E.color + '" onclick="nhanSwap(\'' + k + '\')"><b>' + E.icon + '</b><span>' + E.name + '</span></button>';
+    });
+    html += '</div>';
+  } else {
+    html += '<div class="loot-ex-head nhan-hint">⇄ Chạm một hệ có từ ' + NHAN_SWAP + ' Yêu Nhãn để đổi sang hệ khác (' + NHAN_SWAP + ' → 1)</div>';
+  }
+  var dan = lootTotal('dan'), dok = dan >= LOOT_NHAN_PRICE;
+  html += '<button class="nhan-fuse dan' + (dok ? ' ok' : '') + '" onclick="lootExchange()">🔮 Đổi ' + LOOT_NHAN_PRICE + ' Yêu Đan → 1 Yêu Nhãn hệ ngẫu nhiên<small>' + Math.min(dan, 9999) + '/' + LOOT_NHAN_PRICE + ' · lấy phẩm thấp trước</small></button>';
+  return html + '</div>';
+}
+
 function renderLootInventory() {
-  return ['dan', 'nhan'].map(function(type) {
+  return ['dan'].map(function(type) {
     var T = LOOT_TYPES[type], cells = '';
     for (var q = 1; q <= 5; q++) {
       var n = lootCount(type, q), Q = LOOT_Q[q];
@@ -214,25 +318,18 @@ function renderLootInventory() {
         + '<div class="loot-n">×' + n + '</div></div>';
     }
     var ex = '';
-    if (type === 'nhan') {
-      ex = '<div class="loot-ex-head">⇄ Đổi ' + LOOT_NHAN_PRICE + ' Yêu Đan → 1 Yêu Nhãn cùng phẩm</div><div class="loot-row">';
-      for (var e = 1; e <= 5; e++) {
-        var have = lootCount('dan', e), ok = have >= LOOT_NHAN_PRICE;
-        ex += '<button class="loot-ex' + (ok ? ' ok' : '') + '" style="--lc:' + LOOT_Q[e].color + '" onclick="lootExchange(' + e + ')">'
-          + '<b>' + LOOT_Q[e].name + '</b><span>' + Math.min(have, 999) + '/' + LOOT_NHAN_PRICE + '</span></button>';
-      }
-      ex += '</div>';
-    }
     return '<div class="loot-group"><div class="loot-head">' + T.icon + ' ' + T.name + ' <small>' + T.use + '</small></div>'
       + '<div class="loot-row">' + cells + '</div>' + ex + '</div>';
-  }).join('')
-    + '<div class="loot-tip">Phong ấn yêu thú để yêu vật văng ra — chạm để nhặt. Yêu càng mạnh (cấp cao, hiếm, huyền thoại) thì yêu vật càng có phẩm cao. Yêu Nhãn cực hiếm — muốn linh thú đẹp thì phải bớt Yêu Đan để mạnh.</div>';
+  }).join('') + renderNhanGroup()
+    + '<div class="loot-tip">Phong ấn yêu thú để yêu vật văng ra — chạm để nhặt. Yêu càng mạnh (cấp cao, hiếm, huyền thoại) thì yêu vật càng có phẩm cao. Yêu Nhãn cực hiếm, mang hệ của yêu bị phong ấn — gom đủ 5 hệ để ghép Hộp Yêu Nhãn đổi mắt cho linh thú.</div>';
 }
 
 function updatePillBag() {
   lootEnsure();
   var cnt = document.getElementById('pill-count');
-  if (cnt) cnt.textContent = lootTotal('dan') + ' Yêu Đan · ' + lootTotal('nhan') + ' Yêu Nhãn';
+  if (cnt) cnt.textContent = lootTotal('dan') + ' Yêu Đan · ' + nhanTotal() + ' Yêu Nhãn · ' + eyeBoxCount() + ' Linh Nhãn · ' + (GS.pendant || 0) + ' Ngọc bội';
+  /* ★ v1.97b: Hồ Lô dạng lưới 4 tab (holo.js) */
+  if (typeof holoRender === 'function') { holoRender(); return; }
   var wrap = document.getElementById('pill-bag-wrap');
   if (wrap) wrap.innerHTML = renderLootInventory();
 }

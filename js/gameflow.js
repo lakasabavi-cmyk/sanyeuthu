@@ -470,7 +470,7 @@ function spawnCreatureItem(existingCreature) {
   _guideHeading = _lockedHeading;
   _lockedPitch = randomItemPitch();
 
-  /* ★ Vòng ra trận hiện khắc chế + tỉ lệ của thú đang chọn ★ */
+  /* ★ Linh thú trận pháp hiện khắc chế + tỉ lệ của thú đang chọn ★ */
   if (typeof petRingInfo === 'function') petRingInfo();
 }
 
@@ -478,8 +478,68 @@ function spawnCreatureItem(existingCreature) {
    ★★★ ORIENTATION TRACKING — Quay camera → hiện/ẩn item ★★★
    ★ Item ở locked heading, mũi tên hướng quay về
    ================================================================ */
+/* ================================================================
+   ★ v1.97: YÊU NHẢY — khi đã thấy yêu, cứ 3 giây yêu nhảy sang chỗ mới,
+   người chơi phải xoay theo để khóa lại vào vòng lưỡng nghi.
+   Yêu càng hiếm nhảy càng xa. Không nhảy khi đang chiến đấu, khi chơi ở
+   chế độ màn hình (không xoay được máy) hoặc khi cảm biến chưa chạy.
+   ================================================================ */
+var YEU_HOP_MS = 3000;
+var YEU_HOP_STEP = {common:[14, 20], rare:[18, 26], legendary:[24, 34]};
+var _yeuHop = {timer:0, next:0, anim:0, hinted:false};
+
+function yeuHopStop() {
+  clearInterval(_yeuHop.timer); _yeuHop.timer = 0;
+  cancelAnimationFrame(_yeuHop.anim); _yeuHop.anim = 0;
+  _yeuHop.next = 0;
+}
+
+function yeuHopStart() {
+  yeuHopStop();
+  _yeuHop.timer = setInterval(yeuHopTick, 200);
+}
+
+function yeuHopTick() {
+  if (_state !== 'scanning' || _findType !== 'creature' || displayModeActive === 'screen') return;
+  if (typeof _battling !== 'undefined' && _battling) { _yeuHop.next = 0; return; }
+  if (!_orientationLastSeenAt || Date.now() - _orientationLastSeenAt > 3000) return;
+  var now = Date.now();
+  /* Đồng hồ 3 giây chỉ chạy khi yêu đang trong khung hình */
+  if (!creatureOnScreen) return;
+  if (!_yeuHop.next) {
+    _yeuHop.next = now + YEU_HOP_MS;
+    if (!_yeuHop.hinted) { _yeuHop.hinted = true; showToast('⚡ Yêu thú nhảy liên tục — xoay theo để khóa rồi bắt nhanh!', 3500); }
+    return;
+  }
+  if (now >= _yeuHop.next) { yeuHopJump(); _yeuHop.next = now + YEU_HOP_MS; }
+}
+
+function yeuHopJump() {
+  var c = GS.currentTarget || {};
+  var st = YEU_HOP_STEP[c.rarity] || YEU_HOP_STEP.common;
+  var dh = (st[0] + Math.random() * (st[1] - st[0])) * (Math.random() < 0.5 ? -1 : 1);
+  var m = CONFIG.MAX_ITEM_PITCH;
+  var dp = (Math.random() * 2 - 1) * 8;
+  if (_lockedPitch + dp > m || _lockedPitch + dp < -m) dp = -dp;
+  var h0 = _lockedHeading, p0 = _lockedPitch, t0 = performance.now(), dur = 420;
+  var art = document.querySelector('#ar-creature .ac-art');
+  if (art) { art.classList.remove('yeu-hop'); void art.offsetWidth; art.classList.add('yeu-hop'); }
+  if (typeof SFX !== 'undefined') SFX.play('click');
+  cancelAnimationFrame(_yeuHop.anim);
+  (function step() {
+    var k = Math.min(1, (performance.now() - t0) / dur);
+    var e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    _lockedHeading = (h0 + dh * e + 360) % 360;
+    _lockedPitch = p0 + dp * e;
+    if (_orientFn && _state === 'scanning') _orientFn();
+    if (k < 1) _yeuHop.anim = requestAnimationFrame(step);
+    else { _yeuHop.anim = 0; _guideHeading = _lockedHeading; }
+  })();
+}
+
 function startOrientationTracking() {
   stopOrientationTracking();
+  yeuHopStart();
   var pitchOrigin = _globalPitch;
 
   /* ★ Item starts hidden until its compass bearing enters the camera view ★ */
@@ -648,6 +708,7 @@ function removeRotationGuide() {
    ================================================================ */
 function cleanupAfterResult() {
   _state = 'idle';
+  yeuHopStop();
   clearTimeout(_detectTimer); _detectTimer = null;
   setSearchSpinning(false); stopOrientationTracking(); stopSearchRing();
   removeSearchOverlay(); removeRotationGuide(); removeItemFromAR();

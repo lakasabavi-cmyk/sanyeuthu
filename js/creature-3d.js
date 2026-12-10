@@ -85,6 +85,7 @@ function getSharedRenderer() {
     canvas.addEventListener('webglcontextlost', function(e) {
       e.preventDefault();
       C3D.failed = true;
+      document.documentElement.classList.add('c3d-off');
       creature3DInstances.forEach(function(inst, stage) { stage.classList.remove('is-ready'); });
     });
     C3D.renderer = renderer;
@@ -93,6 +94,7 @@ function getSharedRenderer() {
     return renderer;
   } catch (e) {
     C3D.failed = true;
+    document.documentElement.classList.add('c3d-off');
     console.warn('WebGL không khả dụng; dùng hình SVG.', e);
     return null;
   }
@@ -1566,14 +1568,17 @@ function mountCreature3D(stage) {
       w:0, h:0, lastRender:0, lastTime:0,
       lookX:0, lookY:0, hop:null, nextHop:performance.now() / 1000 + 2 + Math.random() * 5,
       nextBlink:performance.now() / 1000 + 1 + Math.random() * 3, blinkStart:-10,
-      happyUntil:0, burstUntil:0, seed:Math.random() * 10
+      happyUntil:0, burstUntil:0, seed:Math.random() * 10,
+      userYaw:0, spinVel:0, dragging:false, danceUntil:0, petting:false
     };
-    instance.onTap = function() {
+    instance.poke = function() {
       var t = performance.now() / 1000;
       startHop(instance, t, true);
       instance.happyUntil = t + 0.9;
       instance.burstUntil = t + 1.4;
     };
+    /* ★ v1.97: khung "chơi cùng linh thú" (data-play) tự xử lý chạm/kéo */
+    instance.onTap = function() { if (!stage.hasAttribute('data-play')) instance.poke(); };
     stage.addEventListener('pointerdown', instance.onTap, {passive:true});
     creature3DInstances.set(stage, instance);
     renderInstance(instance, performance.now());
@@ -1630,13 +1635,24 @@ function updateInstance(inst, now) {
   inst.lookX += (tx - inst.lookX) * k;
   inst.lookY += (ty - inst.lookY) * k;
 
+  /* ★ v1.97: xoay theo tay kéo, buông ra thì trôi chậm dần */
+  if (!inst.dragging && inst.spinVel) {
+    inst.userYaw += inst.spinVel * dt;
+    inst.spinVel *= Math.pow(0.05, dt);
+    if (Math.abs(inst.spinVel) < 0.02) inst.spinVel = 0;
+  }
+  if (inst.petting) { inst.happyUntil = t + 0.25; inst.burstUntil = t + 0.3; }
+  var dancing = t < inst.danceUntil;
+
   if (reduced) {
     m.root.position.y = m.baseY;
-    m.root.rotation.y = m.baseYaw;
+    m.root.rotation.y = m.baseYaw + inst.userYaw;
     m.root.scale.set(1, 1, 1);
   } else {
     var breathe = sleepy ? Math.sin(t * 1.1 + inst.seed) * 2.2 : Math.sin(t * 2.2 + inst.seed);
-    var hopY = 0, squash = 1, yaw = m.baseYaw + inst.lookX * 0.3 + Math.sin(t * 0.5 + inst.seed) * 0.08;
+    var hopY = 0, squash = 1, yaw = m.baseYaw + inst.userYaw + inst.lookX * 0.3 + Math.sin(t * 0.5 + inst.seed) * 0.08;
+    if (dancing && !inst.hop) startHop(inst, t, false);
+    if (inst.petting && !inst.hop) squash = 1 - 0.06 * (0.5 + 0.5 * Math.sin(t * 7));
     if (inst.hop) {
       var p = (t - inst.hop.start) / inst.hop.dur;
       if (p >= 1) inst.hop = null;
@@ -1652,7 +1668,8 @@ function updateInstance(inst, now) {
       inst.nextHop = t + (happy ? 1.6 + Math.random() * 2.5 : 5 + Math.random() * 7);
     }
     m.root.position.y = m.baseY + hopY + breathe * 0.012 + (m.float ? Math.sin(t * 1.6 + inst.seed) * 0.06 : 0);
-    m.root.rotation.y = yaw;
+    m.root.rotation.y = yaw + (dancing ? Math.sin(t * 6) * 0.5 : 0);
+    m.root.rotation.z = dancing ? Math.sin(t * 9) * 0.16 : inst.petting ? Math.sin(t * 4) * 0.05 : 0;
     var sy = squash * (1 + breathe * 0.012);
     var sxz = 1 / Math.sqrt(squash);
     m.root.scale.set(sxz, sy, sxz);
@@ -1832,7 +1849,7 @@ function animateCreatures3D(now) {
     var style = inst.stage.closest('.ar-item');
     if (style && style.style.visibility === 'hidden') return;
     /* Khung nhỏ (thẻ bộ sưu tập, avatar) vẽ 30 khung/giây cho nhẹ máy */
-    /* ★ v1.83: avatar trong vòng ra trận ở màn gương chỉ cần ~12 khung/giây (tiết kiệm pin) */
+    /* ★ v1.83: avatar trong Linh thú trận pháp ở màn gương chỉ cần ~12 khung/giây (tiết kiệm pin) */
     var minGap = rect.width < 100 ? (inst.stage.closest('#screen-ar') ? 80 : 32) : 0;
     if (now - inst.lastRender < minGap) return;
     renderInstance(inst, now);

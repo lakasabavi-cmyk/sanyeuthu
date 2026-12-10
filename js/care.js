@@ -122,11 +122,12 @@ function careDailyGift() {
 function careFind(idx) { return GS.collection && GS.collection[idx]; }
 
 function careReact(icon, big) {
-  var stage = document.querySelector('#coll-detail .creature-3d-stage');
-  var host = document.querySelector('#coll-detail .coll-detail-art');
+  var root = document.getElementById('pet-play') ? '#pet-play' : '#coll-detail';
+  var stage = document.querySelector(root + ' .creature-3d-stage');
+  var host = document.querySelector(root + (root === '#pet-play' ? ' .pp-art' : ' .coll-detail-art'));
   if (stage && typeof creature3DInstances !== 'undefined') {
     var inst = creature3DInstances.get(stage);
-    if (inst && big) inst.onTap();
+    if (inst && big) (inst.poke || inst.onTap)();
   }
   if (host && icon) {
     var f = document.createElement('div');
@@ -260,6 +261,7 @@ function careRenderPicker(idx) {
 }
 
 function careRefresh(idx) {
+  if (typeof petPlayRefresh === 'function') petPlayRefresh();
   var c = careFind(idx);
   if (c) careGet(c);
   saveState();

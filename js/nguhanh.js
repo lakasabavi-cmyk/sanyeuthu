@@ -1,7 +1,7 @@
 /* ============================================================
    nguhanh.js — Ngũ hành khắc chế khi thú cưng ra trận bắt yêu
    ★ v1.65: gỡ hoàn toàn hệ thống bùa (balls.js). Thú cưng trong
-     vòng ra trận thay bùa: hệ của thú khắc hệ yêu thú thì dễ bắt.
+     Linh thú trận pháp thay bùa: hệ của thú khắc hệ yêu thú thì dễ bắt.
    ★ Kim khắc Mộc, Mộc khắc Thổ, Thổ khắc Thủy, Thủy khắc Hỏa, Hỏa khắc Kim
    ============================================================ */
 

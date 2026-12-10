@@ -8,7 +8,11 @@ var CONFIG={
   CAPTURE_RANGE:5, CROSSHAIR_LOCK_PX:32, FOV:90, GYRO_MOVE_DPS:8,
   MAX_ITEM_PITCH:30, ARROW_STYLE:3, ARROW_RADIUS:84,
   XP_CAPTURE:100, XP_FAIL:-30,
-  ESCAPE_MIN:1, ESCAPE_MAX:3
+  ESCAPE_MIN:1, ESCAPE_MAX:3,
+  /* ★ v1.97 THỬ NGHIỆM: true = mỗi lần vào game, Hồ Lô được nạp đủ 999 mỗi thứ
+     (Yêu Đan 5 phẩm, thảo dược, mảnh ngọc, Yêu Nhãn, Ngọc bội, Linh Nhãn).
+     ⚠️ KHI RELEASE: đặt false và làm rỗng Hồ Lô (holoTestEmpty) cho tài khoản đã thử. */
+  TEST_FILL:true, TEST_FILL_N:999
 };
 
 var ELEMENTS={
@@ -30,7 +34,7 @@ function xpForLevel(l){return Math.floor(100*Math.pow(1.15,l-1));}
 var GS={
   user:null, level:1, xp:0, totalXp:0, caught:0, failed:0,
   collection:[], currentTarget:null,
-  /* ★ v1.65: vòng ra trận — tối đa 8 thú cưng (uid), squadSel = thú ở giữa vòng ★ */
+  /* ★ v1.65: Linh thú trận pháp — tối đa 8 thú cưng (uid), squadSel = thú ở giữa vòng ★ */
   squad:null, squadSel:0,
   displayMode:'auto',
   /* ★ v1.59: Túi đồ ăn uống cho linh thú (gói khởi đầu) ★ */
