@@ -2287,3 +2287,21 @@ button.loot-cell{font:inherit;color:#fff;cursor:pointer}
 .cf-btn{width:100%;padding:11px;border:none;border-radius:12px;background:linear-gradient(135deg,#fff176,#ffb300);color:#3a2a00;font-size:15px;font-weight:900;cursor:pointer}
 .cf-btn small{font-weight:600;font-size:11px;margin-left:4px}
 .cf-btn.off{background:rgba(255,255,255,.15);color:rgba(255,255,255,.6)}
+/* ★ v1.98: hoạt cảnh Luyện công */
+.med-v2{background:radial-gradient(circle at 50% 55%,rgba(20,10,40,.95),rgba(0,0,0,.98))}
+.med-v2 .med-box{display:flex;flex-direction:column;align-items:center}
+.med-hex{display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:14px}
+.med-hex b{font-size:13px;color:#ffe082;letter-spacing:.5px}
+.med-hex .tp-hex i.new b{animation:medHaoLit 1s ease-out}
+@keyframes medHaoLit{0%{background:#fff;box-shadow:0 0 16px #fff}100%{}}
+.med-stage{position:relative;display:flex;align-items:center;justify-content:center}
+.med-pet{position:relative;z-index:2;animation:medFloat 2.2s ease-in-out infinite;filter:drop-shadow(0 0 14px var(--mc))}
+@keyframes medFloat{50%{transform:translateY(-8px)}}
+.med-circle{position:absolute;left:50%;top:62%;width:130%;aspect-ratio:1;height:auto;transform:translate(-50%,-50%) scaleY(.34);border-radius:50%;border:2px solid var(--mc);box-shadow:0 0 18px var(--mc),inset 0 0 18px var(--mc);opacity:.75;animation:medSpin 6s linear infinite}
+.med-circle.c2{width:95%;border-style:dashed;opacity:.5;animation-direction:reverse;animation-duration:4s}
+@keyframes medSpin{to{transform:translate(-50%,-50%) scaleY(.34) rotate(360deg)}}
+.med-core{position:absolute;left:50%;top:50%;width:40%;height:40%;margin:-20% 0 0 -20%;border-radius:50%;z-index:3;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.75),var(--mc) 40%,transparent 70%);opacity:0;animation:medCore .9s ease-out infinite;animation-delay:.6s;mix-blend-mode:screen}
+@keyframes medCore{0%{opacity:0;transform:scale(.4)}40%{opacity:.85}100%{opacity:0;transform:scale(1.5)}}
+.med-orb{position:absolute;left:50%;top:50%;z-index:4;width:34px;height:34px;margin:-17px 0 0 -17px;display:flex;align-items:center;justify-content:center;border-radius:50%;font-size:22px;color:#fff;background:radial-gradient(circle,var(--c),rgba(0,0,0,.2) 70%);box-shadow:0 0 14px var(--c),0 0 4px #fff;text-shadow:0 0 6px #fff;opacity:0;animation:medOrb 1.76s cubic-bezier(.5,0,.75,.4) infinite}
+.med-orb.main{width:44px;height:44px;margin:-22px 0 0 -22px;font-size:28px;box-shadow:0 0 22px var(--c),0 0 8px #fff}
+@keyframes medOrb{0%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.1)}15%{opacity:1}80%{opacity:1;transform:translate(calc(var(--dx)*.1),calc(var(--dy)*.1)) scale(.6)}100%{opacity:0;transform:translate(0,0) scale(.2)}}

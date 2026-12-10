@@ -226,11 +226,11 @@ function tpInner(c) {
   } else {
     var pt = tpPillFor(c), need = tpNeedQ(c);
     var okSeal = sealCount(up) > 0;
-    h += '<div class="tp-cost">Thắp hào ' + (n + 1) + '/6: '
+    h += '<div class="tp-cost">Luyện công hào ' + (n + 1) + '/6: '
       + '<span class="' + (okSeal ? 'ok' : 'no') + '">' + ut.sym + ' 1 Quẻ ấn ' + ut.name + '</span> + '
       + '<span class="' + (pt ? 'ok' : 'no') + '">' + LOOT_TYPES.dan.icon + ' 1 ' + lootQName('dan', pt || need) + (pt ? '' : ' trở lên') + '</span></div>'
       + '<div class="tp-note">Mỗi hào +1 cấp, +1 mọi chỉ số. Đủ 6 hào thành trận: thêm +2 cấp.</div>'
-      + '<button class="tp-go" onclick="tpLightHao()"' + (okSeal && pt ? '' : ' disabled') + '>🕯️ Thắp hào</button>';
+      + '<button class="tp-go" onclick="tpLightHao()"' + (okSeal && pt ? '' : ' disabled') + '>☯ Luyện công</button>';
     if (!okSeal) h += '<div class="tp-note">Phục yêu hệ ' + ELEMENTS[ut.el].name + ' để thu Quẻ ấn ' + ut.name + '.</div>';
   }
   h += '</div></div>';
@@ -271,7 +271,7 @@ function tpLightHao() {
   closeTranPhap();
   var hx = hexOf(up, petLowerTrigram(c));
   var go = function() { tpShowResult(c, hx, n + 1, formed); };
-  if (typeof showMeditationAnimation === 'function') showMeditationAnimation(c, go); else go();
+  if (typeof showMeditationAnimation === 'function') showMeditationAnimation(c, go, {hex: hx, lit: n + 1, upper: up}); else go();
 }
 
 function tpShowResult(c, hx, lit, formed) {
@@ -281,7 +281,7 @@ function tpShowResult(c, hx, lit, formed) {
   ov.className = 'tp-result' + (formed ? ' formed' : '');
   ov.innerHTML = '<div class="tp-rbox">'
     + tpHexHtml(hx.lines, lit, 'lg glow')
-    + '<div class="tp-rt">' + (formed ? '✨ Thành trận ' + hx.name + '!' : '🕯️ Thắp hào ' + lit + '/6 · ' + hx.name) + '</div>'
+    + '<div class="tp-rt">' + (formed ? '✨ Thành trận ' + hx.name + '!' : hx.name + ' · Hào ' + lit + '/6') + '</div>'
     + '<div class="tp-rs">' + c.name + ' lên Lv.' + c.level + (formed ? '<br><span style="color:' + kind.color + '">' + kind.icon + ' ' + kind.name + ': ' + kind.desc + '</span>' : '') + '</div>'
     + '<button class="tp-go" onclick="tpCloseResult()">OK</button></div>';
   document.body.appendChild(ov);
