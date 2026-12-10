@@ -97,17 +97,49 @@ function jadeDropOnCapture(creature, pet) {
 }
 
 /* ---------- Chọn mảnh vào 5 lỗ ---------- */
+/* ★ v1.98: trang Ghép mảnh — 2 chế độ: 'jade' (mảnh ngọc → 💠 Ngọc bội) và 'nhan' (Yêu Nhãn → 🧿 Linh Nhãn) */
+function jmN() { return JADE.mode === 'nhan'; }
+function jmCount(k) { return jmN() ? nhanCount(k) : jadeCount(k); }
+function jmAdd(k, n) { if (jmN()) nhanAdd(k, n); else jadeAdd(k, n); }
+function jmRate() { return jmN() ? NHAN_SWAP : JADE_SWAP; }
+function jmUnit(k) { return (jmN() ? 'Yêu Nhãn ' : 'mảnh ') + ELEMENTS[k].name; }
+function jmOut() { return jmN() ? '🧿 Linh Nhãn' : '💠 Ngọc bội'; }
+function jadeMode(m) {
+  if (JADE.busy) return;
+  JADE.mode = m === 'nhan' ? 'nhan' : 'jade';
+  JADE.sel = []; JADE.swap = false; JADE.from = ''; JADE.loadPend = false;
+  jadeRefresh();
+}
+/* Mở trang Ghép mảnh ở chế độ chọn sẵn (từ Hồ Lô › Nguyên liệu) */
+function jadeOpenMode(m) {
+  JADE.mode = m === 'nhan' ? 'nhan' : 'jade';
+  JADE.sel = []; JADE.swap = false; JADE.from = ''; JADE.loadPend = false;
+  showScreen('screen-jade');
+}
+/* Hình Linh Nhãn: hạt châu xanh có con ngươi */
+function jadeNhanSvg() {
+  return '<svg class="jd-pendant-svg" viewBox="0 0 100 100" aria-hidden="true"><defs>'
+    + '<radialGradient id="jnG" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#eaf6ff"/><stop offset=".35" stop-color="#7cc4ff"/><stop offset=".8" stop-color="#1565c0"/><stop offset="1" stop-color="#0a2f66"/></radialGradient>'
+    + '<radialGradient id="jnI" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff59d"/><stop offset=".55" stop-color="#ffb300"/><stop offset="1" stop-color="#e65100"/></radialGradient></defs>'
+    + '<circle cx="50" cy="52" r="42" fill="url(#jnG)" stroke="#d6ecff" stroke-opacity=".6" stroke-width="1.2"/>'
+    + '<circle cx="50" cy="52" r="33" fill="none" stroke="#0a2f66" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="3 3.5"/>'
+    + '<path d="M22 52 Q50 26 78 52 Q50 78 22 52Z" fill="#f4fbff" stroke="#0a2f66" stroke-opacity=".6" stroke-width="1.6"/>'
+    + '<circle cx="50" cy="52" r="12" fill="url(#jnI)"/><ellipse cx="50" cy="52" rx="3.2" ry="9" fill="#1a1a1a"/>'
+    + '<circle cx="46" cy="47" r="2.6" fill="#fff"/>'
+    + '<ellipse cx="34" cy="32" rx="10" ry="5" fill="#fff" opacity=".35" transform="rotate(-35 34 32)"/></svg>';
+}
+
 function jadeAvail(el) {
   var used = JADE.sel.filter(function(k) { return k === el; }).length;
-  return jadeCount(el) - used;
+  return jmCount(el) - used;
 }
 
 function jadePick(el) {
   if (JADE.swap) { jadeSwapFrom(el); return; }
   if (JADE.loadPend) JADE.loadPend = false;
-  if (JADE.sel.length >= 5) { showToast('5 lỗ ngọc bội đã đầy. Chạm vào một lỗ để gỡ mảnh.', 2500); return; }
-  if (JADE.sel.indexOf(el) >= 0) { showToast('Đã có mảnh ' + ELEMENTS[el].name + '. Ngọc bội cần đủ 5 hệ khác nhau — thừa thì ⇄ đổi hệ 2 lấy 1.', 2800); return; }
-  if (jadeAvail(el) <= 0) { showToast('Hết mảnh ngọc ' + ELEMENTS[el].name + '. Phục yêu hệ ' + ELEMENTS[el].name + ' để có thêm!', 2800); return; }
+  if (JADE.sel.length >= 5) { showToast('5 lỗ đã đầy. Chạm vào một lỗ để gỡ ra.', 2500); return; }
+  if (JADE.sel.indexOf(el) >= 0) { showToast('Đã có ' + jmUnit(el) + '. Cần đủ 5 hệ khác nhau — thừa thì ⇄ đổi hệ ' + jmRate() + ' lấy 1.', 2800); return; }
+  if (jadeAvail(el) <= 0) { showToast('Hết ' + jmUnit(el) + '. Phục yêu hệ ' + ELEMENTS[el].name + ' để có thêm!', 2800); return; }
   JADE.sel.push(el);
   jadeRefresh();
 }
@@ -126,12 +158,12 @@ function jadePendantTap() {
   if (JADE.swap) { JADE.swap = false; JADE.from = ''; }
   if (jadeLoaded()) { jadeCraft(); return; }
   var sel = JADE.sel.slice();
-  JADE_KEYS.forEach(function(k) { if (sel.indexOf(k) < 0 && jadeCount(k) > 0) sel.push(k); });
+  JADE_KEYS.forEach(function(k) { if (sel.indexOf(k) < 0 && jmCount(k) > 0) sel.push(k); });
   if (sel.length !== 5) {
     var p = document.getElementById('jd-pendant');
     if (p) { p.classList.remove('nope'); void p.offsetWidth; p.classList.add('nope'); }
-    var miss = JADE_KEYS.filter(function(k) { return jadeCount(k) <= 0; }).map(function(k) { return ELEMENTS[k].name; });
-    showToast('Thiếu nguyên liệu! Cần đủ 5 mảnh 5 hệ (thiếu mảnh ' + miss.join(', ') + '). Thừa hệ nào thì ⇄ đổi 2 lấy 1.', 3500);
+    var miss = JADE_KEYS.filter(function(k) { return jmCount(k) <= 0; }).map(function(k) { return ELEMENTS[k].name; });
+    showToast('Thiếu nguyên liệu! Cần đủ 5 ' + (jmN() ? 'Yêu Nhãn' : 'mảnh ngọc') + ' 5 hệ (thiếu ' + miss.join(', ') + '). Thừa hệ nào thì ⇄ đổi ' + jmRate() + ' lấy 1.', 3500);
     if (typeof SFX !== 'undefined') SFX.play('fail');
     jadeRefresh();
     return;
@@ -145,9 +177,10 @@ function jadePendantTap() {
 function jadeCraft() {
   if (JADE.busy || JADE.sel.length !== 5) return;
   var dup = JADE.sel.some(function(k, i) { return JADE.sel.indexOf(k) !== i; });
-  if (dup || JADE.sel.some(function(k) { return jadeCount(k) < 1; })) { JADE.sel = []; jadeRefresh(); return; }
-  JADE.sel.forEach(function(k) { GS.jade[k]--; });
-  GS.pendant = jadePendants() + 1;
+  if (dup || JADE.sel.some(function(k) { return jmCount(k) < 1; })) { JADE.sel = []; jadeRefresh(); return; }
+  var isN = jmN();
+  JADE.sel.forEach(function(k) { jmAdd(k, -1); });
+  if (isN) eyeBoxAdd(1); else GS.pendant = jadePendants() + 1;
   saveState();
   JADE.busy = true;
   var disc = document.getElementById('jd-disc');
@@ -166,6 +199,17 @@ function jadeCraft() {
     var fx = document.createElement('div');
     fx.id = 'jade-fx';
     fx.className = 'jade-fx reveal r-rare';
+    if (isN) {
+      fx.innerHTML = '<div class="jfx-rays"></div><div class="jfx-reveal">'
+        + '<div class="jfx-art jfx-pend">' + jadeNhanSvg() + '</div>'
+        + '<div class="jfx-title">Ngũ hành hội tụ!</div>'
+        + '<div class="jfx-name">🧿 +1 Linh Nhãn</div>'
+        + '<div class="jfx-note">Đã cất vào Hồ Lô › Bảo vật (có ' + eyeBoxCount() + '). Mở Linh Nhãn rồi chọn linh thú để đổi mắt.</div>'
+        + '<button class="jfx-ok" id="jfx-open" onclick="jadeCraftDone(false)">Tuyệt!</button>'
+        + '</div>';
+      document.body.appendChild(fx);
+      return;
+    }
     fx.innerHTML = '<div class="jfx-rays"></div><div class="jfx-reveal">'
       + '<div class="jfx-art jfx-pend">' + jadePendantSvg() + '</div>'
       + '<div class="jfx-title">Ngọc bội Ngũ Hành đã thành!</div>'
@@ -210,6 +254,7 @@ function jadeOpenConfirm() {
   jadeOpenCancel();
   if (jadePendants() <= 0 || JADE.busy) return;
   JADE.fromPend = true;
+  JADE.mode = 'jade';
   JADE.sel = []; JADE.swap = false; JADE.from = '';
   JADE.loadPend = true;
   if (typeof showScreen === 'function') showScreen('screen-jade');
@@ -221,8 +266,8 @@ function jadeOpenConfirm() {
 function jadeAutoFill() {
   JADE.swap = false; JADE.from = '';
   JADE.sel = [];
-  JADE_KEYS.forEach(function(k) { if (jadeCount(k) > 0) JADE.sel.push(k); });
-  var miss = JADE_KEYS.filter(function(k) { return jadeCount(k) <= 0; });
+  JADE_KEYS.forEach(function(k) { if (jmCount(k) > 0) JADE.sel.push(k); });
+  var miss = JADE_KEYS.filter(function(k) { return jmCount(k) <= 0; });
   if (miss.length) showToast('Còn thiếu mảnh ' + miss.map(function(k) { return ELEMENTS[k].name; }).join(', ') + ' — ⇄ đổi hệ 2 lấy 1 hoặc phục yêu hệ đó.', 3000);
   jadeRefresh();
 }
@@ -234,19 +279,19 @@ function jadeSwapToggle() {
   jadeRefresh();
 }
 function jadeSwapFrom(el) {
-  if (jadeCount(el) < JADE_SWAP) { showToast('Cần ít nhất ' + JADE_SWAP + ' mảnh ' + ELEMENTS[el].name + ' để đổi hệ.', 2400); JADE.from = ''; }
+  if (jmCount(el) < jmRate()) { showToast('Cần ít nhất ' + jmRate() + ' ' + jmUnit(el) + ' để đổi hệ.', 2400); JADE.from = ''; }
   else JADE.from = JADE.from === el ? '' : el;
   jadeRefresh();
 }
 function jadeSwapTo(to) {
   var from = JADE.from;
-  if (!from || from === to || jadeCount(from) < JADE_SWAP) return;
-  jadeAdd(from, -JADE_SWAP);
-  jadeAdd(to, 1);
-  if (jadeCount(from) < JADE_SWAP) JADE.from = '';
+  if (!from || from === to || jmCount(from) < jmRate()) return;
+  jmAdd(from, -jmRate());
+  jmAdd(to, 1);
+  if (jmCount(from) < jmRate()) JADE.from = '';
   saveState();
   if (typeof SFX !== 'undefined') SFX.play('chime', 1);
-  showToast('⇄ Đổi ' + JADE_SWAP + ' mảnh ' + ELEMENTS[from].name + ' lấy 1 mảnh ' + ELEMENTS[to].name, 2400);
+  showToast('⇄ Đổi ' + jmRate() + ' ' + jmUnit(from) + ' lấy 1 ' + jmUnit(to), 2400);
   jadeRefresh();
 }
 
@@ -275,28 +320,31 @@ function jadePendantSvg() {
 
 function jadePanelInner() {
   var holes = '';
+  var isN = jmN();
+  if (isN) JADE.loadPend = false;
   var shown = JADE.loadPend && jadePendants() > 0 ? JADE_KEYS : JADE.sel;
   for (var i = 0; i < 5; i++) {
     var k = shown[i];
     if (k) {
       var e = ELEMENTS[k];
-      holes += '<button class="jd-hole on" style="--jc:' + e.color + '" onclick="jadeUnpick(' + i + ')" title="Gỡ mảnh ' + e.name + '">' + e.icon + '</button>';
+      holes += '<button class="jd-hole on" style="--jc:' + e.color + '" onclick="jadeUnpick(' + i + ')" title="Gỡ ' + jmUnit(k) + '">' + (isN ? '👁️' : e.icon) + '</button>';
     } else {
       holes += '<div class="jd-hole"></div>';
     }
   }
   var chips = JADE_KEYS.map(function(k) {
     var e = ELEMENTS[k], n = jadeAvail(k);
-    var off = JADE.swap ? jadeCount(k) < JADE_SWAP : (n <= 0 || JADE.sel.indexOf(k) >= 0);
+    var off = JADE.swap ? jmCount(k) < jmRate() : (n <= 0 || JADE.sel.indexOf(k) >= 0);
     return '<button class="jd-chip' + (off ? ' none' : '') + (JADE.from === k ? ' sel' : '') + '" style="--jc:' + e.color + '" onclick="jadePick(\'' + k + '\')">'
-      + '<span class="jd-gem">' + e.icon + '</span><span>' + e.name + '</span><b>×' + n + '</b></button>';
+      + '<span class="jd-gem">' + (isN ? '👁️' : e.icon) + '</span><span>' + e.name + '</span><b>×' + n + '</b></button>';
   }).join('');
   var pend = jadePendants();
   var ready = jadeLoaded() || !!JADE.loadPend;
-  var hint = JADE.swap ? (JADE.from ? 'Chọn hệ muốn nhận: đổi ' + JADE_SWAP + ' mảnh ' + ELEMENTS[JADE.from].name + ' lấy 1 mảnh.' : 'Chạm hệ có từ ' + JADE_SWAP + ' mảnh trở lên để đổi sang hệ khác (' + JADE_SWAP + ' → 1).')
+  var mat = isN ? 'Yêu Nhãn' : 'mảnh ngọc';
+  var hint = JADE.swap ? (JADE.from ? 'Chọn hệ muốn nhận: đổi ' + jmRate() + ' ' + jmUnit(JADE.from) + ' lấy 1.' : 'Chạm hệ có từ ' + jmRate() + ' ' + mat + ' trở lên để đổi sang hệ khác (' + jmRate() + ' → 1).')
     : JADE.loadPend ? '💠 Ngọc bội đang thức tỉnh linh thú…'
-    : ready ? '✨ Đã nạp đủ 5 mảnh 5 hệ — chạm <b>Ghép</b> để tạo 1 💠 Ngọc bội.'
-    : 'Chạm <b>Nạp</b> để tự nạp 5 mảnh 5 hệ, rồi <b>Ghép</b> thành 1 💠 Ngọc bội (cất vào Hồ Lô › Bảo vật). Có thể chạm từng mảnh để đặt tay.';
+    : ready ? '✨ Đã nạp đủ 5 ' + mat + ' 5 hệ — chạm <b>Ghép</b> để tạo 1 ' + jmOut() + '.'
+    : 'Chạm <b>Nạp</b> để tự nạp 5 ' + mat + ' 5 hệ, rồi <b>Ghép</b> thành 1 ' + jmOut() + ' (cất vào Hồ Lô › Bảo vật). Có thể chạm từng ô để đặt tay.';
   var swapRow = '';
   if (JADE.swap && JADE.from) {
     swapRow = '<div class="jd-swap-to">' + JADE_KEYS.filter(function(k) { return k !== JADE.from; }).map(function(k) {
@@ -305,19 +353,25 @@ function jadePanelInner() {
     }).join('') + '</div>';
   }
   var dust = GS.jadeDust || 0;
-  return '<div class="jd-head"><span>🪬 Ngũ Hành Bội</span><small>' + jadeTotal() + ' mảnh · 💠 ' + pend + ' ngọc bội</small></div>'
-    + '<div class="jd-disc' + (ready ? ' ready' : '') + '" id="jd-disc">'
+  var tabs = '<div class="jd-modes">'
+    + '<button class="jd-mode' + (isN ? '' : ' on') + '" data-m="jade" onclick="jadeMode(\'jade\')">💠 Ghép Ngọc bội</button>'
+    + '<button class="jd-mode' + (isN ? ' on' : '') + '" data-m="nhan" onclick="jadeMode(\'nhan\')">🧿 Ghép Linh Nhãn</button></div>';
+  var head = isN
+    ? '<div class="jd-head"><span>🧿 Linh Nhãn</span><small>' + nhanTotal() + ' Yêu Nhãn · 🧿 ' + eyeBoxCount() + ' Linh Nhãn</small></div>'
+    : '<div class="jd-head"><span>💠 Ngọc bội</span><small>' + jadeTotal() + ' mảnh · 💠 ' + pend + ' ngọc bội</small></div>';
+  return tabs + head
+    + '<div class="jd-disc' + (ready ? ' ready' : '') + (isN ? ' nhan' : '') + '" id="jd-disc">'
     + '<div class="jd-aura"></div>'
     + '<div class="jd-holes" id="jd-holes">' + holes + '</div>'
-    + '<button class="jd-pendant' + (ready ? ' go' : '') + '" id="jd-pendant" onclick="jadePendantTap()" title="' + (ready ? 'Chạm để ghép' : 'Chạm để nạp nguyên liệu') + '">' + jadePendantSvg() + '<span class="jd-label">' + (ready ? 'Ghép' : 'Nạp') + '</span></button>'
+    + '<button class="jd-pendant' + (ready ? ' go' : '') + '" id="jd-pendant" onclick="jadePendantTap()" title="' + (ready ? 'Chạm để ghép' : 'Chạm để nạp nguyên liệu') + '">' + (isN ? jadeNhanSvg() : jadePendantSvg()) + '<span class="jd-label">' + (ready ? 'Ghép' : 'Nạp') + '</span></button>'
     + '<div class="jd-sparks" id="jd-sparks"></div>'
     + '</div>'
     + '<div class="jd-chips">' + chips + '</div>'
     + swapRow
     + '<div class="jd-hint">' + hint + '</div>'
     + '<div class="jd-actions">'
-    + '<button class="jd-auto jd-swap' + (JADE.swap ? ' on' : '') + '" onclick="jadeSwapToggle()">⇄ Đổi hệ ' + JADE_SWAP + ':1</button>'
-    + '<button class="jd-recycle" onclick="jadeRecycleOpen()">♻️ Hoàn ngọc' + (dust ? ' <small>' + dust + '/20</small>' : '') + '</button>'
+    + '<button class="jd-auto jd-swap' + (JADE.swap ? ' on' : '') + '" onclick="jadeSwapToggle()">⇄ Đổi hệ ' + jmRate() + ':1</button>'
+    + (isN ? '' : '<button class="jd-recycle" onclick="jadeRecycleOpen()">♻️ Hoàn ngọc' + (dust ? ' <small>' + dust + '/20</small>' : '') + '</button>')
     + '</div>';
 }
 

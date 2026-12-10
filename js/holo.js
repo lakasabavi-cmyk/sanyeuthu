@@ -110,8 +110,8 @@ function holoNl() {
   var cj = jadeCanCraft(), cn = nhanCanFuse();
   return '<div class="holo-grid g5">' + cells + '</div>' + swap
     + '<div class="holo-acts">'
-    + '<button class="holo-act jade' + (cj ? ' ok' : '') + '" id="holo-jade" onclick="showScreen(\'screen-jade\')">🪬 Ghép Ngũ Hành Bội<small>5 mảnh 5 hệ → 1 💠 Ngọc bội</small></button>'
-    + '<button class="holo-act nhan' + (cn ? ' ok' : '') + '" id="holo-nhan" onclick="holoFuseNhan()">🧿 Ghép Linh Nhãn<small>5 Yêu Nhãn 5 hệ → 1 🧿</small></button>'
+    + '<button class="holo-act jade' + (cj ? ' ok' : '') + '" id="holo-jade" onclick="jadeOpenMode(\'jade\')">🪬 Ghép Ngũ Hành Bội<small>5 mảnh 5 hệ → 1 💠 Ngọc bội</small></button>'
+    + '<button class="holo-act nhan' + (cn ? ' ok' : '') + '" id="holo-nhan" onclick="jadeOpenMode(\'nhan\')">🧿 Ghép Linh Nhãn<small>5 Yêu Nhãn 5 hệ → 1 🧿</small></button>'
     + '</div>'
     + '<div class="holo-tip">Chạm một ô để <b>đổi hệ</b>: mảnh ngọc ' + JADE_SWAP + ' lấy 1, Yêu Nhãn ' + NHAN_SWAP + ' lấy 1. Thành phẩm ghép xong nằm ở tab 💎 Bảo vật.</div>';
 }
@@ -197,9 +197,8 @@ function eyePickAfterDetail(idx) {
   EYE_PICK = false;
   eyePickBanner();
   setTimeout(function() {
-    var p = document.getElementById('eye-panel');
-    if (p) p.scrollIntoView({block: 'center', behavior: 'smooth'});
-    setTimeout(function() { if (typeof eyeOpenBox === 'function') eyeOpenBox(idx); }, 450);
+    if (typeof petPlayOpen === 'function') petPlayOpen(idx);
+    setTimeout(function() { if (typeof eyeOpenBox === 'function') eyeOpenBox(idx); }, 700);
   }, 200);
 }
 

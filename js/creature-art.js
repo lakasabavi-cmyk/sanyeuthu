@@ -248,10 +248,9 @@ function renderCreatureDetail(creature, idx) {
     + '</div>'
     + (typeof squadPanel === 'function' ? squadPanel(idx) : '')
     + (typeof careRenderPanel === 'function' ? careRenderPanel(idx) : '')
-    + (typeof eyeRenderPanel === 'function' ? eyeRenderPanel(idx) : '')
     + statsHtml
     + skillsHtml
     + actionHtml
-    + '<button class="coll-detail-close" onclick="closeCreatureDetail()">Đóng</button>';
+    + '<button class="coll-detail-x" onclick="closeCreatureDetail()" aria-label="Đóng">✕</button>';
 }
 /* ★★★ END ★★★ */

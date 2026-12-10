@@ -26,8 +26,8 @@ var TOUR_STEPS = [
    text: 'Linh thú đã thức tỉnh và tự vào Linh thú trận pháp. Bấm <b>Nhận linh thú</b>.'},
   {sel: '#squad-strip', act: 'next', skip: function() { return !document.getElementById('screen-collection').classList.contains('active'); },
    text: 'Đây là trang <b>🐾 Linh Thú</b>. Trên cùng là <b>Linh thú trận pháp</b> (tối đa 8 con): chạm ✕ để gỡ, chạm ô trống để thêm. Bên dưới là danh sách linh thú hiện có.'},
-  {sel: '#screen-collection .btn-back', act: 'click', skip: function() { return !document.getElementById('screen-collection').classList.contains('active'); },
-   text: 'Bấm <b>←</b> để quay về gương Bát Quái.'},
+  {sel: '#screen-collection .scr-close', act: 'click', skip: function() { return !document.getElementById('screen-collection').classList.contains('active'); },
+   text: 'Bấm <b>✕</b> ở góc trên bên phải để quay về gương Bát Quái.'},
   {sel: '#pet-ring', act: 'next',
    text: '<b>Linh thú trận pháp</b>: vuốt ngang để chọn linh thú, con ở đỉnh vòng sẽ ra trận. Khi đã khóa được yêu thú, <b>chạm vào con ở đỉnh</b> để phong ấn. Chọn thú <b>khắc hệ</b> thì dễ thắng hơn.'},
   {sel: '.pr-hub', act: 'next',
@@ -40,14 +40,14 @@ var TOUR_STEPS = [
    text: 'Phong ấn yêu sẽ rơi <b>mảnh ngọc</b> và <b>Yêu Nhãn</b> theo hệ của yêu. Đủ 5 mảnh 5 hệ → <b>🪬 Ghép Ngũ Hành Bội</b> ra 1 💠 Ngọc bội. Đủ 5 Yêu Nhãn 5 hệ → <b>🧿 Ghép Linh Nhãn</b>. Thừa hệ nào thì chạm ô đó để đổi hệ (mảnh 2 lấy 1, Yêu Nhãn 3 lấy 1).'},
   {sel: '.holo-tabs', act: 'next',
    text: '<b>💊 Đan dược</b>: Yêu Đan thắp hào Trận Pháp giúp linh thú mạnh lên. <b>🌿 Thảo dược</b>: đồ ăn uống cho linh thú. <b>🧿 Linh Nhãn</b> trong tab Bảo vật: chạm rồi chọn linh thú để mở hộp mắt bí ẩn.'},
-  {sel: '#screen-pills .btn-back', act: 'click',
-   text: 'Bấm <b>←</b> để quay lại.'},
+  {sel: '#screen-pills .scr-close', act: 'click',
+   text: 'Bấm <b>✕</b> để đóng Hồ Lô.'},
   {sel: '.side-nav .sn-btn:nth-child(1)', act: 'click',
    text: 'Đây là <b>👤 Hồ sơ</b>. Bấm vào để xem thành tích và cài đặt.'},
   {sel: '.story-replays', act: 'next',
    text: 'Muốn đọc lại <b>📜 truyền thuyết</b> hay xem lại <b>🎮 hướng dẫn</b> này thì bấm ở đây.'},
-  {sel: '#screen-profile .btn-back', act: 'click',
-   text: 'Bấm <b>←</b> để về gương.'},
+  {sel: '#screen-profile .scr-close', act: 'click',
+   text: 'Bấm <b>✕</b> để về gương.'},
   {sel: '.bagua-hit', act: 'click',
    text: 'Cuối cùng: <b>chạm vào lưỡng nghi</b> giữa gương để vào bí cảnh dò yêu. Đi theo <b>mũi đỏ</b> trên mép gương, xoay máy cho yêu thú lọt vào vòng âm dương rồi ra trận!'}
 ];
@@ -104,7 +104,7 @@ function tourFind(st, t0) {
     return;
   }
   var r = el.getBoundingClientRect();
-  if (el.closest('.screen:not(#screen-ar)') && !el.classList.contains('btn-back')) el.scrollIntoView({block: 'center', behavior: 'smooth'});
+  if (el.closest('.screen:not(#screen-ar)') && !el.classList.contains('btn-back') && !el.classList.contains('scr-close')) el.scrollIntoView({block: 'center', behavior: 'smooth'});
   else if (r.top < 0 || r.bottom > innerHeight) el.scrollIntoView({block: 'center', behavior: 'smooth'});
   TOUR.tgt = el;
   root.classList.remove('wait');

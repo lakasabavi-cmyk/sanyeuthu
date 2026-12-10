@@ -75,7 +75,7 @@ function eyeOpenBox(idx) {
   c.eyes = eyeRoll(EYE_BOX_BOOST);
   saveState();
   /* ★ v1.82: hồi hộp ~1,6 giây (hộp rung, tim đập) rồi mới lộ mắt mới */
-  var box = document.getElementById('eye-panel');
+  var box = document.getElementById('eye-panel') || document.querySelector('#pet-play .pp-art');
   if (box) box.classList.add('eye-opening');
   if (typeof SFX !== 'undefined') SFX.play('suspense', 1.6);
   setTimeout(function() {
@@ -91,10 +91,13 @@ function eyeShowNew(idx) {
   if (typeof showToast === 'function') showToast('🎁 ' + c.name + ' đã có đôi mắt mới!', 3000);
   var panel = document.getElementById('eye-panel');
   if (panel) panel.innerHTML = eyeRenderPanelInner(idx);
-  var stage = document.querySelector('#coll-detail .creature-3d-stage');
-  if (stage) {
+  ['#coll-detail .creature-3d-stage', '#pet-play .creature-3d-stage'].forEach(function(sel) {
+    var stage = document.querySelector(sel);
+    if (!stage) return;
     stage.setAttribute('data-eye', eyeAttr(c));
     if (typeof remountCreature3D === 'function') remountCreature3D(stage);
-    if (typeof careReact === 'function') careReact('👀', true);
-  }
+  });
+  if (typeof careReact === 'function') careReact('👀', true);
+  var eb = document.querySelector('#pet-play .pp-eye small');
+  if (eb) eb.textContent = '🧿' + eyeBoxCount();
 }

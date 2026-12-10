@@ -430,4 +430,4 @@ function pwaBarClose(forever) {
 }
 
 setTimeout(pwaBar, 1500);
-console.log('🔮 THIÊN SƯ PHỤC YÊU v1.97');
+console.log('🔮 THIÊN SƯ PHỤC YÊU v1.98');

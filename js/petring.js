@@ -137,11 +137,10 @@ function squadPanelInner(idx) {
   squadEnsure();
   var inRing = squadIndexOf(c) >= 0, n = GS.squad.length;
   var full = !inRing && n >= SQUAD_MAX;
-  return '<div class="squad-head">⚔️ Linh thú trận pháp <span>' + n + '/' + SQUAD_MAX + '</span></div>'
-    + '<button class="squad-btn' + (inRing ? ' on' : '') + (full ? ' full' : '') + '" onclick="squadToggle(' + idx + ')">'
-    + (inRing ? '✅ Đang trong trận pháp — chạm để gỡ' : full ? 'Trận pháp đã đủ ' + SQUAD_MAX + ' thú' : '➕ Nạp vào Linh thú trận pháp')
-    + '</button>'
-    + '<div class="squad-note">Mỗi lần ra trận bắt yêu tốn ⚡' + SQUAD_ENERGY_COST + ' Thể lực. Thú khắc hệ yêu thú và cấp cao hơn thì dễ bắt hơn.</div>';
+  /* ★ v1.98: một nút gọn — Ra trận / Rời trận */
+  return '<button class="squad-btn' + (inRing ? ' on' : '') + (full ? ' full' : '') + '" onclick="squadToggle(' + idx + ')">'
+    + (inRing ? '🏳️ Rời trận' : full ? '⚔️ Ra trận <small>(trận pháp đủ ' + SQUAD_MAX + ')</small>' : '⚔️ Ra trận')
+    + '</button>';
 }
 
 /* ---------- Vòng bán cầu ---------- */

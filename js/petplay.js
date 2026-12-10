@@ -69,6 +69,7 @@ function petPlayOpen(idx) {
     + '<button onclick="petPlayAct(\'flip\')"><i>🤸</i>Nhào lộn</button>'
     + '<button onclick="petPlayAct(\'dance\')"><i>💃</i>Nhảy múa</button>'
     + '<button onclick="petPlayAct(\'aura\')"><i>✨</i>Linh khí</button>'
+    + '<button class="pp-eye" onclick="petPlayAct(\'eye\')"><i>👀</i>Đổi mắt<small>🧿' + (typeof eyeBoxCount === 'function' ? eyeBoxCount() : 0) + '</small></button>'
     + '</div>';
   document.body.appendChild(ov);
   var st = ov.querySelector('.creature-3d-stage');
@@ -154,6 +155,11 @@ function petPlayAct(kind) {
   var c = GS.collection && GS.collection[PETPLAY.idx];
   if (kind === 'pet') { if (typeof carePet === 'function') carePet(PETPLAY.idx); return; }
   if (kind === 'play') { if (typeof carePlay === 'function') carePlay(PETPLAY.idx); return; }
+  if (kind === 'eye') {
+    if (typeof eyeBoxCount !== 'function' || eyeBoxCount() <= 0) { showToast('Cần 1 🧿 Linh Nhãn để đổi mắt — ghép 5 Yêu Nhãn 5 hệ trong Hồ Lô › Nguyên liệu.', 3200); return; }
+    eyeOpenBox(PETPLAY.idx);
+    return;
+  }
   if (!inst) return;
   if (kind === 'flip') {
     inst.poke();

@@ -2185,3 +2185,25 @@ button.loot-cell{font:inherit;color:#fff;cursor:pointer}
 .eye-pick-bar button{flex:none;padding:6px 12px;border:none;border-radius:10px;background:rgba(0,0,0,.3);color:#fff;font-weight:700;cursor:pointer}
 .eye-picking .coll-card{animation:eyePickPulse 1.4s ease-in-out infinite}
 @keyframes eyePickPulse{50%{box-shadow:0 0 14px rgba(100,181,246,.9)}}
+/* ★ v1.98: bảng chi tiết gọn — nút Ra trận/Rời trận, nút X góc phải; Đổi mắt ở màn toàn màn hình */
+.squad-panel{background:none;border:none;padding:0;margin:0 auto 12px}
+.squad-btn small{font-weight:600;font-size:11px;opacity:.8}
+.squad-btn.on{background:linear-gradient(135deg,#90a4ae,#cfd8dc);color:#1d2a30}
+.coll-detail-x{position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;z-index:10001;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.55);color:#fff;font-size:18px;line-height:1;cursor:pointer;backdrop-filter:blur(4px)}
+.coll-detail-x:active{transform:scale(.92)}
+.pp-actions{grid-template-columns:repeat(6,1fr);gap:5px}
+.pp-actions button{font-size:10px;padding:7px 1px}
+.pp-actions button i{font-size:20px}
+.pp-actions button small{font-size:9px;opacity:.75}
+.pp-eye{border-color:rgba(100,181,246,.6)!important;background:rgba(66,165,245,.16)!important}
+.pp-art.eye-opening{animation:eyeOpenShake .12s linear infinite;filter:drop-shadow(0 0 14px #64b5f6);pointer-events:none}
+/* ★ v1.98: trang Ghép mảnh — chọn Ngọc bội / Linh Nhãn */
+.jd-modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.jd-mode{padding:10px 6px;border-radius:12px;border:1.5px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);color:rgba(255,255,255,.7);font-size:13px;font-weight:800;cursor:pointer}
+.jd-mode.on[data-m="jade"]{border-color:#43e97b;color:#fff;background:linear-gradient(135deg,rgba(31,138,92,.5),rgba(67,233,123,.2));box-shadow:0 0 12px rgba(67,233,123,.4)}
+.jd-mode.on[data-m="nhan"]{border-color:#64b5f6;color:#fff;background:linear-gradient(135deg,rgba(25,118,210,.5),rgba(100,181,246,.2));box-shadow:0 0 12px rgba(100,181,246,.4)}
+.jd-disc.nhan{--rg:#64b5f6;background:radial-gradient(circle,rgba(170,215,255,.35) 0 18%,rgba(60,120,200,.55) 19% 60%,rgba(20,50,110,.75) 61% 70%,rgba(150,200,255,.5) 71% 73%,transparent 74%);box-shadow:0 0 22px rgba(100,181,246,.4)}
+.jd-disc.nhan .jd-aura{filter:hue-rotate(80deg)}
+/* ★ v1.98: trang chính đóng bằng ✕ góc trên bên phải; trang con giữ nút ← */
+.scr-close{position:absolute;top:max(15px,env(safe-area-inset-top,15px));right:15px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.4);color:#fff;font-size:18px;line-height:1;cursor:pointer;z-index:50;backdrop-filter:blur(4px)}
+.scr-close:active{transform:scale(.92)}
