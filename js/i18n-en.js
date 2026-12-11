@@ -1,4 +1,4 @@
-/* i18n-en.js — từ điển hiển thị VI → EN (sinh tự động). Không dịch phần Reo quẻ. */
+/* i18n-en.js — từ điển hiển thị VI → EN (sinh tự động). Màn Reo quẻ do js/que.js tự vẽ tiếng Anh (v1.99). */
 var I18N_EN = {"— Chọn giới tính —":"— Select gender —",
 "@Luyện Khí":"@Qi Refining",
 "☯️ Thông tin reo quẻ":"☯️ Fortune info",
@@ -52,6 +52,7 @@ var I18N_EN = {"— Chọn giới tính —":"— Select gender —",
 "Ngày tháng năm sinh":"Date of birth",
 "Nhập họ tên...":"Enter full name...",
 "Nhập tên...":"Enter name...",
+"Nam":"Male",
 "Nữ":"Female",
 "Ở lại":"Stay",
 "Quẻ của bạn":"Your fortune",

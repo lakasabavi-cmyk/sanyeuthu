@@ -3,7 +3,7 @@
 Cách điền: viết bản tiếng Anh sau `EN:` của từng mục rồi gửi lại file này. Mục nào để trống thì giữ nguyên tiếng Việt.
 
 Lưu ý:
-- Không dịch phần Reo quẻ (không có trong file này).
+- Phần Reo quẻ đã có bản tiếng Anh từ v1.99 (js/que.js tự vẽ, không qua từ điển này).
 - Chữ thường bị ghép với số hoặc tên (ví dụ `Dùng 1 🧿 Linh Nhãn (còn` + số + `)`), nên giữ nguyên dấu câu ở đầu và cuối mỗi đoạn.
 - Dòng `Đang hiện:` cho biết game đang hiển thị đoạn đó thế nào khi chọn English (đã dịch được một phần).
 

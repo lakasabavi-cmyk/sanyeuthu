@@ -64,21 +64,30 @@ for(var k2 in SN)VI[k2]=SN[k2];
 for(var k3 in H)VI[k3]=H[k3];
 /* Bảng dịch Trung→Việt cho nghi kỵ/thần sát: thư viện tra bảng bằng can chi tiếng Trung,
    bật tiếng Việt thì getDayYi/getDayJiShen... trả rỗng — lấy kết quả gốc ở 'chs' rồi dịch. */
+var QLANG=(typeof window!=='undefined'&&window.I18N_LANG==='en')?'en':'vi';
 var CN2VI={};
 (function(){for(var k in VI){if(k.indexOf('yj.')===0||k.indexOf('sn.')===0){var zh=I18n.getMessage(k);if(zh)CN2VI[zh]=VI[k];}}CN2VI['无']='Không';})();
+/* ===== BẢN TIẾNG ANH (v1.99): thư viện giữ 'vi' để tính toán, lớp hiển thị dịch sang Anh.
+   Nghi kỵ: bảng Anh thu từ gói 'en' của thư viện, đã sửa các câu thô; thần sát: dịch nghĩa riêng
+   (gói 'en' của thư viện trả chữ Hán cho 141/152 sao). Logic chấm điểm khóa theo chữ Hán gốc. ===== */
+var YJ_EN={"祭祀":"Sacrifice","祈福":"Praying for blessings","求嗣":"Praying for children","开光":"Consecration","塑绘":"Painting statues","齐醮":"Altar rites","斋醮":"Taoist fasting rites","沐浴":"Bathing","酬神":"Thanking the gods","造庙":"Building a temple","祀灶":"Worshipping the Kitchen God","焚香":"Burning incense","谢土":"Thanking the Earth God","出火":"Removing the fire spirit","雕刻":"Carving","嫁娶":"Marriage","订婚":"Engagement","纳采":"Betrothal gifts","问名":"Asking the bride's name","纳婿":"Taking a son-in-law","归宁":"Bride visiting her parents","安床":"Setting the marriage bed","合帐":"Joining the bed curtains","冠笄":"Coming-of-age ceremony","订盟":"Making alliances","进人口":"Adding household members","裁衣":"Dressmaking","挽面":"Facial threading","开容":"First facial shaving","修坟":"Repairing graves","启钻":"Opening the grave","破土":"Breaking ground for burial","安葬":"Burial","立碑":"Erecting tombstones","成服":"Putting on mourning clothes","除服":"Removing mourning clothes","开生坟":"Digging a grave","合寿木":"Making the coffin","入殓":"Placing the body in the coffin","移柩":"Moving the coffin","普渡":"Universal salvation rites","入宅":"Moving into a new home","安香":"Installing the incense altar","安门":"Installing doors","修造":"Renovation","起基":"Laying the foundation","动土":"Breaking ground","上梁":"Raising the roof beam","竖柱":"Erecting pillars","开井开池":"Digging wells and ponds","作陂放水":"Building dikes and releasing water","拆卸":"Demolition","破屋":"Tearing down the house","坏垣":"Demolishing walls","补垣":"Repairing walls","伐木做梁":"Felling timber for beams","作灶":"Building a stove","解除":"Removing misfortune","开柱眼":"Cutting pillar mortises","穿屏扇架":"Fitting door frames","盖屋合脊":"Roofing the house","开厕":"Digging a latrine","造仓":"Building a storehouse","塞穴":"Sealing burrows","平治道涂":"Paving roads","造桥":"Building bridges","作厕":"Building a latrine","筑堤":"Building dikes","开池":"Digging ponds","伐木":"Felling timber","开渠":"Digging canals","掘井":"Digging wells","扫舍":"Sweeping the house","放水":"Draining water","造屋":"Building a house","合脊":"Closing the roof ridge","造畜稠":"Building livestock pens","修门":"Repair door","定磉":"Setting foundation stones","作梁":"Making beams","修饰垣墙":"Plastering walls","架马":"Erecting scaffolding","开市":"Opening a business","挂匾":"Hanging a signboard","纳财":"Receiving wealth","求财":"Seeking wealth","开仓":"Opening the storehouse","买车":"Buying a vehicle","置产":"Buying property","雇佣":"Hiring staff","出货财":"Shipping goods","安机械":"Installing machinery","造车器":"Building vehicles","经络":"Setting up looms","酝酿":"Brewing wine","作染":"Dyeing cloth","鼓铸":"Casting metal","造船":"Build boat","割蜜":"Harvesting honey","栽种":"Planting","取渔":"Fishing","结网":"Weaving nets","牧养":"Raising livestock","安碓磑":"Installing a millstone","习艺":"Learning a craft","入学":"Starting school","理发":"Haircut","探病":"Visiting the sick","见贵":"Meeting dignitaries","乘船":"Taking a boat","渡水":"Crossing water","针灸":"Acupuncture","出行":"Travel","移徙":"Relocating","分居":"Splitting the household","剃头":"Shaving the head","整手足甲":"Trimming nails","纳畜":"Acquiring livestock","捕捉":"Catching animals","畋猎":"Hunting","教牛马":"Training horses and oxen","会亲友":"Meeting family and friends","赴任":"Taking up a post","求医":"Seeking medical care","治病":"Treating illness","词讼":"Lawsuits","起基动土":"Laying foundations and breaking ground","破屋坏垣":"Demolishing house and walls","盖屋":"Roofing","造仓库":"Building storehouses","立券交易":"Signing contracts and trading","交易":"Trading","立券":"Signing contracts","安机":"Installing machinery","会友":"Meeting friends","求医疗病":"Seeking medical treatment","诸事不宜":"All activities unfavorable","馀事勿取":"Avoid all other activities","行丧":"Funeral procession","断蚁":"Blocking ant holes","归岫":"Returning to the nest"};
+var SN_EN={"Thanh Long":"Azure Dragon","Bạch Hổ":"White Tiger","Chu Tước":"Vermilion Bird","Huyền Vũ":"Black Tortoise","Minh Đường":"Bright Hall","Thiên Hình":"Heavenly Punishment","Thiên Đức":"Heavenly Virtue","Kim Quỹ":"Gold Chest","Ngọc Đường":"Jade Hall","Tư Mệnh":"Director of Fate","Thiên Lao":"Heavenly Prison","Câu Trần":"Gou Chen","Thiên Ân":"Heavenly Grace","Mẫu Thương":"Mother Storehouse","Thời Dương":"Seasonal Yang","Sinh Khí":"Vitality","Ích Hậu":"Benefiting Descendants","Tai Sát":"Calamity Sha","Thiên Hỏa":"Heavenly Fire","Tứ Kỵ":"Four Taboos","Bát Long":"Eight Dragons","Phục Nhật":"Hidden Day","Tục Thế":"Continuing Lineage","Nguyệt Sát":"Monthly Sha","Nguyệt Hư":"Monthly Void","Huyết Chi":"Blood Branch","Thiên Tặc":"Heavenly Thief","Ngũ Hư":"Five Voids","Thổ Phù":"Earth Talisman","Quy Kỵ":"Return Taboo","Huyết Kỵ":"Blood Taboo","Nguyệt Đức":"Monthly Virtue","Nguyệt Ân":"Monthly Grace","Tứ Tướng":"Four Phases","Vương Nhật":"Royal Day","Thiên Thương":"Heavenly Storehouse","Bất Tướng":"No General","Ngũ Hợp":"Five Harmonies","Minh Phệ Đối":"Bright Bite Confrontation","Nguyệt Kiến":"Monthly Establishment","Tiểu Thời":"Minor Season","Thổ Phủ":"Earth Palace","Vãng Vong":"Wandering Void","Yếu An":"Essential Peace","Tử Thần":"Death Spirit","Thiên Mã":"Heavenly Horse","Cửu Hổ":"Nine Tigers","Thất Điểu":"Seven Birds","Lục Xà":"Six Snakes","Quan Nhật":"Official Day","Cát Kỳ":"Lucky Period","Ngọc Vũ":"Jade Canopy","Đại Thời":"Major Season","Đại Bại":"Great Defeat","Hàm Trì":"Salt Pool","Thủ Nhật":"Guard Day","Thiên Vu":"Heavenly Shaman","Phúc Đức":"Fortune Virtue","Lục Nghi":"Six Rites","Kim Đường":"Gold Hall","Yếm Đối":"Aversion Confrontation","Chiêu Dao":"Beckoning Shake","Cửu Không":"Nine Voids","Cửu Khảm":"Nine Pits","Cửu Tiêu":"Nine Heavens","Tướng Nhật":"General Day","Bảo Quang":"Precious Light","Thiên Cương":"Heavenly Gang","Nguyệt Hình":"Monthly Punishment","Nguyệt Hại":"Monthly Harm","Du Họa":"Wandering Calamity","Trùng Nhật":"Repeated Day","Thời Đức":"Seasonal Virtue","Dân Nhật":"People Day","Tam Hợp":"Three Harmonies","Lâm Nhật":"Approaching Day","Thời Âm":"Seasonal Yin","Minh Phệ":"Bright Bite","Tử Khí":"Death Qi","Địa Nang":"Earth Pouch","Nguyệt Đức Hợp":"Monthly Virtue Union","Kính An":"Respectful Peace","Phổ Hộ":"Universal Protection","Giải Thần":"Deliverance Spirit","Tiểu Hao":"Minor Loss","Thiên Đức Hợp":"Heavenly Virtue Union","Nguyệt Không":"Monthly Emptiness","Dịch Mã":"Post Horse","Thiên Hậu":"Heavenly Empress","Trừ Thần":"Removal Spirit","Nguyệt Phá":"Monthly Break","Đại Hao":"Major Loss","Ngũ Ly":"Five Separations","Âm Đức":"Hidden Virtue","Phúc Sinh":"Fortune Birth","Thiên Lại":"Heavenly Leper","Trí Tử":"Causes Death","Nguyên Vũ":"Primal Warrior","Dương Đức":"Yang Virtue","Thiên Hỷ":"Heavenly Joy","Thiên Y":"Heavenly Healer","Nguyệt Yếm":"Monthly Aversion","Địa Hỏa":"Earthly Fire","Tứ Kích":"Four Strikes","Đại Sát":"Great Sha","Đại Hội":"Great Assembly","Thiên Nguyện":"Heavenly Vow","Lục Hợp":"Six Harmonies","Ngũ Phú":"Five Wealths","Thánh Tâm":"Sacred Heart","Hà Khôi":"River Chief","Kiếp Sát":"Robbery Sha","Tứ Cùng":"Four Extremes","Xúc Thủy Long":"Water-touching Dragon","Bát Phong":"Eight Winds","Thiên Xá":"Heavenly Pardon","Ngũ Mộ":"Five Tombs","Bát Chuyên":"Eight Specials","Âm Thác":"Yin Error","Tứ Hao":"Four Losses","Dương Thác":"Yang Error","Tứ Phế":"Four Wastes","Tam Âm":"Three Yins","Tiểu Hội":"Minor Assembly","Âm Đạo Xung Dương":"Yin Path Clashes Yang","Đơn Âm":"Solitary Yin","Cô Thần":"Solitary Spirit","Âm Vị":"Yin Position","Hành Ngận":"Action Hindrance","Liễu Lệ":"Willow Tears","Tuyệt Âm":"Extinct Yin","Thuần Dương":"Pure Yang","Tuế Bạc":"Year Thinness","Âm Dương Giao Phá":"Yin-Yang Mutual Break","Âm Dương Câu Thác":"Yin-Yang Entanglement","Âm Dương Kích Xung":"Yin-Yang Strike Clash","Trục Trận":"Chasing Formation","Dương Thác Âm Xung":"Yang Error Yin Clash","Thất Phù":"Seven Talismans","Thiên Cẩu":"Heavenly Dog","Thành Nhật":"Completion Day","Thiên Phù":"Heavenly Talisman","Cô Dương":"Solitary Yang","Tuyệt Dương":"Extinct Yang","Thuần Âm":"Pure Yin","Âm Thần":"Yin Spirit","Giải Trừ":"Deliverance","Dương Phá Âm Xung":"Yang Break Yin Clash","Tam Tang":"Three Mournings","Quỷ Khốc":"Ghost Wailing","Đại Thoái":"Great Retreat","Tứ Ly":"Four Separations"};
+var CN2EN={};
+(function(){for(var zh in YJ_EN)CN2EN[zh]=YJ_EN[zh];for(var k in VI){if(k.indexOf('sn.')===0){var z=I18n.getMessage(k);if(z&&SN_EN[VI[k]])CN2EN[z]=SN_EN[VI[k]];}}CN2EN['无']='None';})();
 function zhCall(fn){I18n.setLanguage('chs');try{return fn();}finally{I18n.setLanguage('vi');}}
-function trList(list){var out=[];for(var i=0;i<list.length;i++)out.push(CN2VI[list[i]]||list[i]);return out;}
+function trList(list){var M=QLANG==='en'?CN2EN:CN2VI;var out=[];for(var i=0;i<list.length;i++)out.push(M[list[i]]||list[i]);return out;}
 function dayYi(lu){return trList(zhCall(function(){return lu.getDayYi();}));}
 function dayJi(lu){return trList(zhCall(function(){return lu.getDayJi();}));}
 function dayJiShen(lu){return trList(zhCall(function(){return lu.getDayJiShen();}));}
 function dayXiongSha(lu){return trList(zhCall(function(){return lu.getDayXiongSha();}));}
 function timeYi(t){return trList(zhCall(function(){return t.getYi();}));}
 function timeJi(t){return trList(zhCall(function(){return t.getJi();}));}
-function zhCollect(lu){ /* một lần chuyển ngôn ngữ lấy hết nghi kỵ ngày + giờ */
+function zhCollect(lu){ /* một lần chuyển ngôn ngữ lấy hết nghi kỵ ngày + giờ; raw = chữ Hán gốc để khóa logic */
   return zhCall(function(){
-    var out={yi:trList(lu.getDayYi()),ji:trList(lu.getDayJi()),jiShen:trList(lu.getDayJiShen()),xiongSha:trList(lu.getDayXiongSha()),times:[]};
+    var ryi=lu.getDayYi(),rji=lu.getDayJi();
+    var out={yi:trList(ryi),ji:trList(rji),jiShen:trList(lu.getDayJiShen()),xiongSha:trList(lu.getDayXiongSha()),times:[],raw:{yi:ryi,ji:rji,times:[]}};
     var ts=lu.getTimes();
-    for(var i=0;i<ts.length;i++)out.times.push({yi:trList(ts[i].getYi()),ji:trList(ts[i].getJi())});
+    for(var i=0;i<ts.length;i++){var ty=ts[i].getYi(),tj=ts[i].getJi();out.times.push({yi:trList(ty),ji:trList(tj)});out.raw.times.push({yi:ty,ji:tj});}
     return out;
   });
 }
@@ -87,6 +96,39 @@ function zhCollect(lu){ /* một lần chuyển ngôn ngữ lấy hết nghi k�
 var NAYIN=[['Hải Trung Kim','Kim'],['Lô Trung Hỏa','Hỏa'],['Đại Lâm Mộc','Mộc'],['Lộ Bàng Thổ','Thổ'],['Kiếm Phong Kim','Kim'],['Sơn Đầu Hỏa','Hỏa'],['Giản Hạ Thủy','Thủy'],['Thành Đầu Thổ','Thổ'],['Bạch Lạp Kim','Kim'],['Dương Liễu Mộc','Mộc'],['Tuyền Trung Thủy','Thủy'],['Ốc Thượng Thổ','Thổ'],['Tích Lịch Hỏa','Hỏa'],['Tùng Bách Mộc','Mộc'],['Trường Lưu Thủy','Thủy'],['Sa Trung Kim','Kim'],['Sơn Hạ Hỏa','Hỏa'],['Bình Địa Mộc','Mộc'],['Bích Thượng Thổ','Thổ'],['Kim Bạch Kim','Kim'],['Phúc Đăng Hỏa','Hỏa'],['Thiên Hà Thủy','Thủy'],['Đại Dịch Thổ','Thổ'],['Thoa Xuyến Kim','Kim'],['Tang Đố Mộc','Mộc'],['Đại Khê Thủy','Thủy'],['Sa Trung Thổ','Thổ'],['Thiên Thượng Hỏa','Hỏa'],['Thạch Lựu Mộc','Mộc'],['Đại Hải Thủy','Thủy']];
 function nayinOf(ganIdx,zhiIdx){var n=((ganIdx*6-zhiIdx*5)%60+60)%60;var p=NAYIN[Math.floor(n/2)];return{name:p[0],el:p[1]};}
 function bachKy(full){return full.split(',')[0].replace(' không ',' kỵ ');}
+/* ===== LỚP HIỂN THỊ TIẾNG ANH ===== */
+var EL_EN={'Kim':'Metal','Mộc':'Wood','Thủy':'Water','Hỏa':'Fire','Thổ':'Earth'};
+var GAN_EN=['Jia','Yi','Bing','Ding','Wu','Ji','Geng','Xin','Ren','Gui'];
+var ZHI_EN=['Zi','Chou','Yin','Mao','Chen','Si','Wu','Wei','Shen','You','Xu','Hai'];
+var SX_EN=['Rat','Ox','Tiger','Rabbit','Dragon','Snake','Horse','Goat','Monkey','Rooster','Dog','Pig'];
+var TRUC_EN={'Kiến':'Build','Trừ':'Remove','Mãn':'Full','Bình':'Balance','Định':'Stable','Chấp':'Hold','Phá':'Break','Nguy':'Danger','Thành':'Success','Thu':'Receive','Khai':'Open','Bế':'Close'};
+var TIANSHEN_EN={'Thanh Long':'Azure Dragon','Minh Đường':'Bright Hall','Thiên Hình':'Heavenly Punishment','Chu Tước':'Vermilion Bird','Kim Quỹ':'Gold Chest','Bảo Quang':'Precious Light','Bạch Hổ':'White Tiger','Ngọc Đường':'Jade Hall','Thiên Lao':'Heavenly Prison','Huyền Vũ':'Black Tortoise','Tư Mệnh':'Director of Fate','Câu Trần':'Gou Chen','Thiên Đức':'Heavenly Virtue'};
+var XIU_EN={'Giác':'Horn','Cang':'Neck','Đê':'Base','Phòng':'Room','Tâm':'Heart','Vĩ':'Tail','Cơ':'Sieve','Đẩu':'Dipper','Ngưu':'Ox','Nữ':'Girl','Hư':'Emptiness','Nguy':'Roof','Thất':'Encampment','Bích':'Wall','Khuê':'Legs','Lâu':'Bond','Vị':'Stomach','Mão':'Hair','Tất':'Net','Chủy':'Beak','Sâm':'Three Stars','Tỉnh':'Well','Quỷ':'Ghost','Liễu':'Willow','Tinh':'Star','Trương':'Extended Net','Dực':'Wings','Chẩn':'Chariot'};
+var DIR_EN={'Đông':'East','Nam':'South','Tây':'West','Bắc':'North','Đông Bắc':'Northeast','Đông Nam':'Southeast','Tây Bắc':'Northwest','Tây Nam':'Southwest'};
+var GUA_EN={'Khảm':'Kan','Khôn':'Kun','Chấn':'Zhen','Tốn':'Xun','Càn':'Qian','Đoài':'Dui','Cấn':'Gen','Ly':'Li'};
+var NHOM_EN={'Đông tứ mệnh':'East group','Tây tứ mệnh':'West group'};
+var NAYIN_EN=['Sea Metal','Furnace Fire','Great Forest Wood','Roadside Earth','Sword Metal','Mountaintop Fire','Stream Water','City Wall Earth','White Wax Metal','Willow Wood','Spring Water','Rooftop Earth','Thunderbolt Fire','Pine and Cypress Wood','Long River Water','Sand Metal','Mountain Foot Fire','Plain Wood','Wall Earth','Gold Foil Metal','Lamp Fire','Heavenly River Water','Great Post Earth','Hairpin Metal','Mulberry Wood','Great Stream Water','Sand Earth','Heavenly Fire','Pomegranate Wood','Ocean Water'];
+function nayinENOf(ganIdx,zhiIdx){var n=((ganIdx*6-zhiIdx*5)%60+60)%60;return NAYIN_EN[Math.floor(n/2)];}
+var PENGZU_GAN_EN=['Jia: avoid opening storehouses — wealth will scatter','Yi: avoid planting — crops will not grow','Bing: avoid repairing the stove — the hearth will be unsettled','Ding: avoid shaving the head — sores will form','Wu: avoid accepting land — the owner will not thrive','Ji: avoid breaking contracts — both sides lose','Geng: avoid weaving — the loom stands empty','Xin: avoid making sauces — the maker will not taste them','Ren: avoid channeling water — hard to guard','Gui: avoid lawsuits — weak case, strong opponent'];
+var PENGZU_ZHI_EN=['Zi: avoid fortune-telling — invites trouble','Chou: avoid wearing a hat — will not return home','Yin: avoid sacrifices — spirits will not receive them','Mao: avoid digging wells — water will not be sweet','Chen: avoid weeping — repeated mourning follows','Si: avoid long journeys — wealth goes into hiding','Wu: avoid roofing — the household will change','Wei: avoid taking medicine — poison enters the body','Shen: avoid setting the bed — spirits enter the room','You: avoid receiving guests — drunken disorder','Xu: avoid eating dog meat — strange things come','Hai: avoid marriage — unfavorable to the groom'];
+function bachKyEN(full){return full.split(' — ')[0];}
+function gzEN(ganIdx,zhiIdx){return GAN_EN[ganIdx]+' '+ZHI_EN[zhiIdx];}
+function elEN(el){return EL_EN[el]||el;}
+function dirEN(s){return DIR_EN[s]||s;}
+function posDirEN(s){return dirEN(posDir(s));}
+var QSTR={
+vi:{today:'Hôm nay',nextDay:'Ngày hôm sau →',pick:'📅 Chọn ngày',todayPrefix:'Hôm nay · ',none:'Không',night:' đêm',clashPrefix:'Xung tuổi ',supportEl:'Ngũ hành nâng đỡ: ',cardYi:'✅ Việc nên làm',cardJi:'⛔ Việc nên tránh',cardCat:'✨ Sao tốt',cardHung:'⚠️ Sao xấu',cardDir:'🧭 Hướng xuất hành',cardXung:'⚠️ Xung sát',cardHours:'🕐 Tốt xấu theo giờ',note:'Quẻ tính theo lịch vạn niên Trung Hoa (thư viện 6tail) đối chiếu bản mệnh của bạn — để tham khảo vui khi chơi, không thay quyết định thật ngoài đời.'},
+en:{today:'Today',nextDay:'Next day →',pick:'📅 Pick a date',todayPrefix:'Today · ',none:'None',night:' (night)',clashPrefix:'Clashes with ',supportEl:'Supportive element: ',cardYi:'✅ Things to do',cardJi:'⛔ Things to avoid',cardCat:'✨ Lucky stars',cardHung:'⚠️ Unlucky stars',cardDir:'🧭 Auspicious directions',cardXung:'⚠️ Clash & taboos',cardHours:'🕐 Fortune by hour',note:'Fortune calculated from the Chinese almanac (6tail library) matched against your birth chart — for fun while playing, not a substitute for real-life decisions.'}
+};
+function qs(k){return QSTR[QLANG][k];}
+function queNavLabels(){
+  var t=document.getElementById('que-btn-today'),n=document.getElementById('que-btn-next'),p=document.getElementById('que-pick-label');
+  if(t)t.textContent=qs('today');
+  if(n)n.textContent=qs('nextDay');
+  if(p)p.textContent=qs('pick');
+  var c=document.getElementById('que-close');
+  if(c)c.setAttribute('aria-label',QLANG==='en'?'Close':'Đóng');
+}
 
 I18n.setMessages('vi',VI);
 I18n.setLanguage('vi');
@@ -175,35 +217,40 @@ function queBirthInfo(b){
 var TRUC_TOT={'Mãn':1,'Thành':1,'Khai':1,'Định':1};
 var TRUC_XAU={'Phá':1,'Nguy':1,'Bế':1};
 function queScore(bi,lu){
+  var EN=QLANG==='en';
   var score=0,reasons=[];
   var dGanIdx=GAN_N.indexOf(lu.getDayGan());
   var dZhiIdx=ZHI_N.indexOf(lu.getDayZhi());
   var dEl=GAN_EL[dGanIdx];
+  var dElD=EN?elEN(dEl):dEl, dmD=EN?elEN(bi.nhatChuEl):bi.nhatChuEl;
+  var zhiD=EN?ZHI_EN[dZhiIdx]:ZHI_N[dZhiIdx], sxD=EN?SX_EN[bi.yearZhiIdx]:bi.sx;
   var rel=elRel(dEl,bi.nhatChuEl);
-  if(rel==='sinh'){score+=2;reasons.push('Hành '+dEl+' của ngày sinh cho nhật chủ '+bi.nhatChuEl+' của bạn — ngày nâng đỡ bản mệnh.');}
-  else if(rel==='khac'){score-=2;reasons.push('Hành '+dEl+' của ngày khắc nhật chủ '+bi.nhatChuEl+' của bạn — ngày đè nén bản mệnh.');}
-  else if(rel==='duocSinh'){score-=1;reasons.push('Nhật chủ '+bi.nhatChuEl+' sinh cho hành '+dEl+' của ngày — hao khí, nên giữ sức.');}
-  else if(rel==='biKhac'){score+=1;reasons.push('Nhật chủ '+bi.nhatChuEl+' khắc được hành '+dEl+' của ngày — bạn nắm thế chủ động.');}
-  else{score+=1;reasons.push('Ngày cùng hành '+dEl+' với nhật chủ — đồng khí tương cầu.');}
+  if(rel==='sinh'){score+=2;reasons.push(EN?('The day\'s '+dElD+' element nourishes your Day Master '+dmD+' — the day supports your destiny.'):('Hành '+dEl+' của ngày sinh cho nhật chủ '+bi.nhatChuEl+' của bạn — ngày nâng đỡ bản mệnh.'));}
+  else if(rel==='khac'){score-=2;reasons.push(EN?('The day\'s '+dElD+' element overcomes your Day Master '+dmD+' — the day presses against your destiny.'):('Hành '+dEl+' của ngày khắc nhật chủ '+bi.nhatChuEl+' của bạn — ngày đè nén bản mệnh.'));}
+  else if(rel==='duocSinh'){score-=1;reasons.push(EN?('Your Day Master '+dmD+' nourishes the day\'s '+dElD+' element — energy drains outward, conserve strength.'):('Nhật chủ '+bi.nhatChuEl+' sinh cho hành '+dEl+' của ngày — hao khí, nên giữ sức.'));}
+  else if(rel==='biKhac'){score+=1;reasons.push(EN?('Your Day Master '+dmD+' overcomes the day\'s '+dElD+' element — you hold the initiative.'):('Nhật chủ '+bi.nhatChuEl+' khắc được hành '+dEl+' của ngày — bạn nắm thế chủ động.'));}
+  else{score+=1;reasons.push(EN?('The day shares your Day Master element '+dElD+' — like attracts like.'):('Ngày cùng hành '+dEl+' với nhật chủ — đồng khí tương cầu.'));}
   var zr=zhiRel(dZhiIdx,bi.yearZhiIdx);
-  if(zr==='xung'){score-=2;reasons.push('Chi ngày '+ZHI_N[dZhiIdx]+' xung tuổi '+bi.sx+' của bạn — tránh việc lớn, đi xa cẩn thận.');}
-  else if(zr==='luchop'){score+=1;reasons.push('Chi ngày '+ZHI_N[dZhiIdx]+' lục hợp với tuổi '+bi.sx+' — dễ gặp người giúp đỡ.');}
-  else if(zr==='tamhop'){score+=1;reasons.push('Chi ngày '+ZHI_N[dZhiIdx]+' tam hợp với tuổi '+bi.sx+' — thuận lợi kết giao, hợp tác.');}
+  if(zr==='xung'){score-=2;reasons.push(EN?('The day branch '+zhiD+' clashes with your '+sxD+' sign — avoid major undertakings, travel with care.'):('Chi ngày '+ZHI_N[dZhiIdx]+' xung tuổi '+bi.sx+' của bạn — tránh việc lớn, đi xa cẩn thận.'));}
+  else if(zr==='luchop'){score+=1;reasons.push(EN?('The day branch '+zhiD+' forms a Six Harmony with your '+sxD+' sign — help from others comes easily.'):('Chi ngày '+ZHI_N[dZhiIdx]+' lục hợp với tuổi '+bi.sx+' — dễ gặp người giúp đỡ.'));}
+  else if(zr==='tamhop'){score+=1;reasons.push(EN?('The day branch '+zhiD+' forms a Three Harmony with your '+sxD+' sign — good for partnerships and connections.'):('Chi ngày '+ZHI_N[dZhiIdx]+' tam hợp với tuổi '+bi.sx+' — thuận lợi kết giao, hợp tác.'));}
   var truc=lu.getZhiXing();
-  if(TRUC_TOT[truc]){score+=1;reasons.push('Trực '+truc+' là trực tốt — việc khởi đầu dễ thành.');}
-  else if(TRUC_XAU[truc]){score-=1;reasons.push('Trực '+truc+' là trực xấu — nên hoãn việc quan trọng.');}
+  var trucD=EN?(TRUC_EN[truc]||truc):truc;
+  if(TRUC_TOT[truc]){score+=1;reasons.push(EN?('The '+trucD+' day officer is favorable — new beginnings tend to succeed.'):('Trực '+truc+' là trực tốt — việc khởi đầu dễ thành.'));}
+  else if(TRUC_XAU[truc]){score-=1;reasons.push(EN?('The '+trucD+' day officer is unfavorable — postpone important matters.'):('Trực '+truc+' là trực xấu — nên hoãn việc quan trọng.'));}
   var tsType=lu.getDayTianShenType();
-  if(tsType==='Hoàng đạo'){score+=1;reasons.push('Ngày Hoàng đạo ('+lu.getDayTianShen()+') — cát thần trực ngày.');}
-  else{score-=1;reasons.push('Ngày Hắc đạo ('+lu.getDayTianShen()+') — hung thần trực ngày, làm việc gì cũng nên chậm lại một nhịp.');}
-  var yi=dayYi(lu);
-  var good=['Xuất hành','Cầu tài','Giao dịch','Khai trương','Cầu phúc','Nhập trạch','Cưới gả'];
-  for(var i=0;i<good.length;i++){if(yi.indexOf(good[i])>=0){score+=1;reasons.push('Hoàng lịch nghi "'+good[i]+'" — hợp việc ra ngoài, cầu tài.');break;}}
+  var tsD=EN?(TIANSHEN_EN[lu.getDayTianShen()]||lu.getDayTianShen()):lu.getDayTianShen();
+  if(tsType==='Hoàng đạo'){score+=1;reasons.push(EN?('Auspicious day ('+tsD+') — a lucky spirit presides over the day.'):('Ngày Hoàng đạo ('+lu.getDayTianShen()+') — cát thần trực ngày.'));}
+  else{score-=1;reasons.push(EN?('Inauspicious day ('+tsD+') — an unlucky spirit presides; slow everything down a beat.'):('Ngày Hắc đạo ('+lu.getDayTianShen()+') — hung thần trực ngày, làm việc gì cũng nên chậm lại một nhịp.'));}
+  var rawYi=zhCall(function(){return lu.getDayYi();});
+  var goodZh=['出行','求财','交易','开市','祈福','入宅','嫁娶'];
+  for(var i=0;i<goodZh.length;i++){if(rawYi.indexOf(goodZh[i])>=0){score+=1;var gname=EN?(CN2EN[goodZh[i]]||goodZh[i]):(CN2VI[goodZh[i]]||goodZh[i]);reasons.push(EN?('The almanac favors "'+gname+'" today — good for going out and seeking wealth.'):('Hoàng lịch nghi "'+gname+'" — hợp việc ra ngoài, cầu tài.'));break;}}
   var verdict,cls;
-  if(score>=4){verdict='ĐẠI CÁT';cls='cat';}
-  else if(score>=2){verdict='CÁT';cls='cat';}
-  else if(score<=-3){verdict='ĐẠI HUNG';cls='hung';}
-  else if(score<=-1){verdict='HUNG';cls='hung';}
-  else{verdict='BÌNH';cls='binh';}
+  if(score>=4){verdict=EN?'GREAT FORTUNE':'ĐẠI CÁT';cls='cat';}
+  else if(score>=2){verdict=EN?'FORTUNE':'CÁT';cls='cat';}
+  else if(score<=-3){verdict=EN?'GREAT MISFORTUNE':'ĐẠI HUNG';cls='hung';}
+  else if(score<=-1){verdict=EN?'MISFORTUNE':'HUNG';cls='hung';}
+  else{verdict=EN?'NEUTRAL':'BÌNH';cls='binh';}
   var dungThan=null;
   for(var e in SINH){if(SINH[e]===bi.nhatChuEl)dungThan=e;}
   return{score:score,verdict:verdict,cls:cls,reasons:reasons,dayEl:dEl,dGanIdx:dGanIdx,dZhiIdx:dZhiIdx,dungThan:dungThan};
@@ -246,51 +293,57 @@ function quePickDate(v){
 }
 function queGoToday(){_queDate=queToday();queRender();}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
-function hourRating(t,yi,ji,bi){
+function hourRating(t,yi,ji,bi,rawJi){
   var sc=0;
   var hoang=t.getTianShenType()==='Hoàng đạo';
   sc+=hoang?1:-1;
   var diff=yi.length-ji.length;
   if(diff>=3)sc+=1;else if(diff<0)sc-=1;
-  if(ji.indexOf('Mọi việc đều kỵ')>=0)sc-=2;
+  if(rawJi?rawJi.indexOf('诸事不宜')>=0:ji.indexOf('Mọi việc đều kỵ')>=0)sc-=2;
   if(yi.length===0)sc-=1;
   var zhiIdx=ZHI_N.indexOf(t.getZhi());
   if(((zhiIdx-bi.yearZhiIdx)%12+12)%12===6)sc-=1;
-  var label=sc>=2?'Tốt':(sc<=-2?'Xấu':'Bình thường');
-  return{hoang:hoang,label:label,cls:label==='Tốt'?'tot':(label==='Xấu'?'xau':'binh')};
+  var cls=sc>=2?'tot':(sc<=-2?'xau':'binh');
+  var label=QLANG==='en'?(cls==='tot'?'Good':(cls==='xau'?'Bad':'Neutral')):(cls==='tot'?'Tốt':(cls==='xau'?'Xấu':'Bình thường'));
+  return{hoang:hoang,label:label,cls:cls};
 }
 function queRender(){
   var b=queProfile();if(!b)return;
+  var EN=QLANG==='en';
   var bi=queBirthInfo(b);
   var d=_queDate||queToday();
   var lu=solarToLunar(d.getFullYear(),d.getMonth()+1,d.getDate());
-  var WEEK=['Chủ nhật','Thứ hai','Thứ ba','Thứ tư','Thứ năm','Thứ sáu','Thứ bảy'];
+  var WEEK=EN?['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']:['Chủ nhật','Thứ hai','Thứ ba','Thứ tư','Thứ năm','Thứ sáu','Thứ bảy'];
   var sc=queScore(bi,lu);
   var isToday=d.getTime()===queToday().getTime();
+  queNavLabels();
   var title=document.getElementById('que-title');
-  if(title)title.textContent='Quẻ của '+(bi.name||'bạn');
+  if(title)title.textContent=EN?(bi.name?bi.name+"'s Daily Fortune":'Your Daily Fortune'):('Quẻ của '+(bi.name||'bạn'));
   var sub=document.getElementById('que-subtitle');
-  if(sub)sub.textContent='Cung '+bi.guaInfo.name+' ('+bi.guaInfo.el+') · '+bi.lunarYearGZ+' · '+bi.guaInfo.nhom+' · '+bi.yearNayin.name+' · Nhật chủ '+bi.dayGan+' '+bi.nhatChuEl;
+  if(sub)sub.textContent=EN?('Palace '+(GUA_EN[bi.guaInfo.name]||bi.guaInfo.name)+' ('+elEN(bi.guaInfo.el)+') · '+gzEN(GAN_N.indexOf(bi.lunarYearGZ.split(' ')[0]),bi.yearZhiIdx)+' · '+(NHOM_EN[bi.guaInfo.nhom]||bi.guaInfo.nhom)+' · '+nayinENOf(GAN_N.indexOf(bi.lunarYearGZ.split(' ')[0]),bi.yearZhiIdx)+' · Day Master '+GAN_EN[bi.dayGanIdx]+' '+elEN(bi.nhatChuEl)):('Cung '+bi.guaInfo.name+' ('+bi.guaInfo.el+') · '+bi.lunarYearGZ+' · '+bi.guaInfo.nhom+' · '+bi.yearNayin.name+' · Nhật chủ '+bi.dayGan+' '+bi.nhatChuEl);
   var zc=zhCollect(lu);
-  var yi=zc.yi.filter(function(x){return x&&x!=='Không';});
-  var ji=zc.ji.filter(function(x){return x&&x!=='Không';});
-  var catThan=zc.jiShen.filter(function(x){return x&&x!=='Không';});
-  var hungSat=zc.xiongSha.filter(function(x){return x&&x!=='Không';});
+  var noneTxt=qs('none');
+  var yi=zc.yi.filter(function(x){return x&&x!==noneTxt;});
+  var ji=zc.ji.filter(function(x){return x&&x!==noneTxt;});
+  var catThan=zc.jiShen.filter(function(x){return x&&x!==noneTxt;});
+  var hungSat=zc.xiongSha.filter(function(x){return x&&x!==noneTxt;});
   var dayNayin=nayinOf(sc.dGanIdx,sc.dZhiIdx);
+  var dayNayinD=EN?nayinENOf(sc.dGanIdx,sc.dZhiIdx):dayNayin.name;
   var scoreTxt=(sc.score>0?'+':'')+sc.score;
   var reasons=sc.reasons.map(function(r){return '<li>'+esc(r)+'</li>';}).join('');
-  if(sc.dungThan)reasons+='<li>Ngũ hành nâng đỡ: <b style="color:'+EL_COLOR[sc.dungThan]+'">'+sc.dungThan+'</b></li>';
-  var xungLine='Tuổi xung: '+esc(lu.getDayChong())+' - Hướng sát: '+esc(lu.getDaySha())+' - Bách kỵ: '+esc(bachKy(PENGZU_GAN[sc.dGanIdx]))+', '+esc(bachKy(PENGZU_ZHI[sc.dZhiIdx]))+'.';
+  if(sc.dungThan)reasons+='<li>'+qs('supportEl')+'<b style="color:'+EL_COLOR[sc.dungThan]+'">'+esc(EN?elEN(sc.dungThan):sc.dungThan)+'</b></li>';
+  var xungLine=EN?('Clashing sign: '+esc(SX_EN[ZHI_N.indexOf(lu.getDayChong())]||lu.getDayChong())+' - Harmful direction: '+esc(dirEN(lu.getDaySha()))+' - Peng Zu taboos: '+esc(bachKyEN(PENGZU_GAN_EN[sc.dGanIdx]))+', '+esc(bachKyEN(PENGZU_ZHI_EN[sc.dZhiIdx]))+'.'):('Tuổi xung: '+esc(lu.getDayChong())+' - Hướng sát: '+esc(lu.getDaySha())+' - Bách kỵ: '+esc(bachKy(PENGZU_GAN[sc.dGanIdx]))+', '+esc(bachKy(PENGZU_ZHI[sc.dZhiIdx]))+'.');
   var nowHour=new Date().getHours();
   var times=lu.getTimes();
   var hoursHtml='';
   for(var i=0;i<times.length;i++){
     var t=times[i];
-    var tyi=zc.times[i].yi.filter(function(x){return x&&x!=='Không';});
-    var tji=zc.times[i].ji.filter(function(x){return x&&x!=='Không';});
-    var rt=hourRating(t,tyi,tji,bi);
-    var zhiName=t.getZhi();
-    var isNight=(i===times.length-1&&zhiName==='Tý');
+    var tyi=zc.times[i].yi.filter(function(x){return x&&x!==noneTxt;});
+    var tji=zc.times[i].ji.filter(function(x){return x&&x!==noneTxt;});
+    var rt=hourRating(t,tyi,tji,bi,zc.raw.times[i].ji);
+    var zhiIdx=ZHI_N.indexOf(t.getZhi());
+    var zhiName=EN?ZHI_EN[zhiIdx]:t.getZhi();
+    var isNight=(i===times.length-1&&t.getZhi()==='Tý');
     var range=t.getMinHm().slice(0,2)+'–'+t.getMaxHm().slice(0,2)+'h';
     var isNow=false;
     if(isToday){
@@ -299,29 +352,44 @@ function queRender(){
       if(i===0)isNow=(nowHour===23||nowHour===0);
     }
     var tags='';
-    if(rt.hoang)tags+='<span class="que-htag hoang">Hoàng đạo</span>';
-    else if(rt.label==='Xấu')tags+='<span class="que-htag hac">Hắc đạo</span>';
+    if(rt.hoang)tags+='<span class="que-htag hoang">'+(EN?'Auspicious':'Hoàng đạo')+'</span>';
+    else if(rt.cls==='xau')tags+='<span class="que-htag hac">'+(EN?'Inauspicious':'Hắc đạo')+'</span>';
     tags+='<span class="que-htag '+rt.cls+'">'+rt.label+'</span>';
-    var yiLabel=rt.hoang?'Nên làm':'Cân nhắc';
+    var yiLabel=rt.hoang?(EN?'Favorable':'Nên làm'):(EN?'Consider':'Cân nhắc');
+    var tsD=EN?(TIANSHEN_EN[t.getTianShen()]||t.getTianShen()):t.getTianShen();
+    var gzD=EN?gzEN(GAN_N.indexOf(t.getGan()),zhiIdx):gz(t.getGan(),t.getZhi());
+    var clashD=EN?SX_EN[SX_N.indexOf(t.getChongShengXiao())]:t.getChongShengXiao();
     hoursHtml+='<div class="que-hour'+(isNow?' now':'')+'">'
-      +'<div class="que-hour-h"><b>'+esc(zhiName)+(isNight?' đêm':'')+'</b> <span class="que-hour-r">'+range+'</span> '+esc(gz(t.getGan(),t.getZhi()))+' · '+esc(t.getTianShen())+' '+tags+'</div>'
-      +'<div class="que-hour-b">'+yiLabel+': '+esc(tyi.join(', ')||'Không')+'</div>'
-      +'<div class="que-hour-b">Kỵ (Không nên): '+esc(tji.join(', ')||'Không')+' · Xung tuổi '+esc(t.getChongShengXiao())+'</div>'
+      +'<div class="que-hour-h"><b>'+esc(zhiName)+(isNight?qs('night'):'')+'</b> <span class="que-hour-r">'+range+'</span> '+esc(gzD)+' · '+esc(tsD)+' '+tags+'</div>'
+      +'<div class="que-hour-b">'+yiLabel+': '+esc(tyi.join(', ')||noneTxt)+'</div>'
+      +'<div class="que-hour-b">'+(EN?'Avoid: ':'Kỵ (Không nên): ')+esc(tji.join(', ')||noneTxt)+' · '+qs('clashPrefix')+esc(clashD)+'</div>'
       +'</div>';
   }
+  var dateLine;
+  if(EN){
+    var lm=lu.getMonth(), ld=lu.getDay();
+    var lmTxt=(lm<0?'leap lunar month '+(-lm):'lunar month '+lm);
+    var luck=lu.getXiuLuck()==='Cát'?'good luck':'bad luck';
+    dateLine=(isToday?qs('todayPrefix'):'')+WEEK[d.getDay()]+' '+queFmt(d)+' — Day '+ld+' of '+lmTxt+', '+gzEN(GAN_N.indexOf(lu.getYearGan()),ZHI_N.indexOf(lu.getYearZhi()))+' year · Day '+gzEN(sc.dGanIdx,sc.dZhiIdx)+' · '+(TRUC_EN[lu.getZhiXing()]||lu.getZhiXing())+' day officer · '+(XIU_EN[lu.getXiu()]||lu.getXiu())+' mansion ('+luck+') · Na Yin: '+dayNayinD;
+  }else{
+    dateLine=(isToday?qs('todayPrefix'):'')+WEEK[d.getDay()]+' '+queFmt(d)+' — '+esc(lu.getDayInChinese())+' tháng '+esc(lu.getMonthInChinese())+' năm '+esc(gz(lu.getYearGan(),lu.getYearZhi()))+' · Ngày '+esc(gz(lu.getDayGan(),lu.getDayZhi()))+' · Trực '+esc(lu.getZhiXing())+' · Sao '+esc(lu.getXiu())+' ('+esc(lu.getXiuLuck().toLowerCase())+') · Nạp âm '+esc(dayNayinD);
+  }
+  var dirLabels=EN?['Joy god','Fortune god','Wealth god','Yang noble','Yin noble']:['Hỷ thần','Phúc thần','Tài thần','Dương quý','Âm quý'];
+  var dirVals=[lu.getDayPositionXi(),lu.getDayPositionFu(),lu.getDayPositionCai(),lu.getDayPositionYangGui(),lu.getDayPositionYinGui()];
+  var dirHtml=dirLabels.map(function(lb,i){return lb+': <b>'+esc(EN?posDirEN(dirVals[i]):posDir(dirVals[i]))+'</b>';}).join('<br>');
   var html=''
-  +'<div class="que-date-line">'+(isToday?'Hôm nay · ':'')+WEEK[d.getDay()]+' '+queFmt(d)+' — '+esc(lu.getDayInChinese())+' tháng '+esc(lu.getMonthInChinese())+' năm '+esc(gz(lu.getYearGan(),lu.getYearZhi()))+' · Ngày '+esc(gz(lu.getDayGan(),lu.getDayZhi()))+' · Trực '+esc(lu.getZhiXing())+' · Sao '+esc(lu.getXiu())+' ('+esc(lu.getXiuLuck().toLowerCase())+') · Nạp âm '+esc(dayNayin.name)+'</div>'
+  +'<div class="que-date-line">'+dateLine+'</div>'
   +'<div class="que-verdict '+sc.cls+'"><div class="que-verdict-word">'+sc.verdict+' <span class="que-verdict-score">('+scoreTxt+')</span></div><ul class="que-reasons">'+reasons+'</ul></div>'
   +'<div class="que-grid">'
-  +'<div class="que-card"><div class="que-card-t">✅ Việc nên làm</div><div class="que-card-b">'+esc(yi.join(' · ')||'—')+'</div></div>'
-  +'<div class="que-card"><div class="que-card-t">⛔ Việc nên tránh</div><div class="que-card-b">'+esc(ji.join(' · ')||'—')+'</div></div>'
-  +'<div class="que-card"><div class="que-card-t">✨ Sao tốt</div><div class="que-card-b">'+esc(catThan.join(' · ')||'—')+'</div></div>'
-  +'<div class="que-card"><div class="que-card-t">⚠️ Sao xấu</div><div class="que-card-b">'+esc(hungSat.join(' · ')||'—')+'</div></div>'
-  +'<div class="que-card"><div class="que-card-t">🧭 Hướng xuất hành</div><div class="que-card-b">Hỷ thần: <b>'+esc(posDir(lu.getDayPositionXi()))+'</b><br>Phúc thần: <b>'+esc(posDir(lu.getDayPositionFu()))+'</b><br>Tài thần: <b>'+esc(posDir(lu.getDayPositionCai()))+'</b><br>Dương quý: <b>'+esc(posDir(lu.getDayPositionYangGui()))+'</b><br>Âm quý: <b>'+esc(posDir(lu.getDayPositionYinGui()))+'</b></div></div>'
-  +'<div class="que-card"><div class="que-card-t">⚠️ Xung sát</div><div class="que-card-b">'+xungLine+'</div></div>'
+  +'<div class="que-card"><div class="que-card-t">'+qs('cardYi')+'</div><div class="que-card-b">'+esc(yi.join(' · ')||'—')+'</div></div>'
+  +'<div class="que-card"><div class="que-card-t">'+qs('cardJi')+'</div><div class="que-card-b">'+esc(ji.join(' · ')||'—')+'</div></div>'
+  +'<div class="que-card"><div class="que-card-t">'+qs('cardCat')+'</div><div class="que-card-b">'+esc(catThan.join(' · ')||'—')+'</div></div>'
+  +'<div class="que-card"><div class="que-card-t">'+qs('cardHung')+'</div><div class="que-card-b">'+esc(hungSat.join(' · ')||'—')+'</div></div>'
+  +'<div class="que-card"><div class="que-card-t">'+qs('cardDir')+'</div><div class="que-card-b">'+dirHtml+'</div></div>'
+  +'<div class="que-card"><div class="que-card-t">'+qs('cardXung')+'</div><div class="que-card-b">'+xungLine+'</div></div>'
   +'</div>'
-  +'<div class="que-card que-wide"><div class="que-card-t">🕐 Tốt xấu theo giờ</div>'+hoursHtml+'</div>'
-  +'<div class="que-note">Quẻ tính theo lịch vạn niên Trung Hoa (thư viện 6tail) đối chiếu bản mệnh của bạn — để tham khảo vui khi chơi, không thay quyết định thật ngoài đời.</div>';
+  +'<div class="que-card que-wide"><div class="que-card-t">'+qs('cardHours')+'</div>'+hoursHtml+'</div>'
+  +'<div class="que-note">'+qs('note')+'</div>';
   var body=document.getElementById('que-body');
   if(body)body.innerHTML=html;
   var inp=document.getElementById('que-date-input');
@@ -341,15 +409,15 @@ function queSaveBirth(){
   var name=n?n.value.trim():'';
   var gender=g?g.value:'';
   var d=dob?dob.value:'';
-  if(!d||!gender){showToast('⚠️ Cần nhập ngày sinh và giới tính để reo quẻ',3000);return;}
+  if(!d||!gender){showToast(QLANG==='en'?'⚠️ Please enter your date of birth and gender to cast your fortune':'⚠️ Cần nhập ngày sinh và giới tính để reo quẻ',3000);return;}
   var p=d.split('-');
   var dt=new Date(+p[0],+p[1]-1,+p[2]);
-  if(isNaN(dt.getTime())||dt>new Date()){showToast('⚠️ Ngày sinh không hợp lệ',3000);return;}
+  if(isNaN(dt.getTime())||dt>new Date()){showToast(QLANG==='en'?'⚠️ Invalid date of birth':'⚠️ Ngày sinh không hợp lệ',3000);return;}
   if(!name&&typeof getAccountName==='function')name=getAccountName();
   GS.birth={name:name,gender:gender,dob:d};
   saveState();
   var bi=queBirthInfo(GS.birth);
-  showToast('☯ Đã lưu: cung '+bi.guaInfo.name+' '+bi.guaInfo.el+' · tuổi '+bi.sx+' — bấm Reo quẻ để xem',3500);
+  showToast(QLANG==='en'?('☯ Saved: Palace '+(GUA_EN[bi.guaInfo.name]||bi.guaInfo.name)+' '+elEN(bi.guaInfo.el)+' · '+SX_EN[bi.yearZhiIdx]+' sign — tap Fortune to view'):('☯ Đã lưu: cung '+bi.guaInfo.name+' '+bi.guaInfo.el+' · tuổi '+bi.sx+' — bấm Reo quẻ để xem'),3500);
 }
 
 /* expose */

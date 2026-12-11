@@ -248,15 +248,15 @@
 
 <!-- ==================== QUẺ CỦA TÔI ==================== -->
 <div id="screen-que" class="screen" data-noi18n>
-  <button class="scr-close" onclick="showScreen('screen-ar')" aria-label="Đóng">✕</button>
+  <button class="scr-close" id="que-close" onclick="showScreen('screen-ar')" aria-label="Đóng">✕</button>
   <div class="que-head">
     <div class="que-title" id="que-title">Quẻ của bạn</div>
     <div class="que-subtitle" id="que-subtitle"></div>
   </div>
   <div class="que-nav">
-    <button class="que-nav-btn" onclick="queGoToday()">Hôm nay</button>
-    <button class="que-nav-btn" onclick="queNav(1)">Ngày hôm sau →</button>
-    <label class="que-pick">📅 Chọn ngày<input type="date" id="que-date-input" onchange="quePickDate(this.value)"></label>
+    <button class="que-nav-btn" id="que-btn-today" onclick="queGoToday()">Hôm nay</button>
+    <button class="que-nav-btn" id="que-btn-next" onclick="queNav(1)">Ngày hôm sau →</button>
+    <label class="que-pick"><span id="que-pick-label">📅 Chọn ngày</span><input type="date" id="que-date-input" onchange="quePickDate(this.value)"></label>
   </div>
   <div class="que-body" id="que-body"></div>
 </div>
