@@ -194,11 +194,9 @@ function baguaRefresh() {
 /* ★ Thao tác duy nhất ★ */
 function baguaTap() {
   if (typeof SFX !== 'undefined') SFX.play('screen');
-  if (!_compassOn) { startSearchPhase(); return; }
-  if (_state === 'searching') {
-    showToast(baguaHasSensor() ? '☯ Gương đang dò yêu khí — đi theo hướng mũi đỏ chỉ.' : '☯ Gương đang dò yêu khí — hãy di chuyển xung quanh.', 3000);
-    return;
-  }
+  if (!_compassOn) { baguaCamOn(); startSearchPhase(); return; }
+  /* ★ v2.01: đang dò mà nhấn lần nữa → tắt dò yêu (tắt GPS, cảm biến, camera) */
+  if (_state === 'searching') { baguaScanOff(); return; }
   if (_state === 'scanning' || _state === 'detected') {
     if (typeof crosshairLocked !== 'undefined' && crosshairLocked) {
       showToast('☯ Đã khóa yêu thú trong vòng lưỡng nghi — xoay vòng chọn thú cưng rồi nhấn 🎯 để ra trận!', 3000);
@@ -207,7 +205,21 @@ function baguaTap() {
     showToast('☯ Xoay máy theo mũi đỏ, đưa yêu thú vào vòng lưỡng nghi của gương.', 3000);
     return;
   }
+  baguaCamOn();
   startSearchPhase();
+}
+
+/* ★ v2.01: tắt dò yêu — rời bí cảnh, tắt GPS, cảm biến chuyển động và camera để đỡ tốn pin */
+function baguaScanOff() {
+  if (typeof leaveRealm === 'function') leaveRealm();
+  if (typeof stopMovementDetection === 'function') stopMovementDetection();
+  if (typeof gpsStop === 'function') gpsStop();
+  if (typeof stopCamera === 'function') stopCamera();
+  showToast('☯ Đã tắt dò yêu. Nhấn Thái Cực để dò tiếp.', 3000);
+}
+/* Bật lại camera nếu đã tắt khi dừng dò */
+function baguaCamOn() {
+  if (typeof displayModeActive !== 'undefined' && displayModeActive === 'camera' && typeof startCamera === 'function') startCamera();
 }
 
 /* ★ v1.66: Phục yêu thành công — yêu thú xoáy vào vòng lưỡng nghi rồi tan biến */

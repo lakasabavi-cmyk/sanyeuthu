@@ -719,6 +719,7 @@ function removeRotationGuide() {
    ================================================================ */
 function cleanupAfterResult() {
   _state = 'idle';
+  stopMovementDetection();   /* ★ v2.01: tắt cả GPS / cảm biến của lượt dò đang dở */
   if (typeof gpsStop === 'function') gpsStop();
   yeuHopStop();
   clearTimeout(_detectTimer); _detectTimer = null;
@@ -768,7 +769,6 @@ function onCaptureFail(creature) {
     cleanupAfterResult();
     _fledCreature = creature;
     saveState(); updateAreaStatus();
-    showToast('💨 Yêu thú trốn sang chỗ khác! Còn ' + (FLOW.MAX_FAILS_PER_CREATURE - creature.fails) + ' lần thử.', 4000);
     return;
   }
 
@@ -793,7 +793,6 @@ function respawnFledCreature() {
   spawnCreatureItem(creature);
   startOrientationTracking();
   updateRealmUI();
-  showToast('👀 Yêu thú xuất hiện ở hướng khác, hãy tìm lại!', 4000);
 }
 
 /* ================================================================

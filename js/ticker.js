@@ -41,3 +41,22 @@ function tickerNext() {
     tickerNext();
   }, dur + 300);
 }
+
+
+/* ★ v2.01: 5 phút một lần nhắc các khung giờ nhân hệ số (x2 x4 x8) yêu thú và vật phẩm rơi */
+var TICKER_BOOST_MS = 5 * 60000;
+function tickerBoostText() {
+  var now = '';
+  if (typeof boostLabel === 'function') {
+    var b = boostLabel();
+    if (b.m > 1) now = '⚡ Đang x' + b.m + (b.text ? ' (' + b.text + ')' : '') + '! ';
+  }
+  return now + '🔥 Giờ vàng 5–7h và 17–19h: x2 · Thứ 7, Chủ nhật: x2, giờ vàng cuối tuần x4 · '
+    + 'Ở công viên, quảng trường nhân đôi thêm → cao nhất x8 yêu thú và vật phẩm rơi!';
+}
+function tickerBoost() {
+  if (document.hidden || !(typeof GS !== 'undefined' && GS.user && GS.user.id)) return;
+  if (document.querySelector('#splash, #story, #tour')) return;
+  tickerPush(tickerBoostText(), Date.now());
+}
+setTimeout(function() { tickerBoost(); setInterval(tickerBoost, TICKER_BOOST_MS); }, 60000);

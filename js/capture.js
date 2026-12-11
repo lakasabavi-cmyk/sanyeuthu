@@ -85,9 +85,9 @@ function captureResolve(creature,pet,rate,win){
     var showFail=function(){ showResult(
       fled?'💨':'🏃',
       fled
-        ?creature.emoji+' <strong>'+creature.name+'</strong> trốn sang chỗ khác!'
+        ?creature.emoji+' <strong>'+creature.name+'</strong> né được!'
         :creature.emoji+' <strong>'+creature.name+'</strong> đã chạy thoát!',
-      (fled?'Trượt lần '+creature.fails+'/'+maxFails+'. Hãy tìm và thử lại.':'Đã trượt '+maxFails+' lần, yêu thú biến mất.')
+      (fled?'Trượt lần '+creature.fails+'/'+maxFails+'.':'Đã trượt '+maxFails+' lần, yêu thú biến mất.')
         +'<br>Tỷ lệ bắt: '+Math.round(rate*100)+'%'+advText+missText,
       'fail'
     ); };
