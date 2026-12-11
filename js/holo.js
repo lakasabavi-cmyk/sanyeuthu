@@ -78,7 +78,7 @@ function holoDan() {
   return '<div class="holo-sec">🔮 Yêu Đan <small>' + dan + '</small></div>'
     + '<div class="holo-grid">' + cells + '</div>'
     + (seals ? '<div class="holo-sec">☯️ Quẻ ấn <small>' + sealTotal() + '</small></div><div class="holo-grid">' + seals + '</div>' : '')
-    + '<div class="holo-tip">Phong ấn yêu thú để yêu vật văng ra — chạm để nhặt. Yêu càng mạnh thì Yêu Đan càng có phẩm cao.</div>'
+    + '<div class="holo-tip">Vật phẩm nhận được khi bắt yêu, săn boss. Yêu thú cấp càng cao thì số lượng và phẩm chất vật phẩm càng cao.</div>'
     + '<div class="holo-acts one"><button class="holo-act nhan' + (ok ? ' ok' : '') + '" id="holo-nhanx" onclick="showScreen(\'screen-nhanx\')">👁️ Đổi Yêu Nhãn<small>' + LOOT_NHAN_PRICE + ' Yêu Đan → 1 Yêu Nhãn · tự chọn Yêu Đan và hệ</small></button></div>';
 }
 
@@ -109,7 +109,7 @@ function holoThao() {
   }
   return '<div class="holo-grid">' + cells + '</div>' + sw
     + (HOLO.hsw ? '' : '<div class="holo-acts one"><button class="holo-act" id="holo-herbx" onclick="holoHerbSwap(true)">⇄ Đổi thảo dược ' + HERB_SWAP + ':1<small>Đổi món thừa sang món linh thú của bạn thích</small></button></div>')
-    + '<div class="holo-tip">Chạm một món để mở màn chăm sóc và cho linh thú ăn/uống. Linh thú thích món có hệ sinh ra hệ của nó, nhè ra món có hệ khắc nó.</div>';
+    + '<div class="holo-tip">Thảo dược cho linh thú của bạn.</div>';
 }
 /* Món hợp với linh thú đang có: 💖 thích trước, rồi hợp hệ */
 function holoHerbTargets() {
@@ -173,7 +173,7 @@ function holoBao() {
     + holoCell({ico: '⚡', name: 'Tầm Sét', n: tamSetCount(), color: '#fff176', glow: tamSetCount(), key: 'tamset', click: 'holoUseTamSet()'})
     + holoCell({ico: '🏷️', name: 'Thẻ đổi tên', n: renameCardCount(), color: '#80deea', glow: renameCardCount(), key: 'renamecard', click: 'holoUseRenameCard()'})
     + '</div>'
-    + '<div class="holo-tip">Chạm <b>💠 Ngọc bội</b> để mở và triệu hồi linh thú (đặt tên tùy ý). Chạm <b>🧿 Linh Nhãn</b> rồi chọn linh thú để mở hộp mắt bí ẩn cho nó. <b>⚡ Tầm Sét</b> phá băng cho linh thú bị đóng băng. <b>🏷️ Thẻ đổi tên</b> để đổi tên linh thú từ lần thứ 2.</div>';
+    + '<div class="holo-tip"><b>💠 Ngọc bội</b> để mở và triệu hồi linh thú. <b>🧿 Linh Nhãn</b> để mở hộp mù cho linh thú. <b>⚡ Tầm Sét</b> phá băng cho linh thú bị đóng băng. <b>🏷️ Thẻ đổi tên</b> cho linh thú.</div>';
 }
 
 function holoNl() {
@@ -200,10 +200,10 @@ function holoNl() {
   var cj = jadeCanCraft(), cn = nhanCanFuse();
   return '<div class="holo-grid g5">' + cells + '</div>' + swap
     + '<div class="holo-acts">'
-    + '<button class="holo-act jade' + (cj ? ' ok' : '') + '" id="holo-jade" onclick="jadeOpenMode(\'jade\')">🪬 Ghép Ngũ Hành Bội<small>5 mảnh 5 hệ → 1 💠 Ngọc bội</small></button>'
-    + '<button class="holo-act nhan' + (cn ? ' ok' : '') + '" id="holo-nhan" onclick="jadeOpenMode(\'nhan\')">🧿 Ghép Linh Nhãn<small>5 Yêu Nhãn 5 hệ → 1 🧿</small></button>'
+    + '<button class="holo-act jade' + (cj ? ' ok' : '') + '" id="holo-jade" onclick="jadeOpenMode(\'jade\')">🪬 Ghép Ngũ Hành Bội</button>'
+    + '<button class="holo-act nhan' + (cn ? ' ok' : '') + '" id="holo-nhan" onclick="jadeOpenMode(\'nhan\')">🧿 Ghép Linh Nhãn</button>'
     + '</div>'
-    + '<div class="holo-tip">Chạm một ô để <b>đổi hệ</b>: mảnh ngọc ' + JADE_SWAP + ' lấy 1, Yêu Nhãn ' + NHAN_SWAP + ' lấy 1. Thành phẩm ghép xong nằm ở tab 💎 Bảo vật.</div>';
+    + '<div class="holo-tip">Hệ số quy đổi: ' + JADE_SWAP + ' mảnh ngọc bội = 1 mảnh ngọc bội khác hệ, ' + NHAN_SWAP + ' Yêu Nhãn = 1 Yêu Nhãn khác hệ.</div>';
 }
 
 /* ---------- Thao tác ---------- */

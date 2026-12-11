@@ -1459,7 +1459,7 @@ function gPickHtml() {
     h += '<div class="row" style="margin-top:6px">' + I[p.el].icon + ' <b>' + p.name + '</b> · ' + skLine('me', p.el) + ' <button class="btn" onclick="skOpen(\'me\',\'' + p.el + '\',gRender)">✨ Chiêu</button></div>';
   });
   if (m === 'dd') h += '<label class="row" style="margin-top:8px"><input type="checkbox" ' + (GM.manual ? 'checked ' : '') + 'onchange="GM.manual=this.checked;gRender()"> 🎮 Đấu tay đối kháng</label>'
-    + '<div class="hint">Không chọn thì linh thú tự đánh. Phòng đấu tay chỉ ghép với người cũng chọn đấu tay.</div>';
+    + '<div class="hint">Bỏ chọn nếu muốn tự động đánh. Phòng đấu tay chỉ ghép với người cũng chọn đấu tay.</div>';
   return h;
 }
 function gLobbyHtml() {
@@ -1645,12 +1645,18 @@ function btStart(m) {
   duelPlay('bt-arena', me.team[0], op.team[0], res, function(w) { btEnd(btWin(w === 0 ? me.name : op.name)); }, '🔵 ' + me.name + ' · 🔴 ' + op.name);
 }
 
+/* ★ v2.01: mở trong khung của game → các nút "Về game" chỉ đóng khung, không tải lại game */
+var EMBED = window.parent !== window && (function() { try { return typeof window.parent.arenaClose === 'function'; } catch (e) { return false; } })();
+if (EMBED) document.addEventListener('click', function(e) {
+  var a = e.target.closest && e.target.closest('a[href$="index.html"]');
+  if (a) { e.preventDefault(); window.parent.arenaClose(); }
+}, true);
 /* ---------- Dựng giao diện Đấu trường ---------- */
 (function() {
   if (!QS.has('game')) return;
   document.querySelector('h1').innerHTML = '⚔️ Đấu trường';
   document.title = 'Đấu trường — Thiên Sư Phục Yêu';
-  document.querySelector('.sub').innerHTML = '<a href="../index.html" style="color:#ffe082">← Về game</a> · đấu trực tiếp · trọng tài máy chủ';
+  document.querySelector('.sub').innerHTML = (EMBED ? '' : '<a href="../index.html" style="color:#ffe082">← Về game</a> · ') + 'đấu trực tiếp · trọng tài máy chủ';
   document.querySelector('.tabs').style.display = 'none';
   document.querySelectorAll('.pane').forEach(function(p) { p.classList.remove('on'); });
   var root = document.createElement('div');

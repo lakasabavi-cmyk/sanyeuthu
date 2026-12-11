@@ -70,8 +70,28 @@ async function arenaOpen() {
   if (r.rejected && r.rejected.length) { arenaCheatBox(r.rejected); return; }
   try { sessionStorage.setItem('arenaOK', String(Date.now())); } catch (e) {}
   if (typeof thumbsRefresh === 'function') try { thumbsRefresh(); } catch (e) {}
-  location.href = 'sim/arena-sim.html?game';
+  arenaFrame('sim/arena-sim.html?game');
 }
+
+/* ★ v2.01: Đấu trường mở ngay trong game (khung nổi + nút ✕), không rời trang nên không bị
+   đăng xuất khi quay lại. Trang đấu cùng tên miền nên dùng chung đăng nhập, dữ liệu. */
+function arenaFrame(url) {
+  arenaClose();
+  var ov = document.createElement('div');
+  ov.id = 'arena-ov';
+  ov.innerHTML = '<iframe src="' + url + '" title="Đấu trường" allow="autoplay"></iframe>'
+    + '<button class="arena-x" onclick="arenaClose()" aria-label="Đóng Đấu trường">✕</button>';
+  document.body.appendChild(ov);
+}
+function arenaClose() {
+  var ov = document.getElementById('arena-ov');
+  if (!ov) return;
+  var f = ov.querySelector('iframe');
+  if (f) f.src = 'about:blank';   /* đóng hẳn kết nối phòng đấu */
+  ov.remove();
+  if (typeof updateHUD === 'function') try { updateHUD(); } catch (e) {}
+}
+function arenaIsOpen() { return !!document.getElementById('arena-ov'); }
 function arenaCheatBox(list) {
   var names = {};
   (GS.collection || []).forEach(function(c) { if (c.uid) names[c.uid] = c.name; });
@@ -104,13 +124,14 @@ function arenaLobbyTick() {
     var m = cleanIn(JSON.parse(ev.data));
     if (m.t === 'hi') (m.news || []).forEach(function(n) { tickerPush(n.text, n.at); });
     else if (m.t === 'news') m.items.forEach(function(n) { tickerPush(n.text, n.at); });
+    else if (arenaIsOpen() && (m.t === 'found' || m.t === 'go' || m.t === 'cancelled')) return;   /* trang Đấu trường đang mở tự xử lý */
     else if (m.t === 'found' && m.confirm) arenaFound(m);
     else if (m.t === 'cancelled') { arenaFoundClose(); showToast(m.msg, 3500); }
     else if (m.t === 'go') {
       arenaFoundClose();
       try { sessionStorage.setItem('arenaOK', String(Date.now())); } catch (e) {}
       if (typeof thumbsRefresh === 'function') try { thumbsRefresh(); } catch (e) {}
-      location.href = 'sim/arena-sim.html?game&room=' + m.room + '&opp=' + encodeURIComponent(m.opp || '');
+      arenaFrame('sim/arena-sim.html?game&room=' + m.room + '&opp=' + encodeURIComponent(m.opp || ''));
     }
   };
 }

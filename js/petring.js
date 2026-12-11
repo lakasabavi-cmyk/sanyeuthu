@@ -154,6 +154,7 @@ function petRingSlotsHtml(pets) {
       + '<div class="pr-lv">Lv.' + c.level + '</div>'
       + '<div class="pr-elm" style="background:' + (el.bg || el.color) + '" title="' + el.name + '">' + el.icon + '</div>'
       + '<div class="pr-en"><i></i></div>'
+      + '<div class="pr-low"></div>'
       + '</div>';
   }
   return html;
@@ -205,6 +206,12 @@ function petRingLayout() {
     var bar = slots[j].querySelector('.pr-en i');
     if (bar) bar.style.width = Math.round(e) + '%';
     slots[j].classList.toggle('tired', e < petEnergyCost(pets[j]));
+    /* ★ v2.01: chỉ số nào dưới 30 thì hiện biểu tượng tương ứng dưới linh thú */
+    var low = slots[j].querySelector('.pr-low');
+    if (low && typeof careGet === 'function') {
+      var s = careGet(pets[j]), ic = (s.full < 30 ? '🍚' : '') + (s.water < 30 ? '💧' : '') + (s.joy < 30 ? '💗' : '') + (s.energy < 30 ? '⚡' : '');
+      if (low.textContent !== ic) low.textContent = ic;
+    }
   }
 }
 
