@@ -21,6 +21,24 @@ function showScreen(id){
   if(id==='screen-jade'&&typeof jadeRefresh==='function'){if(typeof jadeEnsure==='function')jadeEnsure();jadeRefresh();}
 }
 
+/* ★ v2.01: chữ chạy một dòng — dòng nào dài hơn khung thì chạy ngang cho đọc hết.
+   Trả về số ms cần để chạy hết một lượt (0 nếu vừa khung). */
+function mqFit(el){
+  if(!el) return 0;
+  var inn=el.firstElementChild&&el.firstElementChild.classList.contains('mq-in')&&el.childNodes.length===1?el.firstElementChild:null;
+  if(!inn){inn=document.createElement('span');inn.className='mq-in';while(el.firstChild)inn.appendChild(el.firstChild);el.appendChild(inn);}
+  el.classList.remove('mq');
+  el._mqOk=el.clientWidth>0;   /* đang ẩn thì chưa đo được, lần sau đo lại */
+  var over=inn.scrollWidth-el.clientWidth;
+  if(over<=4||!el.clientWidth) return 0;
+  var sec=over/45+2.4;
+  el.style.setProperty('--mq-d',-(over+6)+'px');
+  el.style.setProperty('--mq-t',sec.toFixed(2)+'s');
+  void el.offsetWidth;
+  el.classList.add('mq');
+  return Math.round(sec*850)+600;
+}
+
 var _toastTimer=null;
 function showToast(m,d){
   d=d||3000;
@@ -28,6 +46,8 @@ function showToast(m,d){
   t.textContent=m;
   var ar=document.getElementById('screen-ar');
   t.classList.toggle('on-ar',!!(ar&&ar.classList.contains('active')));
+  t.classList.remove('mq');
+  if(t.classList.contains('on-ar')) d=Math.max(d,mqFit(t));
   t.classList.add('show');
   document.body.classList.add('toast-on');
   clearTimeout(_toastTimer);

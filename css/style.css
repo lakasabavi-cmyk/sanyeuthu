@@ -1935,7 +1935,7 @@ body.toast-on .search-overlay{visibility:hidden}
 :root{
   --mirror-r:min(150px,43vw);
   /* tâm vùng hướng dẫn: giữa đáy cụm menu trên (~140px) và mép trên gương (chừa nhãn gương) */
-  --guide-y:calc((max(10px,env(safe-area-inset-top,10px)) + 140px + 50vh - var(--mirror-r) - 30px) / 2);
+  --guide-y:calc((max(10px,env(safe-area-inset-top,10px)) + 140px + 50vh - var(--mirror-r) - 30px) / 2 - 20px);   /* ★ v2.01: đẩy lên 1 dòng */
 }
 .ar-bottom{bottom:max(0px,calc(env(safe-area-inset-bottom,0px) - 12px))}
 .bagua-label{top:auto;bottom:100%;margin:0 0 8px}
@@ -2529,3 +2529,16 @@ body.boss-shake{animation:bossShake .9s cubic-bezier(.36,.07,.19,.97)}
 #bf-ov .bf-lab.bf-out{opacity:0}
 #bf-ov .bf-fx{z-index:5}
 #bf-ov.bf-rage2 .bf-scene{animation:bfRage .7s ease-in-out infinite}
+
+/* ★ v2.01: cột nút Linh thú / Hồ Lô / Đấu trường giữa màn hình, sát lề trái */
+.side-nav.mid-nav{top:50%;transform:translateY(-50%);left:max(4px,env(safe-area-inset-left,4px));flex-direction:column;gap:12px}
+.mid-nav .sn-btn{width:40px;height:40px;border-radius:12px}
+.mid-nav .sn-btn span{font-size:20px}
+.mid-nav .sn-btn .holo-ico,.mid-nav .sn-btn .paw-ico{width:26px;height:26px}
+
+/* ★ v2.01: thông báo trong màn gương: một dòng chữ cam, dài thì chạy ngang */
+.toast.on-ar,.so-hint,.pet-ring.empty .pr-info{display:block;white-space:nowrap;overflow:hidden;line-height:1.5;color:#f2b443}
+.mq-in{display:inline-block;white-space:nowrap}
+.toast.on-ar.mq,.so-hint.mq,.pet-ring.empty .pr-info.mq{text-align:left;color:#f2b443;-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+.mq .mq-in{animation:mqRun var(--mq-t,6s) linear infinite}
+@keyframes mqRun{0%,12%{transform:translateX(0)}85%,100%{transform:translateX(var(--mq-d,0))}}

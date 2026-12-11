@@ -317,6 +317,7 @@ function showSearchOverlay() {
   el.innerHTML =
     '<div class="so-hint" id="so-hint">Hãy di chuyển theo hướng gương bát quái chỉ để tìm yêu</div>';
   document.getElementById('screen-ar').appendChild(el);
+  if (typeof mqFit === 'function') mqFit(document.getElementById('so-hint'));
 }
 
 function removeSearchOverlay() {
@@ -374,9 +375,10 @@ function startMovementDetection() {
     var hint = document.getElementById('so-hint');
     if (hint && !document.body.classList.contains('toast-on')) {
       var off = typeof baguaMoveFactor === 'function' && baguaMoveFactor() < 1;
-      hint.textContent = !moving ? 'Hãy di chuyển theo hướng gương bát quái chỉ để tìm yêu'
+      var txt = !moving ? 'Hãy di chuyển theo hướng gương bát quái chỉ để tìm yêu'
         : off ? 'Yêu khí yếu dần… quay về hướng mũi đỏ của gương'
         : 'Yêu khí đang mạnh lên, tiếp tục đi theo gương...';
+      if (hint.textContent !== txt) { hint.textContent = txt; if (typeof mqFit === 'function') mqFit(hint); }
     }
 
     if (_moveTime >= _triggerSec) triggerDetection();

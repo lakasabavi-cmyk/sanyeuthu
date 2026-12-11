@@ -227,8 +227,10 @@ function petRingInfo() {
   if (!info) return;
   var c = squadSelected();
   if (!c) {
-    info.innerHTML = (GS.collection || []).length ? 'Linh thú trận pháp trống — vào 🐾 Linh Thú để nạp linh thú'
+    var msg = (GS.collection || []).length ? 'Linh thú trận pháp trống — vào 🐾 Linh Thú để nạp linh thú'
       : 'Chưa có linh thú — vào 🐾 Linh Thú ghép Ngũ Hành Bội để triệu hồi linh thú';
+    /* ★ v2.01: chữ chạy một dòng; không viết lại khi nội dung không đổi để chữ chạy không bị giật */
+    if (info.textContent !== msg || !info._mqOk) { info.textContent = msg; if (typeof mqFit === 'function') mqFit(info); }
     return;
   }
   var el = ELEMENTS[c.element] || ELEMENTS.KIM;
