@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mô phỏng Đấu trường (test)</title>
+</head>
+<body style="background:#0b0818;color:#ccc;font-family:sans-serif">
+<p id="msg">Đang tải bản mô phỏng…</p>
+<script>
+/* Bản mô phỏng Đấu trường (cân bằng, đấu thử, đấu live thử) — chỉ dành cho test.
+   Dùng chung mã với sim/arena-sim.html: tải trang đó, bật cờ ARENA_SIM_TEST rồi hiển thị.
+   Trang sim/arena-sim.html khi mở bình thường chỉ hiện Đấu trường của game. */
+fetch('../sim/arena-sim.html', {cache: 'no-cache'}).then(function(r) {
+  if (!r.ok) throw new Error(r.status);
+  return r.text();
+}).then(function(html) {
+  html = html.replace(/<head>/i, '<head><base href="../sim/"><script>window.ARENA_SIM_TEST = true;<\/script>');
+  document.open();
+  document.write(html);
+  document.close();
+}).catch(function(e) {
+  document.getElementById('msg').textContent = 'Không tải được bản mô phỏng: ' + e.message;
+});
+</script>
+</body>
+</html>

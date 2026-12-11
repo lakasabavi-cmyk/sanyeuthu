@@ -335,7 +335,7 @@ function storyRender() {
     + '<button class="story-skip" onclick="storyClose()">Bỏ qua ›</button></div>'
     + '<div class="story-card">'
     + '<div class="story-art">' + sl.art() + '</div>'
-    + '<div class="story-text typing" onclick="storyTypeDone()"><div class="st-ghost">' + sl.text + '</div><div class="st-typed" id="st-typed"></div></div>'
+    + '<div class="story-text typing" onclick="storyTypeDone()"><div class="st-ghost">' + sl.text + '</div><div class="st-typed" id="st-typed" data-noi18n></div></div>'
     + '</div>'
     + '<div class="story-dots">' + dots + '</div>'
     + '<div class="story-nav">'
@@ -360,6 +360,7 @@ function storyTypeSlice(html, n) {
 }
 function storyType(html) {
   clearInterval(STORY.tw);
+  if (typeof i18nHtml === 'function') html = i18nHtml(html);
   var total = html.replace(/<[^>]*>/g, '').replace(/&[^;]+;/g, '_').length, n = 0;
   STORY.typing = true;
   STORY.full = html;

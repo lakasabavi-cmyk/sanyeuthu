@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Mô phỏng Đấu trường — Thiên Sư Phục Yêu</title>
+<script src="../js/i18n-en.js"></script>
+<script src="../js/i18n.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(circle at 50% 0,#2a1d4a,#0b0818 70%);color:#eee;min-height:100vh;padding:14px 12px 40px}
@@ -208,6 +210,8 @@ tr.me td{outline:2px solid #ffd54f;outline-offset:-2px}
 <script src="../js/ticker.js"></script>
 <script src="../js/portrait.js"></script>
 <script>
+/* ★ v2.01: trang này chỉ là Đấu trường của game. Bản mô phỏng (cân bằng, đấu thử) chỉ mở qua test/arena-sim.html */
+var GAME_PAGE = !window.ARENA_SIM_TEST;
 var E = ARENA, I = E.EL_INFO;
 document.querySelectorAll('.tabs button').forEach(function(b) {
   b.onclick = function() {
@@ -236,7 +240,7 @@ var ROSTER = [[], []];
   });
   var NAMES = {KIM: ['Kim Hổ', 'Bạch Ưng'], MOC: ['Thanh Lộc', 'Mộc Xà'], THUY: ['Huyền Quy', 'Thủy Long'], HOA: ['Hỏa Hồ', 'Chu Tước'], THO: ['Thạch Ngưu', 'Hoàng Hùng']};
   E.RING.forEach(function(el) {
-    if (!/[?&]game\b/.test(location.search) || !ROSTER[0].some(function(p) { return p.uid; })) ROSTER[0].push({id: 's' + el, el: el, name: 'Linh thú ' + I[el].name, lv: 0, sample: true});
+    if (!GAME_PAGE || !ROSTER[0].some(function(p) { return p.uid; })) ROSTER[0].push({id: 's' + el, el: el, name: 'Linh thú ' + I[el].name, lv: 0, sample: true});
     NAMES[el].forEach(function(nm, j) {
       ROSTER[1].push({id: 'o' + el + j, el: el, name: nm, lv: 0, sample: true, boost: j ? 12 : 0});
     });
@@ -1413,7 +1417,7 @@ function srvStart(m) {
    Mỗi tab: chọn đội + phòng chờ (Vào đấu luôn ±10 cấp · Tạo phòng chờ · Phòng riêng có mã).
    Ghép xong → màn chiến đấu riêng (sẵn sàng → xem / đấu tay). */
 var QS = new URLSearchParams(location.search);
-var GAME = QS.has('game') && ROSTER[0].some(function(p) { return p.real && p.uid; });
+var GAME = GAME_PAGE && ROSTER[0].some(function(p) { return p.real && p.uid; });
 var GM = {mode: 'dd', pick: {dd: [], td: []}, manual: false, ws: null, lists: {dd: [], td: [], nh: []}, mine: null, tries: 0, fTimer: 0};
 var GMODE = {dd: '⚔️ Đơn đấu', td: '🗡️ Tam đấu', nh: '☯ Ngũ hành 5 vs 5'};
 function gameReal() { return ROSTER[0].filter(function(p) { return p.real && p.uid; }); }
@@ -1653,7 +1657,7 @@ if (EMBED) document.addEventListener('click', function(e) {
 }, true);
 /* ---------- Dựng giao diện Đấu trường ---------- */
 (function() {
-  if (!QS.has('game')) return;
+  if (!GAME_PAGE) return;
   document.querySelector('h1').innerHTML = '⚔️ Đấu trường';
   document.title = 'Đấu trường — Thiên Sư Phục Yêu';
   document.querySelector('.sub').innerHTML = (EMBED ? '' : '<a href="../index.html" style="color:#ffe082">← Về game</a> · ') + 'đấu trực tiếp · trọng tài máy chủ';
