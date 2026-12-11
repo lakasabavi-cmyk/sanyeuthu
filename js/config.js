@@ -11,8 +11,10 @@ var CONFIG={
   ESCAPE_MIN:1, ESCAPE_MAX:3,
   /* ★ v1.97 THỬ NGHIỆM: true = mỗi lần vào game, Hồ Lô được nạp đủ 999 mỗi thứ
      (Yêu Đan 5 phẩm, thảo dược, mảnh ngọc, Yêu Nhãn, Ngọc bội, Linh Nhãn).
-     ⚠️ KHI RELEASE: đặt false và làm rỗng Hồ Lô (holoTestEmpty) cho tài khoản đã thử. */
-  TEST_FILL:true, TEST_FILL_N:999
+     ★ v2.01: chỉ áp dụng cho các tài khoản thử trong TEST_ACCOUNTS; tài khoản khác từng được nạp
+     999 sẽ tự làm rỗng Hồ Lô một lần. */
+  TEST_FILL:true, TEST_FILL_N:999,
+  TEST_ACCOUNTS:['admin@test.com','ongtroi@gmail.com']
 };
 
 /* ★ v2.00: lọc mọi dữ liệu nhận từ máy chủ / người chơi khác (tên người, tên linh thú…) trước khi hiển thị:

@@ -3,6 +3,7 @@
    - GET  /api/pets        đọc sổ linh thú của mình
    - GET  /api/room/<mã>   WebSocket vào phòng đấu (Durable Object ArenaRoom)
    - GET  /api/zone/<ô>    WebSocket khu vực ~1km: đếm người, thả yêu thú siêu cấp (Durable Object Zone)
+   - GET/POST /api/save    lưu tiến trình người chơi theo tài khoản (Durable Object SaveVault, mỗi người 1 két)
    Trận đấu chỉ dùng chỉ số trong sổ, do máy chủ tự tính; máy khách chỉ gửi mã linh thú,
    bộ chiêu, mắt trận và lựa chọn chiêu khi đấu tay.
    Biến môi trường: SUPABASE_URL, SUPABASE_ANON_KEY (vars) · SUPABASE_SERVICE_KEY (secret)
@@ -147,6 +148,13 @@ export default {
         const user = await userOf(env, bearer(req));
         if (!user) return json({error: 'Chưa đăng nhập'}, 401);
         return json(await store(env).pets(user.id));
+      }
+      if (path === '/api/save' && (req.method === 'GET' || req.method === 'POST')) {
+        const user = await userOf(env, bearer(req));
+        if (!user) return json({error: 'Chưa đăng nhập'}, 401);
+        const stub = env.SAVE_VAULT.get(env.SAVE_VAULT.idFromName(user.id));
+        return stub.fetch('https://vault/' + (req.method === 'GET' ? 'get' : 'put') + '?uid=' + encodeURIComponent(user.id),
+          req.method === 'GET' ? undefined : {method: 'POST', body: await req.text()});
       }
       const z = path.match(/^\/api\/zone\/(c-?\d{1,5}_-?\d{1,5})$/);
       if (z) {
@@ -694,5 +702,47 @@ export class Zone {
       }
       return this.state();
     }
+  }
+}
+
+
+/* ---------- ★ v2.01: Két lưu tiến trình (mỗi tài khoản 1 Durable Object) ----------
+   Giữ bản mới nhất + tối đa 6 bản dự phòng (mỗi bản cách nhau ≥ 6 giờ) để cứu khi lỡ ghi đè.
+   Chặn ghi đè bản có linh thú bằng bản trắng (máy mới chưa tải về) trừ khi máy khách cố ý (force). */
+const SAVE_MAX = 1800000, SAVE_BAK_N = 6, SAVE_BAK_GAP = 6 * 3600000, SAVE_MIN_GAP = 5000;
+const savePets = (d) => (d && Array.isArray(d.collection) ? d.collection.length : 0);
+export class SaveVault {
+  constructor(ctx) { this.ctx = ctx; this.lastPut = 0; }
+  async fetch(req) {
+    const url = new URL(req.url), st = this.ctx.storage, uid = url.searchParams.get('uid') || '';
+    if (url.pathname === '/get') {
+      const cur = await st.get('cur');
+      return json(cur ? {at: cur.at, rev: cur.rev, pets: cur.pets, data: cur.data} : {none: true});
+    }
+    if (url.pathname === '/put') {
+      const now = Date.now();
+      if (now - this.lastPut < SAVE_MIN_GAP) return json({error: 'Lưu quá nhanh, thử lại sau'}, 429);
+      let body; try { body = JSON.parse(await req.text()); } catch (e) { return json({error: 'Dữ liệu hỏng'}, 400); }
+      const data = typeof body.data === 'string' ? body.data : '';
+      if (!data || data.length > SAVE_MAX) return json({error: 'Dữ liệu quá lớn hoặc trống'}, 413);
+      let d; try { d = JSON.parse(data); } catch (e) { return json({error: 'Dữ liệu hỏng'}, 400); }
+      if (!d || typeof d !== 'object' || !d.user || d.user.id !== uid) return json({error: 'Dữ liệu không thuộc tài khoản này'}, 403);
+      const cur = await st.get('cur'), pets = savePets(d);
+      if (cur && cur.pets > 0 && pets === 0 && !body.force) return json({error: 'Bản trên máy chủ có linh thú, không ghi đè bằng bản trắng', keep: true, at: cur.at}, 409);
+      if (cur) {
+        /* mỗi bản dự phòng một khóa riêng (giới hạn 2MB mỗi khóa); 'baks' chỉ giữ danh sách mốc thời gian */
+        const baks = (await st.get('baks')) || [];
+        if (!baks.length || cur.at - baks[baks.length - 1] >= SAVE_BAK_GAP) {
+          baks.push(cur.at); await st.put('bak:' + cur.at, cur);
+          while (baks.length > SAVE_BAK_N) await st.delete('bak:' + baks.shift());
+          await st.put('baks', baks);
+        }
+      }
+      const at = Math.min(now, Number(body.at) || now), rev = (cur ? cur.rev : 0) + 1;
+      await st.put('cur', {at, rev, pets, data, put: now});
+      this.lastPut = now;
+      return json({ok: true, at, rev});
+    }
+    return json({error: 'op'}, 400);
   }
 }

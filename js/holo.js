@@ -11,9 +11,25 @@
 
 var HOLO = {tab: 'bao', sel: ''};
 
-/* ★ THỬ NGHIỆM (CONFIG.TEST_FILL): nạp đủ 999 mỗi thứ vào Hồ Lô */
+/* ★ v2.01: tài khoản thử (CONFIG.TEST_ACCOUNTS) mới được nạp 999 */
+function holoIsTester() {
+  var em = GS.user && String(GS.user.email || '').toLowerCase();
+  return !!em && typeof CONFIG !== 'undefined' && (CONFIG.TEST_ACCOUNTS || []).indexOf(em) >= 0;
+}
+/* ★ THỬ NGHIỆM (CONFIG.TEST_FILL): nạp đủ 999 mỗi thứ vào Hồ Lô — chỉ tài khoản thử */
 function holoTestFill() {
-  if (!GS.user || typeof CONFIG === 'undefined' || !CONFIG.TEST_FILL) return;
+  if (!GS.user || typeof CONFIG === 'undefined') return;
+  holoLixiGive();
+  if (!holoIsTester()) {
+    /* Tài khoản thường từng được nạp 999 khi còn chế độ thử: làm rỗng Hồ Lô một lần */
+    if (!GS._testCleaned && GS.user.email) {
+      var N0 = CONFIG.TEST_FILL_N || 999;
+      if ((GS.pendant || 0) >= N0 || (GS.loot && GS.loot.dan && (GS.loot.dan[1] || 0) >= N0)) holoTestEmpty();
+      GS._testCleaned = 1; saveState();
+    }
+    return;
+  }
+  if (!CONFIG.TEST_FILL) return;
   var N = CONFIG.TEST_FILL_N || 999, changed = false;
   function top(obj, k) { if ((obj[k] || 0) < N) { obj[k] = N; changed = true; } }
   if (!GS.loot) GS.loot = {};
@@ -165,15 +181,42 @@ function holoHerbOpen(k) {
   petPlayOpen(best, {feed: it.type, key: k});
 }
 
+/* ★ v2.01: 🧧 Lì xì gia nhập — mỗi tài khoản nhận 1 phong bao (một lần), mở ra mỗi món ×10.
+   Không có mảnh ngọc / Yêu Nhãn (đã tặng Ngọc bội, Linh Nhãn ở quà sư phụ) và không có thêm Ngọc bội, Linh Nhãn. */
+var LIXI_N = 10;
+function holoLixiGive() {
+  if (!GS.user || GS._lixiGiven) return;
+  GS._lixiGiven = 1; GS.lixi = (GS.lixi || 0) + 1;
+  saveState();
+}
+function holoUseLixi() {
+  if (!(GS.lixi > 0)) return;
+  GS.lixi--;
+  if (!GS.loot) GS.loot = {dan: {}};
+  if (!GS.loot.dan) GS.loot.dan = {};
+  for (var q = 1; q <= 5; q++) GS.loot.dan[q] = (GS.loot.dan[q] || 0) + LIXI_N;
+  if (!GS.food) GS.food = {};
+  for (var k in CARE_ITEMS) GS.food[k] = (GS.food[k] || 0) + LIXI_N;
+  if (typeof TRIGRAM_KEYS !== 'undefined') { if (!GS.seals) GS.seals = {}; TRIGRAM_KEYS.forEach(function(t) { GS.seals[t] = (GS.seals[t] || 0) + LIXI_N; }); }
+  GS.tamSet = (GS.tamSet || 0) + LIXI_N;
+  GS.renameCard = (GS.renameCard || 0) + LIXI_N;
+  saveState();
+  if (typeof SFX !== 'undefined') SFX.play('reveal');
+  if (typeof celebrate === 'function') celebrate('🧧 Lì xì gia nhập!', {sub: 'Mỗi món ×' + LIXI_N + ': Yêu Đan, Quẻ ấn, thảo dược, ⚡ Tầm Sét, 🏷️ Thẻ đổi tên', shots: 4});
+  else showToast('🧧 Lì xì: mỗi món ×' + LIXI_N + '!', 3500);
+  holoRender();
+}
+
 function holoBao() {
   var np = jadePendants(), nl = eyeBoxCount();
   return '<div class="holo-grid">'
+    + (GS.lixi > 0 ? holoCell({ico: '🧧', name: 'Lì xì gia nhập', n: GS.lixi, color: '#ff8a80', glow: 1, key: 'lixi', click: 'holoUseLixi()'}) : '')
     + holoCell({ico: '<span class="hc-svg">' + jadePendantSvg() + '</span>', name: 'Ngọc bội', n: np, color: '#7fe0b0', glow: np, key: 'pendant', click: 'holoUsePendant()'})
     + holoCell({ico: '🧿', name: 'Linh Nhãn', n: nl, color: '#64b5f6', glow: nl, key: 'linhnhan', click: 'holoUseLinhNhan()'})
     + holoCell({ico: '⚡', name: 'Tầm Sét', n: tamSetCount(), color: '#fff176', glow: tamSetCount(), key: 'tamset', click: 'holoUseTamSet()'})
     + holoCell({ico: '🏷️', name: 'Thẻ đổi tên', n: renameCardCount(), color: '#80deea', glow: renameCardCount(), key: 'renamecard', click: 'holoUseRenameCard()'})
     + '</div>'
-    + '<div class="holo-tip"><b>💠 Ngọc bội</b> để mở và triệu hồi linh thú. <b>🧿 Linh Nhãn</b> để mở hộp mù cho linh thú. <b>⚡ Tầm Sét</b> phá băng cho linh thú bị đóng băng. <b>🏷️ Thẻ đổi tên</b> cho linh thú.</div>';
+    + '<div class="holo-tip"><b>💠 Ngọc bội</b> để mở và triệu hồi linh thú. <b>🧿 Linh Nhãn</b> để mở hộp mù cho linh thú. <b>⚡ Tầm Sét</b> phá băng cho linh thú bị đóng băng. <b>🏷️ Thẻ đổi tên</b> cho linh thú.' + (GS.lixi > 0 ? ' <b>🧧 Lì xì</b>: chạm để mở, mỗi món ×' + LIXI_N + '.' : '') + '</div>';
 }
 
 function holoNl() {

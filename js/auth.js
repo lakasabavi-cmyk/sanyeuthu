@@ -20,6 +20,7 @@ function applyAuthUser(user, showWelcome) {
   if (!user) return;
   /* ★ v1.56: Nạp đúng dữ liệu của tài khoản này, không dùng lại đồ của người trước ★ */
   var switched = switchStateToUser(user.id);
+  var cloudLocalAt = GS._at || 0;   /* ★ v2.01: mốc lưu của bản trên máy, để so với bản trên máy chủ */
   if (switched) {
     if (typeof leaveRealm === 'function') leaveRealm();
     if (typeof cleanupAfterResult === 'function') cleanupAfterResult();
@@ -68,6 +69,7 @@ function applyAuthUser(user, showWelcome) {
   } else {
     splashAfter(function() { storyMaybe(); });
   }
+  if (typeof cloudSync === 'function') cloudSync(user.id, cloudLocalAt);
 }
 
 function initAuth() {
@@ -83,6 +85,7 @@ function initAuth() {
       applyAuthUser(session.user, isNewLogin);
     } else if (event === 'SIGNED_OUT') {
       _authUserId = null;
+      if (typeof cloudReset === 'function') cloudReset();
       if (typeof leaveRealm === 'function') leaveRealm();
       if (typeof cleanupAfterResult === 'function') cleanupAfterResult();
       clearStateForLogout();

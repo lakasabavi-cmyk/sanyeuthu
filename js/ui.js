@@ -109,7 +109,9 @@ function logoutConfirm(){logoutClose();doLogout(true);}
 function doLogout(skipConfirm){
   if(!skipConfirm&&!confirm('Đăng xuất khỏi tài khoản?')) return;
   if(!authClient){showToast('Dịch vụ đăng nhập chưa sẵn sàng.');return;}
-  authClient.auth.signOut()
+  /* ★ v2.01: đẩy tiến trình chưa lưu lên máy chủ trước khi đăng xuất */
+  (typeof cloudFlush==='function'?cloudFlush():Promise.resolve())
+    .then(function(){return authClient.auth.signOut();})
     .then(function(result){
       if(result.error){
         showAuthError('Đăng xuất thất bại',result.error);
