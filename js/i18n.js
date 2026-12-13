@@ -5,8 +5,8 @@
    ranh giới chữ. Vùng có thuộc tính data-noi18n (Reo quẻ) giữ nguyên.
    ===================================================================== */
 (function() {
-  var LANG = 'vi';
-  try { LANG = localStorage.getItem('yt_lang') === 'en' ? 'en' : 'vi'; } catch (e) {}
+  var LANG = 'en';
+  try { LANG = localStorage.getItem('yt_lang') === 'vi' ? 'vi' : 'en'; } catch (e) {}
   window.I18N_LANG = LANG;
   window.i18nSetLang = function(l) {
     try { localStorage.setItem('yt_lang', l === 'en' ? 'en' : 'vi'); } catch (e) {}
