@@ -1,0 +1,73 @@
+name: Android build (Spirit Tamer)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'index.html'
+      - 'css/**'
+      - 'js/**'
+      - 'img/**'
+      - 'android/**'
+      - 'capacitor.config.json'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/android.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Generate Gradle wrapper (jar is not kept in repo)
+        working-directory: android
+        run: gradle wrapper --gradle-version 8.14.3
+      - name: Install dependencies
+        run: npm ci
+      - name: Build web assets and sync Capacitor
+        run: |
+          node scripts/build-www.mjs
+          npx cap sync android
+      - name: Generate launcher icons and splash from game icon (binaries are not kept in repo)
+        run: |
+          python3 - <<'PY'
+          from PIL import Image
+          import os
+          icon = Image.open('img/icon-512.png').convert('RGBA')
+          sizes = {'mdpi':48,'hdpi':72,'xhdpi':96,'xxhdpi':144,'xxxhdpi':192}
+          for d,px in sizes.items():
+              for name in ('ic_launcher.png','ic_launcher_round.png','ic_launcher_foreground.png'):
+                  path=f'android/app/src/main/res/mipmap-{d}/{name}'
+                  os.makedirs(os.path.dirname(path),exist_ok=True)
+                  icon.resize((px,px)).save(path)
+          splash_sizes = {'mdpi':(320,480),'hdpi':(480,800),'xhdpi':(720,1280),'xxhdpi':(960,1600),'xxxhdpi':(1280,1920)}
+          for orient in ('port','land'):
+              for d,(w,h) in splash_sizes.items():
+                  if orient=='land': w,h=h,w
+                  bg=Image.new('RGBA',(w,h),(10,14,24,255))
+                  s=min(w,h)//2
+                  bg.alpha_composite(icon.resize((s,s)),((w-s)//2,(h-s)//2))
+                  path=f'android/app/src/main/res/drawable-{orient}-{d}/splash.png'
+                  os.makedirs(os.path.dirname(path),exist_ok=True)
+                  bg.convert('RGB').save(path)
+          print('icons+splash generated')
+          PY
+      - name: Build debug APK (device test) and release AAB (unsigned until signing secrets are set)
+        working-directory: android
+        run: ./gradlew assembleDebug bundleRelease --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: spirit-tamer-android
+          path: |
+            android/app/build/outputs/apk/debug/*.apk
+            android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
