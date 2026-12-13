@@ -78,3 +78,5 @@ var VERSION_HISTORY = [
 ];
 
 console.log('🔮 PHỤC YÊU AI v' + APP_VERSION);
+/* Số phiên bản ở màn đăng nhập + mục Giới thiệu luôn khớp APP_VERSION */
+document.querySelectorAll('.app-version').forEach(function(el){ el.textContent = APP_VERSION; });
