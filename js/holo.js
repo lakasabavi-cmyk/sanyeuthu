@@ -197,7 +197,7 @@ function holoLixiGive() {
     GS.pendant = (GS.pendant || 0) + LIXI_PENDANT;
     GS.eyeBox = (GS.eyeBox || 0) + LIXI_EYEBOX;
     saveState();
-    showToast('🧧 Bù quà lì xì: +' + LIXI_PENDANT + ' Ngọc bội, +' + LIXI_EYEBOX + ' Linh Nhãn', 4000);
+    setTimeout(function() { if (typeof celebrate === 'function') celebrate('🧧 Bù quà lì xì!', {sub: '+' + LIXI_PENDANT + ' Ngọc bội · +' + LIXI_EYEBOX + ' Linh Nhãn', shots: 3}); else showToast('🧧 Bù quà lì xì: +' + LIXI_PENDANT + ' Ngọc bội, +' + LIXI_EYEBOX + ' Linh Nhãn', 4000); }, 700);
   }
 }
 function holoUseLixi() {
@@ -383,6 +383,7 @@ function eyePickAfterDetail(idx) {
 
 /* ---------- Vẽ ---------- */
 function holoRender() {
+  holoLixiGive();
   var wrap = document.getElementById('pill-bag-wrap');
   if (!wrap) return;
   var tabs = HOLO_TABS.map(function(t) {
