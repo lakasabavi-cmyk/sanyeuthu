@@ -39,6 +39,7 @@ jobs:
           npx cap sync android
       - name: Generate launcher icons and splash from game icon (binaries are not kept in repo)
         run: |
+          pip install --quiet pillow
           python3 - <<'PY'
           from PIL import Image
           import os
@@ -61,6 +62,10 @@ jobs:
                   bg.convert('RGB').save(path)
           print('icons+splash generated')
           PY
+      - name: Install Android SDK platform 37
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37" "build-tools;37.0.0"
       - name: Build debug APK (device test) and release AAB (unsigned until signing secrets are set)
         working-directory: android
         run: ./gradlew assembleDebug bundleRelease --stacktrace
