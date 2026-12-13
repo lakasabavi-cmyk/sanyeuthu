@@ -181,13 +181,24 @@ function holoHerbOpen(k) {
   petPlayOpen(best, {feed: it.type, key: k});
 }
 
-/* ★ v2.01: 🧧 Lì xì gia nhập — mỗi tài khoản nhận 1 phong bao (một lần), mở ra mỗi món ×10.
-   Không có mảnh ngọc / Yêu Nhãn (đã tặng Ngọc bội, Linh Nhãn ở quà sư phụ) và không có thêm Ngọc bội, Linh Nhãn. */
-var LIXI_N = 10;
+/* ★ v2.01: 🧧 Lì xì gia nhập — mỗi tài khoản nhận 1 phong bao (một lần), mở ra mỗi món ×10
+   + 5 Ngọc bội nguyên vẹn + 5 Linh Nhãn (quà tân thủ). Tài khoản đã mở lì xì trước
+   khi có hai món này được bù một lần. */
+var LIXI_N = 10, LIXI_PENDANT = 5, LIXI_EYEBOX = 5;
 function holoLixiGive() {
-  if (!GS.user || GS._lixiGiven) return;
-  GS._lixiGiven = 1; GS.lixi = (GS.lixi || 0) + 1;
-  saveState();
+  if (!GS.user) return;
+  if (!GS._lixiGiven) {
+    GS._lixiGiven = 1; GS.lixi = (GS.lixi || 0) + 1;
+    saveState();
+    return;
+  }
+  if (!(GS.lixi > 0) && !GS._lixiPendantGiven) {
+    GS._lixiPendantGiven = 1;
+    GS.pendant = (GS.pendant || 0) + LIXI_PENDANT;
+    GS.eyeBox = (GS.eyeBox || 0) + LIXI_EYEBOX;
+    saveState();
+    showToast('🧧 Bù quà lì xì: +' + LIXI_PENDANT + ' Ngọc bội, +' + LIXI_EYEBOX + ' Linh Nhãn', 4000);
+  }
 }
 function holoUseLixi() {
   if (!(GS.lixi > 0)) return;
@@ -200,9 +211,12 @@ function holoUseLixi() {
   if (typeof TRIGRAM_KEYS !== 'undefined') { if (!GS.seals) GS.seals = {}; TRIGRAM_KEYS.forEach(function(t) { GS.seals[t] = (GS.seals[t] || 0) + LIXI_N; }); }
   GS.tamSet = (GS.tamSet || 0) + LIXI_N;
   GS.renameCard = (GS.renameCard || 0) + LIXI_N;
+  GS.pendant = (GS.pendant || 0) + LIXI_PENDANT;
+  GS.eyeBox = (GS.eyeBox || 0) + LIXI_EYEBOX;
+  GS._lixiPendantGiven = 1;
   saveState();
   if (typeof SFX !== 'undefined') SFX.play('reveal');
-  if (typeof celebrate === 'function') celebrate('🧧 Lì xì gia nhập!', {sub: 'Mỗi món ×' + LIXI_N + ': Yêu Đan, Quẻ ấn, thảo dược, ⚡ Tầm Sét, 🏷️ Thẻ đổi tên', shots: 4});
+  if (typeof celebrate === 'function') celebrate('🧧 Lì xì gia nhập!', {sub: 'Mỗi món ×' + LIXI_N + ': Yêu Đan, Quẻ ấn, thảo dược, ⚡ Tầm Sét, 🏷️ Thẻ đổi tên · +' + LIXI_PENDANT + ' Ngọc bội · +' + LIXI_EYEBOX + ' Linh Nhãn', shots: 4});
   else showToast('🧧 Lì xì: mỗi món ×' + LIXI_N + '!', 3500);
   holoRender();
 }

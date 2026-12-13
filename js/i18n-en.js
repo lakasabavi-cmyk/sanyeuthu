@@ -1534,4 +1534,6 @@ var I18N_EN = {"— Chọn giới tính —":"— Select gender —",
 "Đang xóa tài khoản...":"Deleting account...",
 "Đã xóa tài khoản và toàn bộ dữ liệu.":"Account and all data deleted.",
 "Xóa tài khoản thất bại":"Failed to delete account",
-"Giới thiệu":"About"};
+"Giới thiệu":"About",
+"🧧 Bù quà lì xì: +":"🧧 Lucky Envelope bonus: +",
+"Ngọc bội, +":"Jade Pendants, +"};
