@@ -42,13 +42,17 @@ function bearer(req) { const h = req.headers.get('authorization') || ''; return 
 
 /* ---------- Kho sổ linh thú: Supabase (thật) hoặc Durable Object (thử ở máy) ---------- */
 function store(env) { return env.DEV_FAKE === '1' ? devStore(env) : supaStore(env); }
-function supaStore(env) {
+function serviceHeaders(env) {
   const key = (env.SUPABASE_SERVICE_KEY || '').trim();
   if (!key) throw new Error('Máy chủ chưa có khóa SUPABASE_SERVICE_KEY (Cloudflare → Settings → Variables, kiểu Secret)');
   /* Khóa kiểu mới sb_secret_… chỉ gửi qua apikey; khóa kiểu cũ (JWT service_role) gửi cả Authorization */
   const H = {apikey: key, 'content-type': 'application/json'};
   if (!key.startsWith('sb_')) H.Authorization = 'Bearer ' + key;
   else if (key.startsWith('sb_publishable_')) throw new Error('SUPABASE_SERVICE_KEY đang là khóa publishable — cần khóa secret (sb_secret_…) hoặc service_role');
+  return H;
+}
+function supaStore(env) {
+  const H = serviceHeaders(env);
   const fail = async (what, r) => { throw new Error(what + ' lỗi ' + r.status + ': ' + (await r.text()).slice(0, 160)); };
   const rest = env.SUPABASE_URL + '/rest/v1/';
   return {
@@ -127,6 +131,21 @@ async function syncPets(env, user, body) {
   return {accepted, rejected};
 }
 
+/* ---------- Xóa tài khoản: két save + sổ linh thú + user Supabase Auth ---------- */
+async function deleteAccount(env, user) {
+  const H = serviceHeaders(env);
+  const rest = env.SUPABASE_URL + '/rest/v1/';
+  for (const table of ['pet_ledger', 'pet_flags']) {
+    const r = await fetch(rest + table + '?user_id=eq.' + encodeURIComponent(user.id), {method: 'DELETE', headers: H});
+    if (!r.ok && r.status !== 404) throw new Error('Xóa dữ liệu ' + table + ' lỗi ' + r.status);
+  }
+  const stub = env.SAVE_VAULT.get(env.SAVE_VAULT.idFromName(user.id));
+  await stub.fetch('https://vault/wipe?uid=' + encodeURIComponent(user.id), {method: 'POST'});
+  const r = await fetch(env.SUPABASE_URL + '/auth/v1/admin/users/' + encodeURIComponent(user.id), {method: 'DELETE', headers: H});
+  if (!r.ok) throw new Error('Xóa tài khoản đăng nhập lỗi ' + r.status + ': ' + (await r.text()).slice(0, 160));
+  return {ok: true};
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
@@ -155,6 +174,11 @@ export default {
         const stub = env.SAVE_VAULT.get(env.SAVE_VAULT.idFromName(user.id));
         return stub.fetch('https://vault/' + (req.method === 'GET' ? 'get' : 'put') + '?uid=' + encodeURIComponent(user.id),
           req.method === 'GET' ? undefined : {method: 'POST', body: await req.text()});
+      }
+      if (path === '/api/account/delete' && req.method === 'POST') {
+        const user = await userOf(env, bearer(req));
+        if (!user) return json({error: 'Chưa đăng nhập'}, 401);
+        return json(await deleteAccount(env, user));
       }
       const z = path.match(/^\/api\/zone\/(c-?\d{1,5}_-?\d{1,5})$/);
       if (z) {
@@ -719,6 +743,7 @@ export class SaveVault {
       const cur = await st.get('cur');
       return json(cur ? {at: cur.at, rev: cur.rev, pets: cur.pets, data: cur.data} : {none: true});
     }
+    if (url.pathname === '/wipe') { await st.deleteAll(); return json({ok: true}); }
     if (url.pathname === '/put') {
       const now = Date.now();
       if (now - this.lastPut < SAVE_MIN_GAP) return json({error: 'Lưu quá nhanh, thử lại sau'}, 429);

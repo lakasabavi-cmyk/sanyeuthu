@@ -417,6 +417,66 @@ function handleSocialLogin(provider){
 
 function handleGoogleLogin(){handleSocialLogin('google');}
 
+/* ===== QUÊN MẬT KHẨU ===== */
+function handleForgotPassword(){
+  var e=document.getElementById('input-email').value.trim();
+  if(!e){showToast('Nhập email của bạn rồi bấm Quên mật khẩu');document.getElementById('input-email').focus();return;}
+  if(!authClient){showToast('Dịch vụ đăng nhập chưa sẵn sàng. Hãy tải lại trang.');return;}
+  setAuthButtonsDisabled(true);
+  authClient.auth.resetPasswordForEmail(e,{redirectTo:getAuthRedirectUrl()})
+    .then(function(result){
+      if(result.error) showAuthError('Gửi thư đặt lại mật khẩu thất bại',result.error);
+      else showToast('Đã gửi thư đặt lại mật khẩu tới '+e+'. Mở thư và bấm link để đặt mật khẩu mới.',6000);
+    })
+    .catch(function(error){showAuthError('Gửi thư đặt lại mật khẩu thất bại',error);})
+    .then(function(){setAuthButtonsDisabled(false);});
+}
+
+function handleResetPassword(){
+  var p=document.getElementById('reset-password').value;
+  var p2=document.getElementById('reset-password2').value;
+  if(!p||p.length<6){showToast('Mật khẩu mới cần ít nhất 6 ký tự');return;}
+  if(p!==p2){showToast('Hai mật khẩu chưa khớp');return;}
+  if(!authClient){showToast('Dịch vụ đăng nhập chưa sẵn sàng. Hãy tải lại trang.');return;}
+  setAuthButtonsDisabled(true);
+  authClient.auth.updateUser({password:p})
+    .then(function(result){
+      if(result.error){showAuthError('Đặt mật khẩu mới thất bại',result.error);return;}
+      _passwordRecovery=false;
+      var sf=document.getElementById('reset-form'),lf=document.getElementById('login-form');
+      if(sf)sf.style.display='none'; if(lf)lf.style.display='';
+      showToast('Đã đặt mật khẩu mới. Chào mừng bạn trở lại!',4000);
+      if(result.data&&result.data.user) applyAuthUser(result.data.user,false);
+    })
+    .catch(function(error){showAuthError('Đặt mật khẩu mới thất bại',error);})
+    .then(function(){setAuthButtonsDisabled(false);});
+}
+
+/* ===== XÓA TÀI KHOẢN ===== */
+function deleteAccountOpen(){var m=document.getElementById('delete-account-prompt');if(m)m.classList.add('show');}
+function deleteAccountClose(){var m=document.getElementById('delete-account-prompt');if(m)m.classList.remove('show');}
+async function deleteAccountConfirm(){
+  deleteAccountClose();
+  if(!authClient||!GS.user||!GS.user.id){showToast('Chưa đăng nhập');return;}
+  var uid=GS.user.id;
+  showToast('Đang xóa tài khoản...',4000);
+  try{
+    var tok=typeof arenaToken==='function'?await arenaToken():null;
+    if(!tok) throw new Error('Phiên đăng nhập đã hết hạn, hãy đăng nhập lại');
+    var api=(typeof ARENA_API!=='undefined'?ARENA_API:'https://sanyeuthu.lakasabavi.workers.dev')+'/api/account/delete';
+    var r=await fetch(api,{method:'POST',headers:{Authorization:'Bearer '+tok}});
+    var j=null; try{j=await r.json();}catch(e){}
+    if(!r.ok||!j||!j.ok) throw new Error((j&&j.error)||('HTTP '+r.status));
+    /* Xóa dữ liệu trên máy của tài khoản này */
+    try{localStorage.removeItem(stateKeyFor(uid));localStorage.removeItem('yeuthu_bak:'+uid);}catch(e){}
+    if(typeof cloudReset==='function')cloudReset();
+    await authClient.auth.signOut().catch(function(){});
+    clearStateForLogout();
+    showScreen('screen-login');
+    showToast('Đã xóa tài khoản và toàn bộ dữ liệu.',5000);
+  }catch(error){showAuthError('Xóa tài khoản thất bại',error);}
+}
+
 /* ===== SEARCH (delegate to gameflow) ===== */
 function startSearch(){
   if(typeof startSearchPhase==='function') startSearchPhase();

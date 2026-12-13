@@ -11,6 +11,7 @@ var authClient = window.supabase
     })
   : null;
 var _authUserId = null;
+var _passwordRecovery = false;
 
 function getAuthRedirectUrl() {
   return window.location.origin + window.location.pathname;
@@ -80,6 +81,15 @@ function initAuth() {
   }
 
   authClient.auth.onAuthStateChange(function(event, session) {
+    if (event === 'PASSWORD_RECOVERY') {
+      /* Bấm link trong thư quên mật khẩu: hiện form đặt mật khẩu mới, chưa vào game */
+      _passwordRecovery = true;
+      showScreen('screen-login');
+      var lf=document.getElementById('login-form'),rf=document.getElementById('register-form'),sf=document.getElementById('reset-form');
+      if(lf)lf.style.display='none'; if(rf)rf.style.display='none'; if(sf)sf.style.display='';
+      showToast('Hãy đặt mật khẩu mới cho tài khoản của bạn.',5000);
+      return;
+    }
     if (session && session.user) {
       var isNewLogin = event === 'SIGNED_IN' && _authUserId !== session.user.id;
       applyAuthUser(session.user, isNewLogin);
@@ -101,7 +111,7 @@ function initAuth() {
       showToast('Không thể khôi phục phiên đăng nhập: ' + result.error.message, 5000);
       return;
     }
-    if (result.data.session) applyAuthUser(result.data.session.user, false);
+    if (result.data.session && !_passwordRecovery) applyAuthUser(result.data.session.user, false);
   }).catch(function(error) {
     console.error('Không thể khôi phục phiên Supabase:', error);
     showToast('Không thể khôi phục phiên đăng nhập. Hãy tải lại trang.', 5000);
