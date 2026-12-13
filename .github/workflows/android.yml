@@ -27,12 +27,12 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      - name: Install dependencies
+        run: npm ci
       - uses: gradle/actions/setup-gradle@v4
       - name: Generate Gradle wrapper (jar is not kept in repo)
         working-directory: android
         run: gradle wrapper --gradle-version 8.14.3
-      - name: Install dependencies
-        run: npm ci
       - name: Build web assets and sync Capacitor
         run: |
           node scripts/build-www.mjs
