@@ -1,0 +1,6 @@
+{
+  "appId": "com.laddeveloper.spirittamer",
+  "appName": "Spirit Tamer",
+  "webDir": "www",
+  "server": { "androidScheme": "https" }
+}

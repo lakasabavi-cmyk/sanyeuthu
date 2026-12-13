@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Spirit Tamer</string>
+    <string name="title_activity_main">Spirit Tamer</string>
+    <string name="package_name">com.laddeveloper.spirittamer</string>
+    <string name="custom_url_scheme">com.laddeveloper.spirittamer</string>
+</resources>

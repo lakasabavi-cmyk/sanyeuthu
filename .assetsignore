@@ -18,3 +18,8 @@ huongdan_build_app.md
 yeuthu.html
 worker
 supabase
+www
+scripts
+package.json
+package-lock.json
+capacitor.config.json
