@@ -18,6 +18,7 @@
   if (LANG !== 'en' || typeof I18N_EN === 'undefined') return;
 
   document.documentElement.lang = 'en';
+  document.title = 'SPIRIT TAMER';
   var D = {}, keys = [];
   Object.keys(I18N_EN).forEach(function(k) { var n = k.normalize('NFC'); D[n] = I18N_EN[k]; keys.push(n); });
   keys.sort(function(a, b) { return b.length - a.length; });
